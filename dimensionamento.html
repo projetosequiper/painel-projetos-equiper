@@ -1402,7 +1402,10 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
       <div id="tarefa-origem-dem"></div>
       <p style="margin:12px 0 0"><button class="btn peq" type="button" id="dm-rv-bt">⇪ Importar quadros e circuitos do Revit</button><input type="file" id="dm-rv-arq" accept=".json,application/json" hidden>
         <span class="fonte" style="margin-left:8px">arquivo do botão <b>Enviar ao Dimensionamento</b> (aba Equiper EL do Revit): cria os quadros ligados como no Revit e leva os circuitos para Comprimento de circuitos</span></p>
+      <p style="margin:8px 0 0"><button class="btn peq" type="button" id="dm-qc-bt">⇪ Importar quadro de cargas (PDF, Word ou Excel)</button><input type="file" id="dm-qc-arq" accept=".pdf,.docx,.doc,.xlsx,.xls,.xlsm,.csv,.ods,application/pdf" hidden>
+        <span class="fonte" style="margin-left:8px">lê a tabela de cargas do arquivo e mostra tudo antes de gravar no quadro escolhido</span></p>
       <div class="imp-box" id="dm-rv" hidden style="margin-top:12px"></div>
+      <div class="imp-box" id="dm-qc" hidden style="margin-top:12px"></div>
     </section>
     <div id="dm-corpo">
       <div class="params p4" id="dm-params"></div>
@@ -7430,7 +7433,7 @@ async function rvAbrir(f, alvo){
     const d = JSON.parse(await lerTextoArq(f));
     if(d?.formato==="equiper-dimensionamento"){ aviso("Este arquivo é a saída do Dimensionamento para o Revit: abra-o no Revit, com o botão Receber do Dimensionamento.", true); return; }
     if(d?.formato!=="equiper-revit" || !Array.isArray(d.quadros)){ aviso("Arquivo .json que não veio do botão Enviar ao Dimensionamento do Revit.", true); return; }
-    IMP = null; if(typeof renderImp==="function" && $("cm-imp")) renderImp(); RV = {d, arq: f.name, modo: "sub", alvo: alvo || "cm-imp", papel: {}, cat: {}, cv: {}, cargas: true, verCargas: false};
+    IMP = null; if(typeof renderImp==="function" && $("cm-imp")) renderImp(); if(typeof QC!=="undefined" && QC){ QC = null; qcRender(); } RV = {d, arq: f.name, modo: "sub", alvo: alvo || "cm-imp", papel: {}, cat: {}, cv: {}, cargas: true, verCargas: false};
     rvResumoBase().forEach(r=>{ RV.papel[impNorm(r.q.nome)] = r.papelAuto; r.circ.forEach(c=>{ const k = rvChave(r.q.nome, c); RV.cat[k] = rvCatAuto(c); if(RV.cat[k]==="mo") RV.cv[k] = rvCvAuto(c); }); });
     rvRender();
   }catch(e){ aviso("Não foi possível ler o arquivo do Revit.", true); }
@@ -11104,7 +11107,7 @@ function renderDemQuadro(){
       <label class="campo" style="width:190px">Quadros iguais a este<input data-qf="iguais" type="number" min="1" max="500" step="1" inputmode="numeric" value="${esc(q.iguais??1)}"></label>
       <span class="fonte" style="padding-bottom:12px;flex:1 1 300px">Ex.: 8 apartamentos iguais → informe 8. Os quadros não são criados: o diagrama mostra “×8” e o quadro que alimenta este recebe a carga 8 vezes${dmFilhos(q.id).length?" (junto com os quadros ligados neste)":""}.</span>
     </div>
-    <p style="margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn sec peq" data-dmcopia>Copiar ${esc(q.nome)||"quadro"}</button>${S.dem.quadros.length>1?`<button type="button" class="btn sec peq" data-dmdel>Excluir ${esc(q.nome)||"quadro"}</button>`:""}<button type="button" class="btn sec peq" data-dmimpq style="margin-left:auto">🖨️ Impressão detalhada do quadro</button></p>
+    <p style="margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn sec peq" data-dmcopia>Copiar ${esc(q.nome)||"quadro"}</button>${S.dem.quadros.length>1?`<button type="button" class="btn sec peq" data-dmdel>Excluir ${esc(q.nome)||"quadro"}</button>`:""}<button type="button" class="btn sec peq" data-dmqc style="margin-left:auto">🖨️ Imprimir quadro de cargas</button><button type="button" class="btn sec peq" data-dmimpq>🖨️ Impressão memorial de cálculo</button></p>
     ${DM.copia===q.id ? (()=>{ const fs = dmDesc(q.id).length - 1;
       return `<div class="dm-copia" id="dm-copia"><h4>Copiar ${esc(q.nome)||"quadro"}</h4>
         <div class="grade">
@@ -11329,6 +11332,282 @@ function memorialT15(r){
   const L = enelT15Linhas(r); if(!L.length) return "";
   return `<div class="mc-bloco"><h4>Ramais e aterramento · tabela 15 da IT 263 (Enel RJ)</h4>${L.map(([k,v],i)=>`<p class="mc-l ${i===L.length-1?"fim":""}"><b>${k}:</b> ${v}</p>`).join("")}</div>`;
 }
+/* =====================================================================
+   IMPORTAR QUADRO DE CARGAS (PDF, Word, Excel/CSV) → cargas de um quadro do Cálculo de demanda
+   Lê as tabelas do arquivo, mostra antes (cada linha: vai para iluminação/aquecimento/ar/motor/não entra) e só grava ao confirmar.
+   ===================================================================== */
+let QC = null;                                             // {arq, itens:[...], destino, nomeNovo, modo:"subst"|"soma", fases, V, abas, aba}
+function carregarLib(url, teste){
+  if(teste()) return Promise.resolve();
+  return new Promise((ok, erro)=>{ const s = document.createElement("script"); s.src = url; s.onload = ok; s.onerror = ()=>erro(new Error("sem internet")); document.head.appendChild(s); });
+}
+const QC_PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+async function qcLinhasPdf(f){
+  await carregarLib(QC_PDFJS + "pdf.min.js", ()=>!!window.pdfjsLib);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = QC_PDFJS + "pdf.worker.min.js";
+  const pdf = await pdfjsLib.getDocument({data: new Uint8Array(await f.arrayBuffer())}).promise, rows = [];
+  for(let n = 1; n <= pdf.numPages; n++){
+    const pg = await pdf.getPage(n), tc = await pg.getTextContent();
+    const its = tc.items.filter(i=>String(i.str).trim()).map(i=>({s:String(i.str).trim(), x:i.transform[4], y:i.transform[5], w:i.width || 0, h:Math.abs(i.transform[3]) || 8}));
+    its.sort((a,b)=>b.y - a.y || a.x - b.x);
+    const lin = [];
+    its.forEach(i=>{ const l = lin.find(L=>Math.abs(L.y - i.y) <= Math.max(2, i.h*0.35)); if(l) l.it.push(i); else lin.push({y:i.y, it:[i]}); });
+    lin.sort((a,b)=>b.y - a.y).forEach(L=>{ L.it.sort((a,b)=>a.x - b.x); const cel = [];
+      L.it.forEach(i=>{ const u = cel[cel.length-1]; if(u && i.x - (u.x + u.w) < Math.max(3, i.h*0.6)){ u.s += (i.x - (u.x + u.w) > 0.8 ? " " : "") + i.s; u.w = i.x + i.w - u.x; } else cel.push({...i}); });
+      rows.push(cel.map(c=>c.s)); });
+  }
+  return rows;
+}
+async function qcLinhasDocx(f){
+  await carregarLib("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js", ()=>!!window.JSZip);
+  const z = await JSZip.loadAsync(await f.arrayBuffer()), xml = await z.file("word/document.xml")?.async("string");
+  if(!xml) throw new Error("docx sem conteúdo");
+  const doc = new DOMParser().parseFromString(xml, "application/xml"), W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const txt = el => [...el.getElementsByTagNameNS(W, "t")].map(t=>t.textContent).join("").trim(), rows = [];
+  const body = doc.getElementsByTagNameNS(W, "body")[0];
+  const anda = el => { [...el.children].forEach(c=>{ if(c.localName==="p"){ const t = txt(c); if(t) rows.push([t]); }
+    else if(c.localName==="tbl") [...c.children].filter(r=>r.localName==="tr").forEach(r=>rows.push([...r.children].filter(x=>x.localName==="tc").map(txt)));
+    else if(c.localName==="sdt") [...c.children].filter(x=>x.localName==="sdtContent").forEach(anda); }); };
+  if(body) anda(body);
+  return rows;
+}
+async function qcLinhasPlanilha(f){
+  if(/\.csv$|\.txt$/i.test(f.name)) return {"Planilha": lerCSV(await lerTextoArq(f))};
+  await carregarSheetJS();
+  const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), {type:"array"}), abas = {};
+  wb.SheetNames.forEach(n=>{ abas[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, raw:true, defval:""}).map(r=>r.map(c=>c==null ? "" : c)); });
+  return abas;
+}
+// número em texto do Brasil: "1.200" = 1200 · "6,70" = 6,7 · "1.200,5" = 1200,5 · número da planilha passa direto
+function qcNum(v){
+  if(typeof v==="number") return isFinite(v) ? v : NaN;
+  let s = String(v??"").trim().replace(/\s/g, ""); if(!s || /^n\/?[ia]$/i.test(s)) return NaN;
+  const m = s.match(/-?\d[\d.,]*/); if(!m || m.index > 2) return NaN; s = m[0];
+  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+  else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+  else s = s.replace(",", ".");
+  const x = parseFloat(s); return isFinite(x) ? x : NaN;
+}
+const qcTxt = c => { const s = String(c??"").trim(); return s && !isFinite(qcNum(s)) || (s && /[a-z]{3,}/i.test(s) && !/^\d/.test(s)) ? s : ""; };
+// colunas pelo cabeçalho
+const QC_COL = [["desc",/^(carga|descri|m[aá]quina|equipamento|aparelho|item|circuito|ambiente|uso|nome)/i],["qtd",/^(qtd|quant|qde|n[º°o]?\s*de)/i],["unit",/unit|unid\.?\s*\(|pot.*\bun/i],
+  ["tot",/total/i],["alim",/^alim|^fase|^liga|^tens/i],["imax",/i\s*m[aá]x|corr.*unit|^i\s*\(a\)|^corrente(?!.*total)/i],["cv",/\bcv\b|\bhp\b/i],["pot",/^pot|pot[eê]ncia|\(w\)|\(va\)|\(kw\)|\bkva\b|\bkw\b/i]];
+function qcCabecalho(r){
+  const cel = r.map(c=>String(c??"").trim()), map = {};
+  cel.forEach((c, i)=>{ if(!c) return; for(const [k, re] of QC_COL){ if(k==="tot" && !/pot|total \(w|w\)|va\)|kw/i.test(c) && /corr/i.test(c)){ map.itot = map.itot ?? i; return; }
+      if(re.test(c) && map[k]==null){ if((k==="unit" || k==="tot") && /corr|\(a\)/i.test(c) && !/pot/i.test(c)){ if(k==="tot") map.itot = i; continue; } map[k] = i; map[k+"U"] = /kw|kva/i.test(c) ? 1000 : 1; return; } } });
+  if(map.pot!=null && map.unit==null && map.tot==null){ if(/total/i.test(cel[map.pot])) map.tot = map.pot; else map.unit = map.pot; map.unitU = map.totU = map.potU; }
+  const n = ["desc","qtd","unit","tot","imax","cv","pot"].filter(k=>map[k]!=null).length;
+  return n >= 2 && (map.qtd!=null || map.unit!=null || map.tot!=null || map.cv!=null) ? map : null;
+}
+const QC_PULA = /^(sub)?total|^soma|^resumo|^total geral|^carga total|^corrente|^participa|^notas?:?$/i;
+function qcInterpretar(rows){
+  const texto = rows.map(r=>r.join(" ")).join("\n"), its = [];
+  const V = (()=>{ const m = texto.match(/\b(127|220|380)\s*V\b/); return m ? +m[1] : 220; })();
+  const fases = /trif[aá]sic/i.test(texto) ? "tri" : /bif[aá]sic/i.test(texto) ? "bi" : /monof[aá]sic/i.test(texto) ? "mono" : "";
+  let map = null, ctx = "", arTipo = "";
+  rows.forEach(r0=>{
+    const r = r0.map(c=>typeof c==="number" ? c : String(c??"").trim()), cheias = r.filter(c=>c!=="" && c!=null);
+    if(!cheias.length) return;
+    const h = qcCabecalho(r); if(h){ map = h; return; }
+    const linha = cheias.join(" "), ls = semAc(linha);
+    const puros = cheias.filter(c=>typeof c==="number" || /^[\d.,\s%-]+$/.test(String(c))), soTexto = !puros.length || (puros.length===1 && /^0\d$/.test(String(puros[0]).trim()) && cheias.length <= 3);
+    if(soTexto && cheias.length <= 2){                    // título de seção ou subgrupo
+      if(/ar.?condicionad|climatiza|\bhvac\b/.test(ls)){ ctx = "ar"; arTipo = ""; }
+      else if(/evaporador/.test(ls)){ ctx = "ar"; arTipo = "evap"; }
+      else if(/condensador/.test(ls)){ ctx = "ar"; arTipo = "cond"; }
+      else if(/\bsplits?\b|\bjanela\b/.test(ls)){ ctx = "ar"; arTipo = "split"; }
+      else if(/\bmotor|\bbombas?\b/.test(ls) && cheias.length===1 && ls.length < 30){ ctx = "mo"; }
+      else if(/cargas? gera|ilumina|tomada|aquecimento|resumo/.test(ls)){ ctx = /resumo/.test(ls) ? "fim" : ""; arTipo = ""; }
+      return; }
+    if(ctx==="fim") return;
+    const desc = map?.desc!=null ? String(r[map.desc]??"").trim() : (cheias.find(c=>qcTxt(c)) || "");
+    if(!desc || QC_PULA.test(semAc(desc).trim())) return;
+    const get = k => map && map[k]!=null ? qcNum(r[map[k]]) : NaN;
+    let qtd = get("qtd"), unit = get("unit")*(map?.unitU||1), tot = get("tot")*(map?.totU||1), imax = get("imax"), cv = get("cv");
+    const alimTxt = map?.alim!=null ? String(r[map.alim]??"").trim() : "", alim = /3\s*f|tri|380|3\s*~|\b3\b/i.test(alimTxt) ? "3F" : /2\s*f|bi/i.test(alimTxt) ? "2F" : /1\s*f|mono|127/i.test(alimTxt) ? "1F" : "";
+    if(!map){                                             // sem cabeçalho: descrição + números da linha (qtd, unitária, total)
+      const nums = puros.map(qcNum).filter(isFinite);
+      if(!nums.length) return;
+      if(nums.length >= 3 && Math.abs(nums[0]*nums[1] - nums[2]) <= Math.max(1, nums[2]*0.01)){ qtd = nums[0]; unit = nums[1]; tot = nums[2]; }
+      else if(nums.length >= 2 && Number.isInteger(nums[0]) && nums[0] <= 500){ qtd = nums[0]; unit = nums[nums.length-1]; }
+      else unit = nums[nums.length-1];
+    }
+    if(!(qtd > 0)) qtd = 1;
+    if(!(unit > 0) && tot > 0) unit = tot/qtd;
+    let calcI = false;
+    if(!(unit > 0) && imax > 0){ unit = (alim==="3F" ? Math.sqrt(3) : 1)*V*imax; calcI = true; }
+    if(!(cv > 0)){ const mc = semAc(desc).match(/(\d+(?:[.,]\d+)?|\d\/\d)\s*(cv|hp)\b/); if(mc) cv = /\//.test(mc[1]) ? mc[1].split("/").reduce((a,b)=>+a/+b) : qcNum(mc[1]); }   // "Hidromassagem 1 CV"
+    const temCv = cv > 0;
+    if(!(unit > 0) && !temCv){ its.push({desc, qtd, w:0, cat:"", tipo:arTipo||"split", alim, imax:null, cv:"", obs:"sem potência no arquivo"}); return; }
+    const prev = rvPrev(desc), cat0 = temCv ? "mo" : ctx==="ar" ? "ar" : ctx==="mo" ? "mo" : rvCatAuto({desc: prev.t, va: unit});
+    const enel = (concDe(S.dem.conc)?.t?.metodo)==="enel";
+    const cat = cat0==="ar" && enel ? "" : cat0;
+    its.push({desc: prev.t, prev: prev.prev, qtd, w: unit || 0, cat, tipo: arTipo || (/condensador/.test(semAc(desc)) ? "cond" : /evaporador/.test(semAc(desc)) ? "evap" : "split"),
+      alim, imax: imax > 0 ? imax : null, calcI, cv: temCv ? cv : (cat==="mo" ? rvCvAuto({va: unit}) : ""), obs: cat0==="ar" && enel ? "Enel RJ: ar-condicionado entra pelos cômodos e módulos" : ""});
+  });
+  const cli = (()=>{ const i = rows.findIndex(r=>r.some(c=>/^cliente$/i.test(String(c).trim()))); if(i < 0) return ""; const r = rows[i], j = r.findIndex(c=>/^cliente$/i.test(String(c).trim())); return String((rows[i+1]||[])[j] ?? "").trim(); })();
+  return {itens: its, V, fases, cliente: cli};
+}
+async function qcAbrir(f){
+  try{
+    const ext = (f.name.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase() || "";
+    let abas = null;
+    if(ext==="pdf"){ aviso("Lendo o PDF…"); abas = {"PDF": await qcLinhasPdf(f)}; }
+    else if(ext==="docx"){ aviso("Lendo o Word…"); abas = {"Word": await qcLinhasDocx(f)}; }
+    else if(ext==="doc"){ aviso("Arquivo .doc antigo: salve como .docx no Word e importe de novo.", true); return; }
+    else if(["xlsx","xls","xlsm","csv","txt","ods"].includes(ext)){ aviso("Lendo a planilha…"); abas = await qcLinhasPlanilha(f); }
+    else { aviso("Use um arquivo PDF, Word (.docx) ou Excel (.xlsx, .xls, .csv).", true); return; }
+    const nomes = Object.keys(abas), melhor = nomes.map(n=>[n, qcInterpretar(abas[n]).itens.length]).sort((a,b)=>b[1]-a[1])[0];
+    if(!melhor || !melhor[1]){ aviso(ext==="pdf" ? "Não achei cargas no PDF. Se for um PDF escaneado (imagem), não há texto para ler: importe a planilha original ou um print." : "Não achei uma tabela de cargas no arquivo (descrição com quantidade e potência).", true); return; }
+    RV = null; rvRender();
+    QC = {arq: f.name, abas, aba: melhor[0], destino: DM.sel || S.dem.quadros[0]?.id || "novo", nomeNovo: "", modo: "subst"};
+    qcCarregarAba(); qcRender(); $("dm-qc").scrollIntoView({behavior:"smooth", block:"start"});
+    aviso(`${QC.itens.length} carga${QC.itens.length!==1?"s":""} encontrada${QC.itens.length!==1?"s":""}: confira antes de importar.`);
+  }catch(e){ aviso(e.message==="sem internet" ? "Para ler PDF e Word é preciso internet (o leitor é carregado na hora)." : "Não foi possível ler o arquivo.", true); }
+}
+function qcCarregarAba(){
+  const R = qcInterpretar(QC.abas[QC.aba]); QC.itens = R.itens; QC.V = R.V; QC.fases = R.fases; QC.cliente = R.cliente;
+  if(!QC.nomeNovo){ const n = impQuadroNome(QC.abas[QC.aba], QC.arq, "") || ""; QC.nomeNovo = /^[a-z]{1,5}[\s._-]?[a-z0-9._-]{0,8}$/i.test(n.trim()) ? n.trim() : "Novo quadro"; }
+}
+const QC_CATS = () => { const enel = (concDe(S.dem.conc)?.t?.metodo)==="enel"; return [["il", enel ? "Não entra (Enel: pelos cômodos)" : "Iluminação e tomadas"],["aq","Aquecimento"],["ar","Ar-condicionado"],["mo","Motor"],["","Não entra"]].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i); };
+const qcTotW = it => it.cat==="mo" ? num(it.cv)*736*it.qtd : it.w*it.qtd;
+function qcRender(){
+  const el = $("dm-qc"); if(!el) return;
+  if(!QC){ el.hidden = true; el.innerHTML = ""; return; }
+  const D = S.dem, cats = QC_CATS(), soma = k => QC.itens.filter(i=>i.cat===k).reduce((t,i)=>t + qcTotW(i), 0), nE = QC.itens.filter(i=>i.cat).length;
+  const dest = D.quadros.find(q=>q.id===QC.destino), temCargas = dest && ["il","aq","ar","mo"].some(k=>(dest[k]||[]).length);
+  el.hidden = false;
+  el.innerHTML = `<div class="imp-cab"><h4>Importar quadro de cargas</h4><button class="x" type="button" data-qc="fechar" aria-label="Fechar">×</button></div>
+    <p class="fonte" style="margin:0 0 10px">${esc(QC.arq)} · ${QC.itens.length} linha${QC.itens.length!==1?"s":""} com carga${QC.cliente ? ` · cliente no arquivo: ${esc(QC.cliente)}` : ""}${QC.fases ? ` · alimentação no arquivo: ${QC.V} V ${({tri:"trifásico",bi:"bifásico",mono:"monofásico"})[QC.fases]}` : ""}. Nada é gravado antes de você clicar em Importar. A classificação vem do nome da carga e da seção do arquivo; confira e troque onde precisar.</p>
+    <div class="grade" style="margin-bottom:8px">
+      ${Object.keys(QC.abas).length > 1 ? `<label class="campo c2">Aba da planilha<select data-qc-campo="aba">${Object.keys(QC.abas).map(n=>`<option ${n===QC.aba?"selected":""}>${esc(n)}</option>`).join("")}</select></label>` : ""}
+      <label class="campo c2">Quadro de destino<select data-qc-campo="destino">${D.quadros.map(q=>`<option value="${esc(q.id)}" ${q.id===QC.destino?"selected":""}>${esc(q.nome||"sem nome")}</option>`).join("")}<option value="novo" ${QC.destino==="novo"?"selected":""}>Novo quadro…</option></select></label>
+      ${QC.destino==="novo" ? `<label class="campo c2">Nome do novo quadro<input data-qc-campo="nomeNovo" value="${esc(QC.nomeNovo)}"></label>` : ""}
+      ${dest ? `<label class="campo c2">Cargas que já estão no ${esc(dest.nome)}<select data-qc-campo="modo"><option value="subst" ${QC.modo==="subst"?"selected":""}>Substituir pelas do arquivo</option><option value="soma" ${QC.modo==="soma"?"selected":""}>Manter e acrescentar as do arquivo</option></select></label>` : ""}
+    </div>
+    ${dest && temCargas && QC.modo==="subst" ? `<p class="dica" style="margin:0 0 8px">O ${esc(dest.nome)} já tem cargas lançadas: elas serão trocadas pelas do arquivo (área e quadros ligados continuam).</p>` : ""}
+    <div class="rolar" style="max-height:460px;overflow:auto"><table class="quadro"><thead><tr><th>Carga no arquivo</th><th class="n">Qtd.</th><th class="n">Potência unit.</th><th>Vai para</th><th>Valor no cálculo</th><th class="n">Total (W)</th></tr></thead><tbody>
+      ${QC.itens.map((it, i)=>`<tr${it.cat ? "" : ' style="opacity:.6"'}><td>${esc(it.desc)}${it.prev ? " <i>(previsão)</i>" : ""}${it.obs ? `<br><small>${esc(it.obs)}</small>` : ""}</td><td class="n">${fmt(it.qtd)}</td>
+        <td class="n">${it.w ? fmt(it.w,0) + " W" : "—"}${it.imax ? `<br><small>${it.alim||""} ${fmt(it.imax,2)} A${it.calcI ? ` · ${it.alim==="3F" ? "√3 × " : ""}${QC.V} V × I` : ""}</small>` : ""}</td>
+        <td><select data-qc-cat="${i}">${cats.map(([v,t])=>`<option value="${v}" ${it.cat===v?"selected":""}>${t}</option>`).join("")}</select></td>
+        <td>${it.cat==="mo" ? `<span class="unid" style="max-width:110px"><input data-qc-cv="${i}" type="text" inputmode="decimal" value="${esc(String(it.cv ?? "").replace(".", ","))}"><b>CV</b></span>`
+          : it.cat==="ar" ? `${fmt(it.w/1000,2)} kW · <select data-qc-tipo="${i}" style="width:auto">${[["split","split/janela"],["evap","evaporadora"],["cond","condensadora"]].map(([v,t])=>`<option value="${v}" ${it.tipo===v?"selected":""}>${t}</option>`).join("")}</select>`
+          : it.cat ? `${fmt(it.w,0)} W` : "—"}</td><td class="n">${it.cat ? fmt(qcTotW(it),0) : "—"}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="fonte" style="margin:6px 0 0">${cats.filter(([k])=>k).map(([k,t])=>`${t.split(" (")[0]}: ${fmt(soma(k),0)} W`).join(" · ")} · total que entra: <b>${fmt(["il","aq","ar","mo"].reduce((t,k)=>t+soma(k),0),0)} W</b>. Motor: potência pelo CV (CV × 736 W só nesta conferência; no cálculo vale a tabela da concessionária).</p>
+    <div class="nm-bts" style="margin-top:12px"><button class="btn sec peq" type="button" data-qc="fechar">Cancelar</button><button class="btn peq" type="button" data-qc="ok" ${nE ? "" : "disabled"}>Importar ${nE} carga${nE!==1?"s":""} no ${esc(QC.destino==="novo" ? (QC.nomeNovo || "novo quadro") : dest?.nome || "quadro")}</button></div>`;
+}
+function qcCampo(t){
+  if(!QC) return;
+  const d = t.dataset;
+  if(d.qcCampo){ QC[d.qcCampo] = t.value; if(d.qcCampo==="aba") qcCarregarAba(); if(d.qcCampo!=="nomeNovo") qcRender(); return; }
+  if(d.qcCat!=null){ const it = QC.itens[+d.qcCat]; it.cat = t.value; if(it.cat==="mo" && !num(it.cv)) it.cv = rvCvAuto({va: it.w}); qcRender(); return; }
+  if(d.qcCv!=null){ QC.itens[+d.qcCv].cv = numTxt(t.value); qcRender(); return; }
+  if(d.qcTipo!=null){ QC.itens[+d.qcTipo].tipo = t.value; return; }
+}
+function qcAcao(a){
+  if(a==="fechar"){ QC = null; qcRender(); return; }
+  if(a!=="ok" || !QC) return;
+  const D = S.dem; let q = D.quadros.find(x=>x.id===QC.destino), novo = false;
+  if(!q){ q = {id: uid(), nome: String(QC.nomeNovo || "Novo quadro").trim(), pai: "", area: "", ilum: "", aq: [], ar: [], mo: []}; if(QC.fases) q.fases = QC.fases; D.quadros.push(q); novo = true; }
+  if(!novo && QC.modo==="subst"){ q.il = []; q.aq = []; q.ar = []; q.mo = []; q.ilum = ""; }
+  ["il","aq","ar","mo"].forEach(k=>{ q[k] = q[k] || []; });
+  const ex = it => it.prev ? {prev:true} : {};
+  QC.itens.forEach(it=>{
+    const qt = Math.round(it.qtd*1000)/1000;
+    if(it.cat==="il") q.il.push({n: capFrase(it.desc), qtd: qt, w: String(Math.round(it.w)), det: false, ...ex(it)});
+    else if(it.cat==="aq") q.aq.push({n: rvNomeAq({desc: it.desc})===capFrase(it.desc) ? capFrase(it.desc) : capFrase(it.desc), qtd: qt, w: String(Math.round(it.w)), ...ex(it)});
+    else if(it.cat==="ar") q.ar.push({n: it.desc, qtd: qt, kw: String(Math.round(it.w)/1000), tipo: it.tipo || "split", ...(it.alim ? {alim: it.alim} : {}), ...(it.imax ? {imax: it.imax} : {}), ...ex(it)});
+    else if(it.cat==="mo") q.mo.push({n: capFrase(it.desc), qtd: qt, cv: String(num(it.cv) || ""), cls: it.alim==="3F" ? "tri" : it.alim ? "mono" : "tri", ...ex(it)});
+  });
+  if(!novo && QC.fases && !q.fases) q.fases = QC.fases;
+  const n = QC.itens.filter(i=>i.cat).length, nome = q.nome;
+  QC = null; qcRender(); DM.sel = q.id; if(S.modulo==="dem") renderDem(); resumo(); salvar();
+  aviso(`${n} carga${n!==1?"s":""} importada${n!==1?"s":""} no ${nome}${novo ? " (quadro novo, sem ligação: escolha em Alimentado por)" : ""}.`);
+}
+function ligarDmQc(){
+  const bt = $("dm-qc-bt"), arq = $("dm-qc-arq"), box = $("dm-qc"); if(!bt || bt.dataset.lig) return; bt.dataset.lig = "1";
+  bt.addEventListener("click", ()=>{ arq.value = ""; arq.click(); });
+  arq.addEventListener("change", e=>{ const f = e.target.files[0]; if(f) qcAbrir(f); });
+  box.addEventListener("click", e=>{ const r = e.target.closest("[data-qc]"); if(r) qcAcao(r.dataset.qc); });
+  box.addEventListener("change", e=>qcCampo(e.target));
+  box.addEventListener("input", e=>{ if(e.target.dataset.qcCampo==="nomeNovo"){ QC.nomeNovo = e.target.value; const b = box.querySelector('[data-qc="ok"]'); if(b) b.textContent = b.textContent.replace(/ no .*$/, " no " + (QC.nomeNovo || "novo quadro")); } });
+}
+
+/* =====================================================================
+   IMPRIMIR QUADRO DE CARGAS (padrão Equiper: cargas gerais, ar-condicionado, resumo)
+   ===================================================================== */
+function dmImprimirCargas(q){
+  const D = S.dem, c = concDe(D.conc), T = c?.t, r = T ? calcDemQ(q.id) : null;
+  const fases = ["mono","bi","tri"].includes(q.fases) ? q.fases : "tri", TN = T ? dmTens(q, T, fases) : {Vff:220, Vfn:127, txt:"220/127 V"};
+  const nomeF = {tri:"trifásico", bi:"bifásico", mono:"monofásico"}[fases];
+  const W = v => fmt(v, 0), A2 = v => fmt(v, 2);
+  // 01 · cargas gerais: iluminação/tomadas, aquecimento, motores e quadros ligados neste
+  const ger = [], notas = [];
+  if(num(q.ilum)) ger.push(["Iluminação e tomadas (total informado)", 1, num(q.ilum)*1000]);
+  if(num(q.ilE)) ger.push([dmEhServ(q) ? "Iluminação e tomadas" : "Iluminação especial", 1, num(q.ilE)*1000]);
+  (q.il||[]).filter(x=>num(x.qtd)).forEach(x=>ger.push([(x.n||"Iluminação/tomada") + (x.prev ? " (previsão)" : ""), num(x.qtd), num(x.w)]));
+  (q.aq||[]).filter(x=>num(x.qtd)).forEach(x=>ger.push([(x.n||"Aquecimento") + (x.prev ? " (previsão)" : ""), num(x.qtd), num(x.w)]));
+  const mos = (q.mo||[]).filter(x=>num(x.qtd));
+  mos.forEach(x=>ger.push([`${x.n||"Motor"} (${cvTxt(num(x.cv))} CV${x.cls==="mono" ? ", mono" : ""})${x.prev ? " (previsão)" : ""}`, num(x.qtd), num(x.cv)*736]));
+  if(mos.length) notas.push("Motores: potência pelo CV × 736 W.");
+  const filhos = dmFilhos(q.id);
+  filhos.forEach(f=>{ const rf = T ? calcDemQ(f.id) : null; if(rf && rf.instT > 0) ger.push([`Quadro ${f.nome || "—"}${dmIguais(f) > 1 ? " (quadros iguais)" : ""} (alimentado por este)`, dmIguais(f), rf.instT*1000]); });
+  if(filhos.length) notas.push("Quadros alimentados por este entram pela carga instalada total de cada um (kVA, tomada como W).");
+  const totG = ger.reduce((t,[,n,w])=>t + n*w, 0);
+  // 02 · ar-condicionado
+  const ars = (q.ar||[]).filter(x=>num(x.qtd)), temI = ars.some(x=>num(x.imax) > 0), grupos = [["evap","Evaporadoras"],["cond","Condensadoras"],["split","Split / janela"]];
+  const potAr = x => num(x.kw) > 0 ? num(x.kw)*1000 : null;
+  const totAr = ars.reduce((t,x)=>t + (potAr(x) ? potAr(x)*num(x.qtd) : 0), 0), semPot = ars.filter(x=>!potAr(x));
+  if(temI) notas.push(`Ar-condicionado: potência pela corrente máxima do equipamento, com FP = 1 (equivalente a VA): monofásico P = Qtd × ${TN.Vff} V × I máx; trifásico P = Qtd × √3 × ${TN.Vff} V × I máx.`);
+  else if(ars.length) notas.push("Ar-condicionado: potência por unidade lançada no Cálculo de demanda (kW), equivalente a VA.");
+  if(semPot.length) notas.push(`${semPot.map(x=>x.n||"ar-condicionado").join(", ")} sem potência informada: não incluído no total.`);
+  const tot = totG + totAr, I = fases==="mono" ? tot/TN.Vfn : fases==="bi" ? tot/(2*TN.Vfn) : tot/(Math.sqrt(3)*TN.Vff);
+  notas.push(`Corrente por fase calculada com carga equilibrada, ${TN.txt} ${nomeF}.`);
+  if([...(q.il||[]), ...(q.aq||[]), ...(q.ar||[]), ...(q.mo||[])].some(x=>x.prev && num(x.qtd))) notas.push("(previsão) = carga prevista; confirmar a potência antes da emissão final.");
+  let n = 0; const sec = t => `<div class="qc-sec"><b>${String(++n).padStart(2,"0")}</b>${t}</div>`;
+  const linhaAr = x => { const p = potAr(x), qn = num(x.qtd);
+    return `<tr><td>${esc(x.n||"Ar-condicionado")}${x.prev ? " <i>(previsão)</i>" : ""}</td><td class="c">${fmt(qn)}</td><td class="c">${esc(x.alim || (x.tipo==="cond" ? "3F" : "·"))}</td>${temI ? `<td class="n">${num(x.imax) > 0 ? A2(num(x.imax)) : "n/i"}</td><td class="n">${num(x.imax) > 0 ? A2(num(x.imax)*qn) : "·"}</td>` : `<td class="n">${p ? W(p) : "n/i"}</td>`}<td class="n tot">${p ? W(p*qn) : "não informado"}</td></tr>`; };
+  const dt = new Date().toLocaleDateString("pt-BR");
+  $("memoria").innerHTML = `<div class="qc">
+    <style>
+      .qc{font-family:Helvetica,Arial,sans-serif;color:#111;font-size:9pt}
+      .qc-cab{display:flex;justify-content:space-between;align-items:flex-end;margin:0 0 4mm}
+      .qc-cab img{width:24mm;height:auto;display:block}
+      .qc-cab .t{text-align:right}.qc-cab h1{font-size:20pt;margin:0 0 1mm;font-weight:800;letter-spacing:.3pt}.qc-cab p{margin:0;color:#8c8c8c;font-size:8.5pt}
+      .qc-id{display:grid;grid-template-columns:1fr 1.4fr 1fr;border-left:1.6mm solid #d10a1e;background:#f3f3f3;padding:2.5mm 4mm;margin:0 0 3mm;gap:4mm}
+      .qc-id span{display:block;font-size:6.5pt;color:#8c8c8c;letter-spacing:.4pt;text-transform:uppercase;margin-bottom:1mm}.qc-id b{font-size:10pt}
+      .qc-sec{background:#1d1d1d;color:#fff;font-weight:700;font-size:9.5pt;padding:1.3mm 3mm;margin:3.5mm 0 0;letter-spacing:.3pt;text-transform:uppercase;break-after:avoid}
+      .qc-sec b{color:#ff3b4e;margin-right:2.5mm}
+      .qc table{width:100%;border-collapse:collapse;font-size:8.5pt}
+      .qc th{font-size:6.8pt;color:#8c8c8c;font-weight:400;text-transform:uppercase;letter-spacing:.3pt;text-align:left;padding:1mm 1.5mm;border-bottom:.4pt solid #bbb}
+      .qc td{padding:.45mm 1.5mm;border-bottom:.3pt solid #e6e6e6;line-height:1.25}.qc .n{text-align:right}.qc .c{text-align:center}.qc th.n{text-align:right}.qc th.c{text-align:center}
+      .qc td.tot{border-left:.9mm solid #d10a1e;font-weight:500}
+      .qc tr.sub td{background:#e9e9e9;font-weight:700;border-bottom:0;color:#111;padding:.9mm 1.5mm}.qc tr.gr td{font-weight:700;padding-top:1.2mm}
+      .qc .form{font-style:italic;color:#8c8c8c;font-size:7.5pt;margin:1.5mm 0}
+      .qc-res{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5mm;margin:2mm 0 3mm}
+      .qc-res div{background:#2a2a2a;color:#fff;padding:2.5mm 3mm}.qc-res div.v{background:#d10a1e}
+      .qc-res span{display:block;font-size:6.3pt;color:#c8c8c8;text-transform:uppercase;letter-spacing:.3pt;margin-bottom:1mm}.qc-res div.v span{color:#ffd9dd}.qc-res b{font-size:13pt}
+      .qc-not{border-left:1.2mm solid #d10a1e;background:#f3f3f3;padding:2.5mm 3.5mm;font-size:8pt;line-height:1.45}
+      .qc-rod{margin-top:6mm;border-top:.6pt solid #d10a1e;padding-top:1.5mm;font-size:7.5pt;color:#555}
+    </style>
+    <div class="qc-cab"><img src="${$("logo-img").src}" alt="Equiper"><div class="t"><h1>QUADRO DE CARGAS</h1><p>Instalações elétricas · ${esc(q.nome || "Quadro")}</p><p>Revisão ${esc(D.rev || "00")} · Emissão: ${dt}</p></div></div>
+    <div class="qc-id"><div><span>Cliente</span><b>${esc(S.obra.cliente) || "—"}</b></div><div><span>Sistema</span><b>Quadro de cargas – ${esc(q.nome || "quadro")}${q.local ? ` <small style="font-weight:400">(${esc(q.local)})</small>` : ""}</b></div><div><span>Alimentação</span><b>${esc(TN.txt)} · ${nomeF}</b></div></div>
+    ${ger.length ? `${sec("Cargas gerais")}<table><thead><tr><th>Carga</th><th class="c">Qtd.</th><th class="n">Potência unit. (W)</th><th class="n">Potência total (W)</th></tr></thead><tbody>
+      ${ger.map(([d, qn, w])=>`<tr><td>${esc(d).replace("(previsão)", "<i>(previsão)</i>")}</td><td class="c">${fmt(qn)}</td><td class="n">${W(w)}</td><td class="n tot">${W(w*qn)}</td></tr>`).join("")}
+      <tr class="sub"><td colspan="3">Subtotal cargas gerais</td><td class="n">${W(totG)}</td></tr></tbody></table>` : ""}
+    ${ars.length ? `${sec("Ar-condicionado")}${temI ? `<p class="form">Monofásico (1F, ${TN.Vff} V): P = Qtd × ${TN.Vff} V × I máx · Trifásico (3F, ${TN.Vff} V): P = Qtd × √3 × ${TN.Vff} V × I máx · FP = 1</p>` : ""}
+      <table><thead><tr><th>Máquina</th><th class="c">Qtd.</th><th class="c">Alim.</th>${temI ? `<th class="n">I máx (A)</th><th class="n">Corr. total (A)</th>` : `<th class="n">Pot. unit. (W)</th>`}<th class="n">Pot. total (W)</th></tr></thead><tbody>
+      ${grupos.map(([k, t])=>{ const g = ars.filter(x=>(x.tipo==="cond" ? "cond" : x.tipo==="evap" ? "evap" : "split")===k); return g.length ? `${grupos.filter(([kk])=>ars.some(x=>(x.tipo==="cond" ? "cond" : x.tipo==="evap" ? "evap" : "split")===kk)).length > 1 ? `<tr class="gr"><td colspan="${temI ? 6 : 5}">${t}</td></tr>` : ""}${g.map(linhaAr).join("")}` : ""; }).join("")}
+      <tr class="sub"><td colspan="${temI ? 5 : 4}">Subtotal ar-condicionado</td><td class="n">${W(totAr)}</td></tr></tbody></table>` : ""}
+    ${sec("Resumo")}
+    <div class="qc-res"><div><span>Cargas gerais</span><b>${W(totG)} W</b></div><div><span>Ar-condicionado</span><b>${W(totAr)} W</b></div><div><span>Participação do ar</span><b>${tot > 0 ? fmt(totAr/tot*100,1) : "0,0"} %</b></div><div><span>Corrente por fase</span><b>${fmt(I,1)} A</b></div><div class="v"><span>Carga total</span><b>${W(tot)} W</b></div></div>
+    <div class="qc-not"><b>Notas:</b> carga instalada do quadro, conforme lançada no Cálculo de demanda${r && r.Dt > 0 ? ` (demanda calculada: ${fmt(r.Dt,2)} kVA${c ? ", " + esc(c.nome) : ""})` : ""}. ${notas.map(esc).join(" ").replace("(previsão)", "<i>(previsão)</i>")}</div>
+  </div>`;
+  atualizarTitulo(); try{ document.title = `${(S.obra.cliente||"").trim() || "Cliente"}_Quadro de cargas ${q.nome||""}`.replace(/[\\/:*?"<>|]+/g, "-"); }catch(e){}
+  setTimeout(()=>window.print(), 60);
+}
 function ligarDmRv(){
   const bt = $("dm-rv-bt"), arq = $("dm-rv-arq"), box = $("dm-rv"); if(!bt || bt.dataset.lig) return; bt.dataset.lig = "1";
   bt.addEventListener("click", ()=>{ arq.value = ""; arq.click(); });
@@ -11462,6 +11741,7 @@ function ligarDem(){
     const rm = e.target.closest("[data-dmrm]");
     if(rm){ const l = rm.closest("[data-dml]"); q[l.dataset.dml].splice(+l.dataset.i, 1); tudo(); return; }
     if(e.target.closest("[data-dmimpq]")){ dmImprimirQuadro(q); return; }
+    if(e.target.closest("[data-dmqc]")){ dmImprimirCargas(q); return; }
     if(e.target.closest("[data-dmcopia]")){ DM.copia = DM.copia===q.id ? null : q.id; renderDemQuadro(); if(DM.copia) setTimeout(()=>{ $("dm-copia")?.scrollIntoView({block:"center", behavior:"smooth"}); $("dm-cp-pai")?.focus(); }, 30); return; }
     const cp = e.target.closest("[data-dmcp]");
     if(cp){ if(cp.dataset.dmcp==="ok"){
@@ -11523,11 +11803,11 @@ function dmCargasTabela(ordem, T){
       g("D1 · Iluminação e tomadas", il) + g("D2 · Aquecimento", aq) + g("D3 · Ar-condicionado", ar) + g("D4 · Motores", mo);
   }).join("")}</tbody></table>`;
 }
-// Impressão detalhada de um quadro: pergunta se inclui os quadros alimentados por ele e se discrimina as cargas
+// Impressão memorial de cálculo de um quadro: pergunta se inclui os quadros alimentados por ele e se discrimina as cargas
 function dmImprimirQuadro(q){
   const desc = dmDesc(q.id), temFilhos = desc.length > 1;
   const f = document.createElement("div"); f.className = "cx-fundo";
-  f.innerHTML = `<div class="cx" role="dialog" aria-modal="true"><h3>🖨️ Impressão detalhada · ${esc(q.nome)}</h3>
+  f.innerHTML = `<div class="cx" role="dialog" aria-modal="true"><h3>🖨️ Impressão memorial de cálculo · ${esc(q.nome)}</h3>
     <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0;${temFilhos ? "" : "opacity:.5"}"><input type="checkbox" id="dmiq-f" ${temFilhos ? "checked" : "disabled"}> <span>Incluir os quadros que este alimenta${temFilhos ? ` <small>(${desc.length - 1}: ${desc.slice(1).map(id=>esc(S.dem.quadros.find(x=>x.id===id)?.nome||"")).join(", ")})</small>` : " <small>(nenhum quadro ligado nele)</small>"}</span></label>
     <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="dmiq-d" checked> <span>Mostrar todas as cargas discriminadas <small>(aparelho por aparelho; desmarcado, fica só o resumo por grupo de carga)</small></span></label>
     <div class="cx-rod"><button type="button" class="btn sec" data-cx="nao">Cancelar</button><button type="button" class="btn" data-cx="sim">Imprimir</button></div></div>`;
@@ -12139,7 +12419,7 @@ function numBRVarrer(raiz){ (raiz.querySelectorAll ? raiz : document).querySelec
 document.addEventListener("focusout", ev=>{ const t = ev.target; if(t?.dataset?.brnum){ const v = t.value; VAL_NATIVO.set.call(t, v==="" ? "" : fmtIn(v)); } }, true);
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType===1) numBRVarrer(n); }))).observe(document.documentElement, {childList:true, subtree:true});
 numBRVarrer(document);
-ligarImp(); ligarDmRv();
+ligarImp(); ligarDmRv(); ligarDmQc();
 ligarGruposNav();
 ligarHist();
 ligarClientes();
