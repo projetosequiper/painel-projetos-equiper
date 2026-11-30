@@ -11477,6 +11477,8 @@ function qcRender(){
   if(!QC){ el.hidden = true; el.innerHTML = ""; return; }
   const D = S.dem, cats = QC_CATS(), soma = k => QC.itens.filter(i=>i.cat===k).reduce((t,i)=>t + qcTotW(i), 0), nE = QC.itens.filter(i=>i.cat).length;
   const dest = D.quadros.find(q=>q.id===QC.destino), temCargas = dest && ["il","aq","ar","mo"].some(k=>(dest[k]||[]).length);
+  const rolOld = el.querySelector(".rolar"), rolTop = rolOld ? rolOld.scrollTop : 0, pagY = window.scrollY;   // redesenho não pode voltar a lista para o topo
+  queueMicrotask(()=>{ const r = el.querySelector(".rolar"); if(r) r.scrollTop = rolTop; if(Math.abs(window.scrollY - pagY) > 2) window.scrollTo(0, pagY); });
   el.hidden = false;
   el.innerHTML = `<div class="imp-cab"><h4>Importar quadro de cargas</h4><button class="x" type="button" data-qc="fechar" aria-label="Fechar">×</button></div>
     <p class="fonte" style="margin:0 0 10px">${esc(QC.arq)} · ${QC.itens.length} linha${QC.itens.length!==1?"s":""} com carga${QC.cliente ? ` · cliente no arquivo: ${esc(QC.cliente)}` : ""}${QC.fases ? ` · alimentação no arquivo: ${QC.V} V ${({tri:"trifásico",bi:"bifásico",mono:"monofásico"})[QC.fases]}` : ""}. Nada é gravado antes de você clicar em Importar. A classificação vem do nome da carga e da seção do arquivo; confira e troque onde precisar.</p>
