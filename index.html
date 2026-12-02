@@ -660,6 +660,13 @@
   .ci-opc{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0;}
   .ci-opc > label{display:flex; align-items:center; gap:6px; font-size:12.5px; flex:1; min-width:0; margin:0; cursor:pointer;}
   .ci-grupo{margin:4px 0 10px;}
+  .ci-opc.com-det{flex-wrap:wrap;}
+  .ci-opc.com-det > label{flex:0 1 auto;}
+  .ci-det{flex:1 1 220px; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;}
+  .ci-det input[type="text"], .ci-det input[type="number"]{font-size:12.5px; padding:5px 8px; border:1px solid var(--border); border-radius:4px; background:var(--sheet); color:var(--ink); font-family:inherit;}
+  .ci-det .ci-det-num{width:118px;}
+  .ci-det .ci-det-txt{flex:1; min-width:140px;}
+  .ci-det .ci-det-chk{display:inline-flex !important; align-items:center; gap:4px; font-size:12.5px; margin:0 !important; text-transform:none !important; letter-spacing:0 !important; font-family:inherit !important; cursor:pointer;}
   .ci-campo-topo{display:flex; align-items:center; justify-content:space-between; gap:8px;}
   .ci-vq-cx{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; white-space:nowrap;}
   .ci-vq{position:relative; display:inline-flex !important; align-items:center; margin:0 !important; cursor:pointer; user-select:none; text-transform:none !important; letter-spacing:0 !important; font-family:inherit !important;}
@@ -2395,9 +2402,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
 
   var CONSIDERACAO_ESQUEMA = [
     { chave:'esgoto', titulo:'Esgoto Sanitário', campos:[
-      {chave:'tipoTratamento', label:'Tipo de Tratamento', tipo:'select', opcoes:['fossa-filtro','biodigestor','sem tratamento','prédio existente']},
+      {chave:'tipoTratamento', label:'Tipo de Tratamento', tipo:'select', opcoes:['estação de tratamento compacta','biodigestor','sem tratamento','prédio existente']},
       {chave:'lancamentoEfluente', label:'Lançamento Efluente', tipo:'select', opcoes:['sumidouro','vala de infiltração','rede pública','outros...']},
-      {chave:'tipoVaso', label:'Tipo de vaso sanitário', tipo:'select', opcoes:['convencional','suspenso','saída horizontal','outros...']},
+      {chave:'tipoVaso', label:'Tipo de vaso sanitário', tipo:'select', opcoes:['convencional','suspenso','saída horizontal','misto (detalhar ao lado)','outros...'], obs:'Quais? ex.: suspenso só na suíte master; demais convencionais'},
       {chave:'tipoRalo', label:'Tipo de ralo de banho', tipo:'select', opcoes:['sifonado 15','grelha larga','grelha fina (oculto)','grelha fina','outros...']},
       {chave:'restricaoCaixas', label:'Restrição locais das caixas de inspeção', tipo:'texto', def:'não pertinente'},
       {chave:'equipamentos', tipo:'tabelaCheck', titulo:'Equipamentos que existirão', linhas:['Área de serviço','Cozinha','Cozinha Gourmet'], colunas:['MLR','MSR','MLSR','MG','MLL','Triturador','Ralos de piso']}
@@ -2416,7 +2423,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'mistBanheiroServico', label:'Banheiro de serviço', tipo:'select', opcoes:['Separados AQ e AF','Monocomando']},
       {chave:'mistCozinha', label:'Cozinha', tipo:'select', opcoes:['Separados AQ e AF','Monocomando']},
       {tipo:'titulo', label:'Alimentação de água fria'},
-      {chave:'aguaFria', tipo:'grupoCheck', opcoes:['terá cisterna inferior','terá caixa superior','terá pressurização']},
+      {chave:'aguaFria', tipo:'grupoCheck', opcoes:['terá cisterna inferior','terá caixa superior','terá pressurização'], detalhe:{0:[{k:'qtd',r:'Qtd. caixas',t:'num'},{k:'cap',r:'Capacidade (L)',t:'num'},{k:'exist',r:'existente',t:'check'}], 1:[{k:'qtd',r:'Qtd. caixas',t:'num'},{k:'cap',r:'Capacidade (L)',t:'num'},{k:'exist',r:'existente',t:'check'}], 2:[{k:'obs',r:'Observação',t:'txt'}]}},
       {chave:'aguaFriaOutros', label:'Outros', tipo:'texto'},
       {chave:'localizacaoCisterna', label:'Localização da cisterna, caixa e pressurização se houver', tipo:'texto'},
       {tipo:'titulo', label:'Aquecimento de água'},
@@ -2450,7 +2457,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'maquinaSecarGas', label:'Máquina de secar roupa é a gás', tipo:'check'},
       {chave:'aquecimentoAmbiente', label:'Aquecimento de ambiente', tipo:'select', opcoes:['total casa','parcial alto','parcial médio','local']},
       {tipo:'titulo', label:'Diversos'},
-      {chave:'eletricaItens', tipo:'grupoCheck', comQuantidade:[11], opcoes:['terá secador elétrico de toalhas nos banheiros menos serviço (marcar em planta) (dois no banheiro master provavelmente)','prever tomadas 220V (marcar em planta)','coifa cozinha','prever tomada e iluminação sótão','terá projeto luminotécnico interno','terá projeto luminotécnico jardim/paisagismo','terá controlador de cenas em estudo','prever comando elétrico persianas','campainha','alimentação elétrica portão','Previsão Sistema Fotovoltaico','Carregador de carro elétrico','Alimentação para DJ (ver potência)','Anti-embaçante','desumidificador nos armários']},
+      {chave:'eletricaItens', tipo:'grupoCheck', comQuantidade:[11], detalhe:{14:[{k:'obs',r:'Quais armários?',t:'txt'}]}, opcoes:['terá secador elétrico de toalhas nos banheiros menos serviço (marcar em planta) (dois no banheiro master provavelmente)','prever tomadas 220V (marcar em planta)','coifa cozinha','prever tomada e iluminação sótão','terá projeto luminotécnico interno','terá projeto luminotécnico jardim/paisagismo','terá controlador de cenas em estudo','prever comando elétrico persianas','campainha','alimentação elétrica portão','Previsão Sistema Fotovoltaico','Carregador de carro elétrico','Alimentação para DJ (ver potência)','Anti-embaçante','desumidificador nos armários']},
       {tipo:'titulo', label:'Sistemas de emergência'},
       {chave:'gerador', label:'Gerador', tipo:'select', opcoes:['marcado em planta','não terá','individualizado por equipamentos se preciso']},
       {chave:'nobreak', label:'No-break', tipo:'select', opcoes:['geral para rede estabilizada','não terá']},
@@ -2465,6 +2472,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'localizacaoCasaMaquinas', label:'Localização casa de máquinas', tipo:'texto'},
       {chave:'tipoAquecimento', label:'Tipo aquecimento', tipo:'select', opcoes:['Solar','gás','Bomba de Calor']},
       {chave:'bordaPiscina', label:'Borda piscina', tipo:'select', opcoes:['seca','infinita']},
+      {chave:'spa', label:'SPA', tipo:'select', opcoes:['não terá','junto da piscina','separado da piscina'], obs:'Observação do SPA (tamanho, nº de bicos, aquecimento…)'},
       {chave:'piscinaItens', tipo:'grupoCheck', opcoes:['Terá hidromassagem','Terá cascata','Terá nado contra corrente','Quadro com programação horária automática para filtração','Prever bombeador reserva','Equipamentos de alto rendimento','Robô de limpeza da piscina']},
       {chave:'numBicos', label:'Se tiver hidromassagem, nº de bicos e marcar em planta', tipo:'texto'}
     ]}
@@ -4019,12 +4027,12 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       function escolher(pj){ inp.value = pj.nome; projetoSelId = pj.id; fechar(); atualizarHint(); }
       function mostrar(){
         var q = normBusca(inp.value);
-        sugestoes = state.projetos.filter(function(pj){ return !q || normBusca(pj.nome).indexOf(q) !== -1; })
+        sugestoes = state.projetos.filter(function(pj){ return !q || normBusca(pj.nome+' '+(pj.apelido||'')).indexOf(q) !== -1; })
           .sort(function(a,b){ var ia = normBusca(a.nome).indexOf(q), ib = normBusca(b.nome).indexOf(q); return (ia - ib) || a.nome.localeCompare(b.nome,'pt-BR'); })
           .slice(0, 8);
         if(!sugestoes.length){ fechar(); return; }
         lista.innerHTML = sugestoes.map(function(pj, i){
-          return '<div class="rel-sug-item" data-i="'+i+'" style="padding:8px 10px; cursor:pointer; font-size:13px; '+(i===ativo?'background:var(--paper);':'')+'">'+escapeHtml(pj.nome)+'</div>';
+          return '<div class="rel-sug-item" data-i="'+i+'" style="padding:8px 10px; cursor:pointer; font-size:13px; '+(i===ativo?'background:var(--paper);':'')+'">'+escapeHtml(nomeComApelido(pj))+'</div>';
         }).join('');
         lista.style.display = 'block';
       }
@@ -4587,7 +4595,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var busca = semAcento((document.getElementById('relatoriosVisitaBusca').value || ''));
     var ordemSel = document.getElementById('relatoriosVisitaOrdem');
     var ordem = ordemSel ? ordemSel.value : 'alfa';
-    var itens = ativos(state.relatoriosVisita).filter(function(r){ return !busca || semAcento((r.clienteNome||'')).indexOf(busca) !== -1; })
+    var itens = ativos(state.relatoriosVisita).filter(function(r){ return !busca || semAcento((r.clienteNome||'')+' '+apelidoDoProjeto(r.projetoId)).indexOf(busca) !== -1; })
       .slice().sort(function(a,b){
         if(ordem === 'data') return (b.criadoEm||0) - (a.criadoEm||0);
         return (a.clienteNome||'').localeCompare(b.clienteNome||'', 'pt-BR', { sensitivity:'base' }) || ((b.criadoEm||0) - (a.criadoEm||0));
@@ -5109,6 +5117,28 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     inp.addEventListener('blur', function(){ setTimeout(function(){ lista.style.display = 'none'; }, 120); });
   }
   function ciHash(s){ s = String(s || ''); var h = 2166136261; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '-' + s.length.toString(36); }
+  // Detalhes ao lado de uma opção marcada (quantidade, capacidade, existente, observação): ficam em dados[sec][chave+'_d'][índice]
+  function ciDetTxt(campo, d, i){
+    var defs = (campo.detalhe || {})[i], v = ((d || {})[campo.chave + '_d'] || {})[i] || {}, p = [];
+    (defs || []).forEach(function(f){
+      var x = v[f.k]; if(x === undefined || x === null || x === '' || x === false) return;
+      p.push(f.t === 'check' ? f.r : (f.t === 'txt' ? String(x) : f.r + ': ' + x));
+    });
+    return p.join(' · ');
+  }
+  // "Outro" escrito em algum documento vira opção nos próximos (tirado dos documentos salvos; não há lista nova no Firebase)
+  function ciOpcoesDoCampo(secChave, campo){
+    var ops = campo.opcoes.slice(), vistos = {}; ops.forEach(function(o){ vistos[normalizarTexto(o)] = 1; });
+    var extras = [];
+    ativos(state.consideracoesIniciais).forEach(function(r){
+      var v = ((r.dados || {})[secChave] || {})[campo.chave];
+      if(typeof v === 'string' && v.trim() && v !== 'fossa-filtro' && !vistos[normalizarTexto(v)]){ vistos[normalizarTexto(v)] = 1; extras.push(v.trim()); }
+    });
+    return ops.concat(extras.sort(function(a, b){ return a.localeCompare(b, 'pt-BR', { sensitivity:'base' }); }));
+  }
+  // Apelido do cliente (campo opcional p.apelido em clm-projetos): como a equipe chama o cliente/obra; entra nas buscas
+  function apelidoDoProjeto(pid){ var p = pid ? state.projetos.find(function(x){ return x.id === pid; }) : null; return (p && p.apelido) || ''; }
+  function nomeComApelido(p){ return (p.nome || '') + (p.apelido ? ' (' + p.apelido + ')' : ''); }
   function ciFotosDe(d){ return ((d && d.fotos) || []).map(function(f){ return (typeof f === 'string') ? { url: f, legenda: '' } : f; }); }
   function ciFotosTxt(lista){ var n = (lista || []).length; return n ? n + ' foto' + (n > 1 ? 's' : '') : ''; }
 
@@ -5123,11 +5153,12 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         if(c.tipo === 'nota') return;
         var kb = sec.chave + '.' + c.chave, v = d[c.chave];
         if(c.tipo === 'texto' || c.tipo === 'select'){
-          bl.push({ b:'c', k:kb, r:c.label, g:(rotulos[c.label] > 1 ? grupo : ''), v:(v !== undefined && v !== null && v !== '') ? String(v) : (c.def || '') });
+          var vTxt = (v !== undefined && v !== null && v !== '') ? String(v) : (c.def || ''), vObs = c.obs ? String(d[c.chave + 'Obs'] || '').trim() : '';
+          bl.push({ b:'c', k:kb, r:c.label, g:(rotulos[c.label] > 1 ? grupo : ''), v: vTxt && vObs ? vTxt + ' — ' + vObs : (vTxt || vObs) });
         } else if(c.tipo === 'check'){
           bl.push({ b:'i', k:kb, r:c.label, m: v ? 1 : 0, q:0 });
         } else if(c.tipo === 'grupoCheck'){
-          c.opcoes.forEach(function(op, i){ var x = (v || [])[i]; bl.push({ b:'i', k:kb + ':' + op, r:op, m: x ? 1 : 0, q:(typeof x === 'number' ? x : 0) }); });
+          c.opcoes.forEach(function(op, i){ var x = (v || [])[i]; var bi = { b:'i', k:kb + ':' + op, r:op, m: x ? 1 : 0, q:(typeof x === 'number' ? x : 0) }, dt = x ? ciDetTxt(c, d, i) : ''; if(dt) bi.d = dt; bl.push(bi); });
         } else if(c.tipo === 'tabelaCheck' || c.tipo === 'tabelaRadio'){
           bl.push({ b:'t', k:kb, t:c.titulo, cols:c.colunas.slice(), radio:(c.tipo === 'tabelaRadio' ? 1 : 0), linhas:c.linhas.map(function(l, li){
             var x = (v || {})[li];
@@ -5149,7 +5180,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       por(s.id + '.naoTera', s.id, s.t, 'Esta disciplina no projeto', s.nt ? 'não terá' : 'terá', { nt:1 });
       (s.bl || []).forEach(function(b){
         if(b.b === 'c') por(b.k, s.id, s.t, (b.g ? b.g + ' — ' : '') + b.r, b.v || '');
-        else if(b.b === 'i') por(b.k, s.id, s.t, b.r, b.m ? ('sim' + (b.q ? ' (quantidade ' + b.q + ')' : '')) : '');
+        else if(b.b === 'i') por(b.k, s.id, s.t, b.r, b.m ? ('sim' + (b.q ? ' (quantidade ' + b.q + ')' : '') + (b.d ? ' — ' + b.d : '')) : '');
         else if(b.b === 't') b.linhas.forEach(function(l){ por(l.k, s.id, s.t, b.t + ' — ' + l.r, b.cols.filter(function(c, i){ return l.m[i]; }).join(', ')); });
       });
       por(s.id + '.obs', s.id, s.t, 'Observações', s.obs || '');
@@ -5378,13 +5409,15 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     }
     if(campo.tipo === 'select'){
       var valorSel = (dadosSec && dadosSec[campo.chave] !== undefined && dadosSec[campo.chave] !== '') ? dadosSec[campo.chave] : (campo.def || '');
-      var ehPersonalizado = !!valorSel && campo.opcoes.indexOf(valorSel) === -1;
+      var opsCampo = ciOpcoesDoCampo(secaoChave, campo);
+      var ehPersonalizado = !!valorSel && opsCampo.indexOf(valorSel) === -1;
       var opcoesHtml = '<option value=""'+(!valorSel?' selected':'')+'>— Escolher um item —</option>' +
-        campo.opcoes.map(function(op){ return '<option value="'+escapeHtml(op)+'"'+(op===valorSel?' selected':'')+'>'+escapeHtml(op)+'</option>'; }).join('') +
+        opsCampo.map(function(op){ return '<option value="'+escapeHtml(op)+'"'+(op===valorSel?' selected':'')+'>'+escapeHtml(op)+'</option>'; }).join('') +
         '<option value="__outro__"'+(ehPersonalizado?' selected':'')+'>✏️ Outro (escrever)...</option>';
       return '<div class="ci-campo"'+busca(campo.label)+'><label for="'+id+'">'+escapeHtml(campo.label)+'</label><div class="ci-ctl">'+
         '<select id="'+id+'" class="select-com-outro" data-outro-alvo="'+id+'_outro">'+opcoesHtml+'</select>'+
-        '<input type="text" id="'+id+'_outro" placeholder="Escreva o item" style="margin-top:4px; display:'+(ehPersonalizado?'block':'none')+';" value="'+escapeHtml(ehPersonalizado?valorSel:'')+'">'+
+        '<input type="text" id="'+id+'_outro" placeholder="Escreva o item (fica como opção nas próximas vezes)" style="margin-top:4px; display:'+(ehPersonalizado?'block':'none')+';" value="'+escapeHtml(ehPersonalizado?valorSel:'')+'">'+
+        (campo.obs ? '<input type="text" id="'+id+'_obsc" placeholder="'+escapeHtml(campo.obs)+'" style="margin-top:4px;" value="'+escapeHtml((dadosSec && dadosSec[campo.chave+'Obs']) || '')+'">' : '')+
       '</div>'+ciVqHtml(id, kb, verif)+'</div>';
     }
     if(campo.tipo === 'check'){
@@ -5398,7 +5431,14 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         var temQtd = campo.comQuantidade && campo.comQuantidade.indexOf(i) !== -1;
         var qtdAtual = (typeof vals[i] === 'number') ? vals[i] : 1;
         var htmlQtd = temQtd ? '<input type="number" min="1" id="'+id+'_'+i+'_qtd" value="'+qtdAtual+'" style="width:52px; margin-left:6px; padding:3px 5px; font-size:12px; display:'+(marcadoG?'inline-block':'none')+';">' : '';
-        return '<div class="ci-opc"'+busca(op)+'><label class="'+(temQtd?'grupocheck-com-qtd':'')+'"><input type="checkbox" id="'+id+'_'+i+'" data-qtd-alvo="'+id+'_'+i+'_qtd" '+(marcadoG?'checked':'')+'> <span>'+escapeHtml(op)+(temQtd?' <span class="hint">(quantidade)</span>':'')+'</span>'+htmlQtd+'</label>'+ciVqHtml(id+'_'+i, kb+':'+op, verif)+'</div>';
+        var defsD = (campo.detalhe || {})[i], valD = (((dadosSec || {})[campo.chave+'_d']) || {})[i] || {};
+        var htmlDet = defsD ? '<span class="ci-det" id="'+id+'_'+i+'_det" style="display:'+(marcadoG?'flex':'none')+';">'+defsD.map(function(f){
+          var idf = id+'_'+i+'_d_'+f.k;
+          if(f.t === 'check') return '<label class="ci-det-chk"><input type="checkbox" id="'+idf+'"'+(valD[f.k]?' checked':'')+'> '+escapeHtml(f.r)+'</label>';
+          if(f.t === 'num') return '<input type="number" min="0" id="'+idf+'" placeholder="'+escapeHtml(f.r)+'" title="'+escapeHtml(f.r)+'" value="'+escapeHtml(valD[f.k] === undefined ? '' : valD[f.k])+'" class="ci-det-num">';
+          return '<input type="text" id="'+idf+'" placeholder="'+escapeHtml(f.r)+'" value="'+escapeHtml(valD[f.k] || '')+'" class="ci-det-txt">';
+        }).join('')+'</span>' : '';
+        return '<div class="ci-opc'+(defsD?' com-det':'')+'"'+busca(op)+'><label class="'+(temQtd?'grupocheck-com-qtd':'')+'"><input type="checkbox" id="'+id+'_'+i+'" data-qtd-alvo="'+id+'_'+i+'_qtd" data-det-alvo="'+id+'_'+i+'_det" '+(marcadoG?'checked':'')+'> <span>'+escapeHtml(op)+(temQtd?' <span class="hint">(quantidade)</span>':'')+'</span>'+htmlQtd+'</label>'+htmlDet+ciVqHtml(id+'_'+i, kb+':'+op, verif)+'</div>';
       }).join('') + '</div>';
     }
     if(campo.tipo === 'tabelaCheck' || campo.tipo === 'tabelaRadio'){
@@ -5532,7 +5572,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var chaveRascunho = 'ci-' + (existente ? existente.id + (modo === 'continuar' ? '' : '-' + modo) : 'novo');
     var overlay = document.getElementById('diaModalOverlay');
     var box = document.getElementById('diaModalBox');
-    var opcoesClientes = state.projetos.map(function(p){ return '<option value="'+p.id+'"'+((existente&&existente.projetoId===p.id)?' selected':'')+'>'+escapeHtml(p.nome)+'</option>'; }).join('');
+    var opcoesClientes = state.projetos.map(function(p){ return '<option value="'+p.id+'"'+((existente&&existente.projetoId===p.id)?' selected':'')+'>'+escapeHtml(nomeComApelido(p))+'</option>'; }).join('');
     var verifBase = (existente && existente.verif) || {};
     var mesmaReuniao = (modo === 'continuar' || modo === 'corrigir');
     var partBase = (existente && existente.participantes) || {};
@@ -5611,8 +5651,24 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     box.classList.add('dia-modal-grande');
     try{ box.scrollTop = 0; }catch(e){}
 
+    // Ctrl+V: a foto entra na disciplina que está na tela naquele momento (a do meio da janela), e um aviso diz onde ela entrou
+    function secaoNaTela(){
+      var meio = box.getBoundingClientRect().top + box.clientHeight / 2, achou = null, perto = 1e9;
+      box.querySelectorAll('[data-secao-bloco]').forEach(function(bl){
+        if(bl.style.display === 'none' || bl.classList.contains('desativada')) return;
+        var r = bl.getBoundingClientRect(), d = (meio >= r.top && meio <= r.bottom) ? 0 : Math.min(Math.abs(r.top - meio), Math.abs(r.bottom - meio));
+        if(d < perto){ perto = d; achou = bl.getAttribute('data-secao-bloco'); }
+      });
+      return achou;
+    }
     function definirAlvoColagem(secaoChave){
-      fotoPasteAlvo = { adicionar: function(dataUrl){ fotosPorSecao[secaoChave].push({ url: dataUrl, legenda: '' }); renderFotosPreviewSecao(secaoChave); } };
+      fotoPasteAlvo = { adicionar: function(dataUrl){
+        var sk = secaoNaTela() || secaoChave, sec = CONSIDERACAO_ESQUEMA.filter(function(x){ return x.chave === sk; })[0];
+        var bl = box.querySelector('[data-secao-bloco="'+sk+'"]'); if(bl && bl.classList.contains('fora')) bl.classList.add('aberta');
+        fotosPorSecao[sk].push({ url: dataUrl, legenda: '' }); renderFotosPreviewSecao(sk);
+        avisar('Foto colada em ' + (sec ? sec.titulo : sk) + '.');
+        var area = document.getElementById('ciFotos_'+sk); if(area && area.scrollIntoView) area.scrollIntoView({ block:'nearest' });
+      } };
     }
     box.querySelectorAll('[data-secao-bloco]').forEach(function(bloco){
       bloco.addEventListener('focusin', function(){ definirAlvoColagem(bloco.getAttribute('data-secao-bloco')); });
@@ -5657,6 +5713,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       chk.addEventListener('change', function(){
         var elQtd = document.getElementById(chk.getAttribute('data-qtd-alvo'));
         if(elQtd) elQtd.style.display = chk.checked ? 'inline-block' : 'none';
+        var elDet = document.getElementById(chk.getAttribute('data-det-alvo'));
+        if(elDet) elDet.style.display = chk.checked ? 'flex' : 'none';
       });
     });
     box.querySelectorAll('.select-com-outro').forEach(function(sel){
@@ -5832,6 +5890,17 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         sec.campos.forEach(function(campo){
           if(campo.tipo === 'titulo' || campo.tipo === 'nota') return;
           d[campo.chave] = coletarCampoConsideracao(sec.chave, campo);
+          var idC = 'ci_'+sec.chave+'_'+campo.chave;
+          if(campo.obs){ var eo = document.getElementById(idC+'_obsc'); d[campo.chave+'Obs'] = eo ? eo.value.trim() : ''; }
+          if(campo.detalhe){
+            var dd = {};
+            Object.keys(campo.detalhe).forEach(function(i){
+              if(!d[campo.chave][i]) return;
+              var o = {}; campo.detalhe[i].forEach(function(f){ var ef = document.getElementById(idC+'_'+i+'_d_'+f.k); if(!ef) return; var x = f.t === 'check' ? !!ef.checked : ef.value.trim(); if(x) o[f.k] = x; });
+              if(Object.keys(o).length) dd[i] = o;
+            });
+            d[campo.chave+'_d'] = dd;
+          }
         });
         d.obs = document.getElementById('ci_'+sec.chave+'_obs').value.trim();
         d.fotos = fotosPorSecao[sec.chave].map(function(f){ return { url: f.url, legenda: f.legenda || '' }; });
@@ -5980,7 +6049,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         } else if(b.b === 'i'){
           if(!mostra(b.k, !!b.m)) return;
           var qtd = b.q ? '<span class="eq-qtd">Qtd<b>'+b.q+'</b></span>' : '';
-          h = '<div class="eq-campo item'+(mudK[b.k]?' mudou':'')+(!b.m && mudK[b.k]?' saiu':'')+'"><span class="eq-marca'+(b.m?'':' vazia')+'"></span><span class="txt"><span class="rotulo">'+escapeHtml(b.r)+'</span>'+(!b.m && mudK[b.k] ? ' <i>(retirado)</i>' : '')+' '+tags(b.k)+antes(b.k)+'</span>'+qtd+'</div>';
+          h = '<div class="eq-campo item'+(mudK[b.k]?' mudou':'')+(!b.m && mudK[b.k]?' saiu':'')+'"><span class="eq-marca'+(b.m?'':' vazia')+'"></span><span class="txt"><span class="rotulo">'+escapeHtml(b.r)+'</span>'+(b.d ? ' — <b>'+escapeHtml(b.d)+'</b>' : '')+(!b.m && mudK[b.k] ? ' <i>(retirado)</i>' : '')+' '+tags(b.k)+antes(b.k)+'</span>'+qtd+'</div>';
         } else if(b.b === 't'){
           var linhas = b.linhas.filter(function(l){ return mostra(l.k, l.m.some(function(x){ return x; })); });
           if(!linhas.length) return;
@@ -6130,7 +6199,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var btnNova = document.getElementById('btnNovaConsideracaoInicial'); if(btnNova) btnNova.style.display = podeEd ? '' : 'none';
     var buscaEl = document.getElementById('consideracoesIniciaisBusca');
     var busca = semAcento((buscaEl ? buscaEl.value : ''));
-    var itens = ciAtivas().filter(function(r){ return !busca || semAcento((r.clienteNome||'')+' '+ciPartTxt(r.participantes)).indexOf(busca) !== -1; })
+    var itens = ciAtivas().filter(function(r){ return !busca || semAcento((r.clienteNome||'')+' '+apelidoDoProjeto(r.projetoId)+' '+ciPartTxt(r.participantes)).indexOf(busca) !== -1; })
       .sort(function(a,b){ return ciQuando(b) - ciQuando(a); });
     if(itens.length === 0){
       lista.innerHTML = '<div class="empty-hint">'+(busca ? 'Nenhum cliente com esse nome.' : 'Nenhum documento de Considerações de Projeto ainda.')+'</div>';
@@ -6140,7 +6209,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var podeExcluir = podeEd && (!modoDesenhista || (mesmaPessoa(r.autor, nomeProjetistaAtual) && !(r.rev > 0)));
       var nPend = Object.keys(r.verif || {}).filter(function(k){ return r.verif[k] && r.verif[k].st === 'pend'; }).length;
       return '<div class="projeto-row" style="padding:8px 10px;">'+
-        '<div class="info"><b class="ci-abrir" data-id="'+r.id+'" style="cursor:pointer;">'+escapeHtml(r.clienteNome)+'</b>'+filaEtiqueta('ci', r.id)+
+        '<div class="info"><b class="ci-abrir" data-id="'+r.id+'" style="cursor:pointer;">'+escapeHtml(r.clienteNome)+'</b>'+(apelidoDoProjeto(r.projetoId) ? ' <span style="color:var(--ink-soft);">('+escapeHtml(apelidoDoProjeto(r.projetoId))+')</span>' : '')+filaEtiqueta('ci', r.id)+
           ' <span class="cli-tag'+(r.rev ? ' r' : '')+'" style="margin-left:6px;">'+escapeHtml(ciRotVersao(r.rev || 0))+'</span>'+
           (nPend ? ' <span class="cli-tag a" style="margin-left:4px;" title="Itens marcados para verificar com o cliente">⚠ '+nPend+' a verificar</span>' : '')+
           ' <span style="color:var(--ink-soft); font-size:11.5px;">'+(r.dataPreenchimento ? 'reunião de '+fmtDate(r.dataPreenchimento) : '')+' · '+escapeHtml(nomeCanon(r.autor||''))+CI_EMP.map(function(g){ var e = (r.participantes||{})[g+'Emp']; return e ? ' · '+escapeHtml(e) : ''; }).join('')+'</span></div>'+
@@ -6302,6 +6371,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     box.innerHTML = '<div class="hist-cab"><div><h3>'+(p ? 'Cadastro do cliente' : 'Novo cliente sem projeto')+'</h3><div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;">Só o nome é obrigatório. Se fechar projeto, o resto é preenchido no cadastro do Financeiro.</div></div><button class="btn small secondary" id="btnFecharDiaModal">Fechar</button></div>'+
       '<div class="form-grid">'+
         '<div class="full"><label>Nome do cliente *</label><input type="text" id="csNome" value="'+v('nome')+'" placeholder="Nome do cliente"></div>'+
+        '<div class="full"><label>Apelido <span style="text-transform:none; letter-spacing:0;">(como a equipe chama — ajuda na busca)</span></label><input type="text" id="csApelido" value="'+v('apelido')+'" placeholder="ex.: Casa do Leblon"></div>'+
         '<div><label>Motivo</label><select id="csMotivo"><option value="">—</option>'+MOTIVOS_SEM_PROJETO.map(function(m){ return '<option'+(p && p.motivo === m ? ' selected' : '')+'>'+m+'</option>'; }).join('')+'</select></div>'+
         '<div><label>Contato (pessoa)</label><input type="text" id="csContato" value="'+v('contato')+'"></div>'+
         '<div><label>Telefone / WhatsApp</label><input type="tel" id="csTelefone" value="'+v('telefone')+'"></div>'+
@@ -6322,7 +6392,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var k = chaveNomeCliente(nome);
       var igual = state.projetos.find(function(x){ return x !== p && chaveNomeCliente(x.cliente || x.nome) === k; });
       if(igual){ erro.textContent = 'Já existe um cliente com esse nome (' + igual.nome + ').'; erro.style.display = 'block'; return; }
-      var campos = { motivo:'csMotivo', contato:'csContato', telefone:'csTelefone', email:'csEmail', endereco:'csEndereco', localidade:'csLocalidade', origem:'csOrigem', obsCliente:'csObs' };
+      var campos = { apelido:'csApelido', motivo:'csMotivo', contato:'csContato', telefone:'csTelefone', email:'csEmail', endereco:'csEndereco', localidade:'csLocalidade', origem:'csOrigem', obsCliente:'csObs' };
       var alvo = p;
       if(!alvo){ alvo = { id: uid('pj'), semProjeto: true, criadoPor: nomeLogado(), criadoEm: todayISO() }; state.projetos.push(alvo); }
       alvo.nome = nome; alvo.cliente = nome;
@@ -6457,7 +6527,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         var k = chaveNomeCliente(p.cliente || p.nome); if(vistos[k]) return false; vistos[k] = true;
         var ehSem = situacaoCliente(p) === 'sem'; if(ehSem) nSem++; else nFech++;
         if(ehSem !== (abaCli === 'sem')) return false;
-        if(q && normalizarTexto((p.nome||'')+' '+(p.cliente||'')+' '+(p.contato||'')+' '+(p.telefone||'')).indexOf(q) === -1) return false;
+        if(q && normalizarTexto((p.nome||'')+' '+(p.apelido||'')+' '+(p.cliente||'')+' '+(p.contato||'')+' '+(p.telefone||'')).indexOf(q) === -1) return false;
         return true;
       }).map(function(p){
         var d = dadosDoCliente(p.id);
@@ -6543,6 +6613,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     raiz.innerHTML =
       '<button type="button" class="btn small secondary" id="fichaVoltar" style="margin-bottom:10px;">‹ Clientes</button>'+
       '<div class="ficha-topo"><div style="min-width:0;"><h2 style="margin:0; font-size:22px;">'+escapeHtml(d.pj.nome)+'</h2>'+
+        '<div style="font-size:12.5px; color:var(--ink-soft); margin-top:2px;">'+(d.pj.apelido ? 'Apelido: <b>'+escapeHtml(d.pj.apelido)+'</b> · ' : '')+'<span id="fichaApelido" style="text-decoration:underline; cursor:pointer;">'+(d.pj.apelido ? 'alterar' : '+ apelido (ajuda na busca)')+'</span></div>'+
         (info.length ? '<div class="mut" style="margin-top:3px;">'+info.join(' · ')+'</div>' : '')+'</div>'+
         '<div class="ficha-bts">'+
           (permRel ? '<button type="button" class="btn small secondary" id="fichaVerif">☑️ Levantamento do local</button>' : '')+
@@ -6562,6 +6633,13 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(document.getElementById('fichaNova')) document.getElementById('fichaNova').onclick = function(){ ativarTopicoProjetos('quadro'); openTarefaForm(d.pj.id, null); setTimeout(function(){ var el = document.getElementById('formPanelTarefa'); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }, 50); };
     if(document.getElementById('fichaRel')) document.getElementById('fichaRel').onclick = function(){ ativarTopicoProjetos('visitas'); abrirFormRelatorioVisita(null, d.pj.id); };
     if(document.getElementById('fichaVerif')) document.getElementById('fichaVerif').onclick = function(){ abrirVerificacao(d.pj.id); };
+    if(document.getElementById('fichaApelido')) document.getElementById('fichaApelido').onclick = async function(){
+      var r = await caixaPerguntar('Apelido de ' + d.pj.nome + (d.pj.apelido ? ' (atual: ' + d.pj.apelido + ')' : '') + '.\nÉ como a equipe chama o cliente ou a obra; passa a valer nas buscas. Deixe em branco para tirar.', { titulo:'Apelido do cliente', ok:'Salvar', valor: d.pj.apelido || '' });
+      if(r === null || r === undefined) return;
+      var real = state.projetos.find(function(x){ return x.id === d.pj.id; }); if(!real) return;
+      r = String(r).trim(); if(r) real.apelido = r; else delete real.apelido;
+      await saveProjetos(); renderFichaCliente();
+    };
     if(document.getElementById('fichaCalc')) document.getElementById('fichaCalc').onclick = function(){ var cid = fin ? fin.id : (d.pj.finIdPendente || d.pj.id), cn = fin ? fin.cliente : d.pj.nome; ativarTopicoProjetos('dimensionamentos'); setTimeout(function(){ abrirDimensionamentoCliente(cid, cn); }, 50); };
     if(document.getElementById('fichaCadastro')) document.getElementById('fichaCadastro').onclick = function(){ abrirFormClienteSemProjeto(d.pj.id); };
     if(document.getElementById('fichaFechou')) document.getElementById('fichaFechou').onclick = function(){ abrirFechamentoCliente(d.pj.id); };
@@ -6788,7 +6866,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       if(podeUsarRelatorios()) acoes.push({ grupo:'Ações', html:'＋ Novo relatório de visita', ir:function(){ fecharDiaModal(); ativarTopicoProjetos('visitas'); abrirFormRelatorioVisita(); } });
       if(q.length >= 2){
         var vistos = {};
-        state.projetos.forEach(function(p){ var k = chaveNomeCliente(p.cliente||p.nome); if(vistos[k]) return; if(normalizarTexto(p.nome+' '+(p.cliente||'')).indexOf(q) === -1) return; vistos[k] = true;
+        state.projetos.forEach(function(p){ var k = chaveNomeCliente(p.cliente||p.nome); if(vistos[k]) return; if(normalizarTexto(p.nome+' '+(p.apelido||'')+' '+(p.cliente||'')).indexOf(q) === -1) return; vistos[k] = true;
           itens.push({ grupo:'Clientes', html:'<b>'+fichaMarcar(p.nome, q)+'</b> <span class="mut">· abrir ficha</span>', ir:function(){ fecharDiaModal(); abrirFichaCliente(p.id); } }); });
         tarefasComProjeto(true).forEach(function(t){
           var txt = [t.cliente, t.tipo, t.obs, t.responsavel].join(' ');
