@@ -686,6 +686,12 @@
   .sel-busca-op:hover, .sel-busca-op.foco{background:var(--paper);}
   .sel-busca-op.atual{font-weight:700;}
   .sel-busca-vazio{padding:10px 11px; font-size:12.5px; color:var(--ink-soft);}
+  .ci-form-secao.fora > h3{background:#D9D9DE; color:#77777F; cursor:pointer;}
+  .ci-form-secao.fora > h3::after{content:" · fora do pedido — toque para abrir"; font-weight:400; font-size:11.5px;}
+  .ci-form-secao.fora.aberta > h3::after{content:" · fora do pedido — toque para recolher";}
+  #diaModalBox:not(.ci-buscando) .ci-form-secao.fora:not(.aberta) > :not(h3){display:none !important;}
+  .ci-form-secao.fora.aberta{opacity:.8;}
+  .ci-indice button[data-ci-ir].fora{opacity:.45; border-style:dashed;}
   .ci-indice-chips{display:contents;}
   @media (max-width:640px){
     .ci-campo{grid-template-columns:1fr auto;}
@@ -5063,7 +5069,45 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var nome = (CI_LOCAIS.filter(function(x){ return x[0] === l.tipo; })[0] || [l.tipo, l.tipo])[1];
     return nome + (l.onde ? ' — ' + l.onde : '');
   }
-  function ciPartTxt(p){ p = p || {}; return CI_PART.filter(function(g){ return p[g[0]]; }).map(function(g){ return g[1] + ': ' + p[g[0]]; }).join(' · '); }
+  var CI_EMP = ['arquitetura','construtora','gerenciadora'];   // nestes grupos há a empresa (escolhida/cadastrada) e quem participou
+  function ciPartDe(p, g){ p = p || {}; var e = p[g + 'Emp'] || '', q = p[g] || ''; return e && q ? e + ' — ' + q : (e || q); }
+  function ciPartTxt(p){ p = p || {}; return CI_PART.filter(function(g){ return ciPartDe(p, g[0]); }).map(function(g){ return g[1] + ': ' + ciPartDe(p, g[0]); }).join(' · '); }
+  // "Cadastro" das empresas = tudo o que já foi usado em algum documento (não precisa de lista nova no Firebase)
+  function ciEmpresasConhecidas(g){
+    var vistos = {}, l = [];
+    (state.consideracoesIniciais || []).forEach(function(r){
+      [r.participantes].concat((r.versoes || []).map(function(v){ return v.participantes; }), (r.reunioes || []).map(function(v){ return v.participantes; })).forEach(function(p){
+        var n = String((p || {})[g + 'Emp'] || '').trim(), k = normalizarTexto(n);
+        if(n && !vistos[k]){ vistos[k] = 1; l.push(n); }
+      });
+    });
+    return l.sort(function(a, b){ return a.localeCompare(b, 'pt-BR', { sensitivity:'base' }); });
+  }
+  // Campo de texto com sugestões (aceita nome novo: ele passa a aparecer nas próximas vezes)
+  function campoComSugestoes(inp, opcoes){
+    if(!inp || inp.__sug) return; inp.__sug = true;
+    var cx = document.createElement('div'); cx.className = 'sel-busca'; inp.parentNode.insertBefore(cx, inp); cx.appendChild(inp);
+    var lista = document.createElement('div'); lista.className = 'sel-busca-lista'; lista.style.display = 'none'; cx.appendChild(lista);
+    var vis = [], foco = -1;
+    function desenhar(){
+      var q = normalizarTexto(inp.value);
+      vis = opcoes.filter(function(o){ return !q || normalizarTexto(o).indexOf(q) !== -1; });
+      var novo = inp.value.trim() && !opcoes.some(function(o){ return normalizarTexto(o) === q; });
+      lista.innerHTML = vis.map(function(o, i){ return '<div class="sel-busca-op'+(i === foco ? ' foco' : '')+'" data-i="'+i+'">'+escapeHtml(o)+'</div>'; }).join('') +
+        (novo ? '<div class="sel-busca-vazio">Novo: “'+escapeHtml(inp.value.trim())+'” será cadastrado ao salvar</div>' : (!vis.length ? '<div class="sel-busca-vazio">Nenhum cadastrado ainda — digite o nome</div>' : ''));
+      lista.style.display = 'block';
+    }
+    inp.addEventListener('focus', function(){ foco = -1; desenhar(); });
+    inp.addEventListener('input', function(){ foco = -1; desenhar(); });
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowDown'){ e.preventDefault(); foco = Math.min(vis.length - 1, foco + 1); desenhar(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); foco = Math.max(-1, foco - 1); desenhar(); }
+      else if(e.key === 'Enter' && vis[foco]){ e.preventDefault(); inp.value = vis[foco]; lista.style.display = 'none'; }
+      else if(e.key === 'Escape'){ lista.style.display = 'none'; }
+    });
+    lista.addEventListener('mousedown', function(e){ e.preventDefault(); var d = e.target.closest('[data-i]'); if(d){ inp.value = vis[+d.getAttribute('data-i')]; lista.style.display = 'none'; inp.dispatchEvent(new Event('input', { bubbles:true })); lista.style.display = 'none'; } });
+    inp.addEventListener('blur', function(){ setTimeout(function(){ lista.style.display = 'none'; }, 120); });
+  }
   function ciHash(s){ s = String(s || ''); var h = 2166136261; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '-' + s.length.toString(36); }
   function ciFotosDe(d){ return ((d && d.fotos) || []).map(function(f){ return (typeof f === 'string') ? { url: f, legenda: '' } : f; }); }
   function ciFotosTxt(lista){ var n = (lista || []).length; return n ? n + ' foto' + (n > 1 ? 's' : '') : ''; }
@@ -5548,6 +5592,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         '<div class="full"><label id="ciLocalOndeRot">Onde / detalhe</label><input type="text" id="ciLocalOnde" placeholder="ex.: escritório do arquiteto, na obra, chamada de vídeo…" value="'+escapeHtml(localBase.onde||'')+'"></div>'+
         CI_PART.map(function(g){
           var v = partBase[g[0]] || (g[0] === 'equiper' && !existente ? nomeLogado() : '');
+          if(CI_EMP.indexOf(g[0]) !== -1) return '<div><label>'+g[1]+'</label><input type="text" id="'+g[2]+'Emp" autocomplete="off" placeholder="Escolher ou cadastrar a empresa" value="'+escapeHtml(partBase[g[0]+'Emp'] || '')+'"></div>'+
+            '<div><label>Quem participou — '+g[1]+'</label><input type="text" id="'+g[2]+'" value="'+escapeHtml(v)+'"></div>';
           return '<div><label>'+(g[0] === 'equiper' ? 'Equiper' : 'Participante — '+g[1])+'</label><input type="text" id="'+g[2]+'" value="'+escapeHtml(v)+'"></div>';
         }).join('')+
         '<div class="full"><label>Assunto / resumo da reunião <span style="text-transform:none; letter-spacing:0;">(opcional)</span></label><input type="text" id="ciNota" value="'+escapeHtml(notaBase)+'"></div>'+
@@ -5646,17 +5692,35 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       document.getElementById('ciClienteAvulsoWrap').style.display = (this.value === '__avulso__') ? 'block' : 'none';
     });
     selectComBusca(document.getElementById('ciClienteSelect'), 'Digite o nome do cliente…');
+    CI_PART.forEach(function(g){ if(CI_EMP.indexOf(g[0]) !== -1) campoComSugestoes(document.getElementById(g[2]+'Emp'), ciEmpresasConhecidas(g[0])); });
+    aplicarEscopoCI();
+    document.getElementById('ciClienteSelect').addEventListener('change', aplicarEscopoCI);
+    box.querySelectorAll('.ci-form-secao > h3').forEach(function(h){ h.onclick = function(){ var bl = h.parentNode; if(bl.classList.contains('fora')) bl.classList.toggle('aberta'); }; });
     // índice das disciplinas, busca de item e salvar sempre à mão (a ata é preenchida durante a reunião)
     box.querySelectorAll('[data-ci-ir]').forEach(function(b){
       b.onclick = function(){
         var busca = document.getElementById('ciBuscaItem'); if(busca && busca.value){ busca.value = ''; filtrarItens(''); }
         var alvo = box.querySelector('[data-secao-bloco="'+b.getAttribute('data-ci-ir')+'"]'), barra = box.querySelector('.ci-indice');
+        if(alvo && alvo.classList.contains('fora')) alvo.classList.add('aberta');
         if(alvo){
           box.scrollTop += alvo.getBoundingClientRect().top - box.getBoundingClientRect().top - (barra ? barra.offsetHeight : 0) - 6;
           if(barra) box.scrollTop += alvo.getBoundingClientRect().top - barra.getBoundingClientRect().bottom - 6;   // ajuste fino: logo abaixo da barra fixa
         }
       };
     });
+    // Disciplina sem tarefa no quadro deste cliente = não faz parte do pedido vendido: fica apagada e recolhida (toque para abrir)
+    function aplicarEscopoCI(){
+      var pid = document.getElementById('ciClienteSelect').value;
+      var tipos = (state.tarefas || []).filter(function(t){ return t.projetoId === pid; }).map(function(t){ return normalizarTexto(t.tipo || ''); });
+      var dentro = {}; Object.keys(CI_DISC).forEach(function(sk){ dentro[sk] = tipos.some(function(n){ return CI_DISC[sk].test(n); }); });
+      if(tipos.some(function(n){ return /sauna/.test(n); })) dentro.hidraulica = true;   // os itens de sauna ficam dentro de Hidráulica
+      var sabe = Object.keys(dentro).some(function(sk){ return dentro[sk]; });   // cliente sem nenhuma tarefa dessas: não dá para saber, tudo normal
+      box.querySelectorAll('[data-secao-bloco]').forEach(function(bl){
+        var sk = bl.getAttribute('data-secao-bloco'), fora = sabe && dentro[sk] === false;
+        bl.classList.toggle('fora', fora); if(!fora) bl.classList.remove('aberta');
+        var chip = box.querySelector('[data-ci-ir="'+sk+'"]'); if(chip) chip.classList.toggle('fora', fora);
+      });
+    }
     function filtrarItens(txt){
       var q = normalizarTexto(txt);
       box.classList.toggle('ci-buscando', !!q);
@@ -5774,7 +5838,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         d.naoTera = !!document.getElementById('ci_'+sec.chave+'_naotera').checked;
         dados[sec.chave] = d;
       });
-      var participantes = {}; CI_PART.forEach(function(g){ participantes[g[0]] = document.getElementById(g[2]).value.trim(); });
+      var participantes = {}; CI_PART.forEach(function(g){ participantes[g[0]] = document.getElementById(g[2]).value.trim(); if(CI_EMP.indexOf(g[0]) !== -1) participantes[g[0]+'Emp'] = document.getElementById(g[2]+'Emp').value.trim(); });
       var nota = document.getElementById('ciNota').value.trim();
       var hoje = todayISO(), agora = new Date().toISOString(), eu = nomeLogado();
       // "verificar com o cliente": marcado = pendente; desmarcar um que estava pendente = verificado (com data e quem)
@@ -5817,7 +5881,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
             } else {
               var ok2 = await caixaConfirmar('Nenhum item mudou em relação à ' + ciRotVersao(revAtual) + '.\n\nA reunião fica registrada no quadro de revisões, sem mudar o número da versão.', { titulo:'Registrar reunião sem alteração?', ok:'Registrar reunião', cancelar:'Voltar' });
               if(!ok2) return;
-              registro = Object.assign({}, existente, { salvoEm: agora, verif: verif, reunioes: (existente.reunioes || []).concat([{ rev: revAtual, data: dataReuniao, local: local, participantes: participantes, nota: nota, autor: eu, salvoEm: agora }]) });
+              // a empresa de arquitetura/construtora/gerenciadora é dado do projeto: fica no documento mesmo sem mudar a versão
+              var partDoc = Object.assign({}, existente.participantes || {}); CI_EMP.forEach(function(g){ if(participantes[g+'Emp']) partDoc[g+'Emp'] = participantes[g+'Emp']; });
+              registro = Object.assign({}, existente, { participantes: partDoc, salvoEm: agora, verif: verif, reunioes: (existente.reunioes || []).concat([{ rev: revAtual, data: dataReuniao, local: local, participantes: participantes, nota: nota, autor: eu, salvoEm: agora }]) });
               msgFim = 'Reunião registrada (sem alteração nos itens).';
             }
           } else {
@@ -5830,7 +5896,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
               m1('Cliente', existente.clienteNome, registro.clienteNome);
               m1('Data da reunião', existente.dataPreenchimento ? fmtDate(existente.dataPreenchimento) : '', fmtDate(dataReuniao));
               m1('Como foi', ciLocalTxt(existente.local), ciLocalTxt(local));
-              CI_PART.forEach(function(g){ m1('Participante — ' + g[1], (existente.participantes || {})[g[0]], participantes[g[0]]); });
+              CI_PART.forEach(function(g){ m1('Participante — ' + g[1], ciPartDe(existente.participantes, g[0]), ciPartDe(participantes, g[0])); });
               m1('Assunto / resumo', existente.nota, nota);
               if(!itens.length && !meta.length && JSON.stringify(verif) === JSON.stringify(verifBase)){ avisar('Nada foi alterado.'); return; }
               if(itens.length || meta.length) registro.corr = (existente.corr || []).concat([{ em: hoje, por: eu, itens: itens.concat(meta) }]);
@@ -5979,9 +6045,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       '<div class="eq-dados eq-cinco">'+
         celula('Equiper', part.equiper)+
         celula('Cliente', part.cliente)+
-        celula('Arquitetura', part.arquitetura)+
-        celula('Construtora', part.construtora)+
-        celula('Gerenciadora', part.gerenciadora)+
+        celula('Arquitetura', ciPartDe(part, 'arquitetura'))+
+        celula('Construtora', ciPartDe(part, 'construtora'))+
+        celula('Gerenciadora', ciPartDe(part, 'gerenciadora'))+
       '</div>'+
       (v.nota ? '<div class="eq-obs" style="margin-top:6px;"><span class="rot">Assunto / resumo da reunião</span><div class="txt">'+escapeHtml(v.nota)+'</div></div>' : '')+
       pendHtml + mudou + corrs + secoesHtml +
@@ -6064,7 +6130,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var btnNova = document.getElementById('btnNovaConsideracaoInicial'); if(btnNova) btnNova.style.display = podeEd ? '' : 'none';
     var buscaEl = document.getElementById('consideracoesIniciaisBusca');
     var busca = semAcento((buscaEl ? buscaEl.value : ''));
-    var itens = ciAtivas().filter(function(r){ return !busca || semAcento(r.clienteNome).indexOf(busca) !== -1; })
+    var itens = ciAtivas().filter(function(r){ return !busca || semAcento((r.clienteNome||'')+' '+ciPartTxt(r.participantes)).indexOf(busca) !== -1; })
       .sort(function(a,b){ return ciQuando(b) - ciQuando(a); });
     if(itens.length === 0){
       lista.innerHTML = '<div class="empty-hint">'+(busca ? 'Nenhum cliente com esse nome.' : 'Nenhum documento de Considerações de Projeto ainda.')+'</div>';
@@ -6077,7 +6143,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         '<div class="info"><b class="ci-abrir" data-id="'+r.id+'" style="cursor:pointer;">'+escapeHtml(r.clienteNome)+'</b>'+filaEtiqueta('ci', r.id)+
           ' <span class="cli-tag'+(r.rev ? ' r' : '')+'" style="margin-left:6px;">'+escapeHtml(ciRotVersao(r.rev || 0))+'</span>'+
           (nPend ? ' <span class="cli-tag a" style="margin-left:4px;" title="Itens marcados para verificar com o cliente">⚠ '+nPend+' a verificar</span>' : '')+
-          ' <span style="color:var(--ink-soft); font-size:11.5px;">'+(r.dataPreenchimento ? 'reunião de '+fmtDate(r.dataPreenchimento) : '')+' · '+escapeHtml(nomeCanon(r.autor||''))+'</span></div>'+
+          ' <span style="color:var(--ink-soft); font-size:11.5px;">'+(r.dataPreenchimento ? 'reunião de '+fmtDate(r.dataPreenchimento) : '')+' · '+escapeHtml(nomeCanon(r.autor||''))+CI_EMP.map(function(g){ var e = (r.participantes||{})[g+'Emp']; return e ? ' · '+escapeHtml(e) : ''; }).join('')+'</span></div>'+
         '<div class="acts">'+
           '<button type="button" class="btn-pdf-ci" data-id="'+r.id+'">Abrir</button>'+
           (podeEd ? '<button type="button" class="btn-editar-ci" data-id="'+r.id+'">＋ Nova reunião</button>' : '')+
