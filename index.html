@@ -5257,9 +5257,10 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     Object.keys(verif).forEach(function(k){ if(verif[k] && verif[k].st === 'pend' && chaves.indexOf(k) === -1) chaves.push(k); });
     return chaves.map(function(k){ var it = mp.mapa[k] || {}; return { k:k, s:it.s || '', r:it.r || k, v:it.fotos ? '' : (it.v || ''), desde:verif[k].desde, por:verif[k].por }; });
   }
-  // A versão atual ainda pode ser completada sem virar revisão: só no mesmo dia em que foi salva, por quem a salvou (ou o gerente)
+  // Completar sem virar revisão: a Versão Inicial sempre; uma Revisão só no mesmo dia em que foi salva, por quem a salvou (ou o gerente)
   function ciPodeContinuar(reg){
     if(!reg || reg.excluido || !podeEditarConsideracoes()) return false;
+    if(!(reg.rev > 0)) return true;   // Versão Inicial: pode ser editada/completada a qualquer momento, sem virar revisão
     if(modoDesenhista && !mesmaPessoa(reg.autor, nomeLogado())) return false;
     return ciDia(reg.salvoEm || reg.criadoEm) === todayISO();
   }
@@ -5583,7 +5584,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var localBase = mesmaReuniao ? (existente.local || {}) : {};
     var dataBase = mesmaReuniao ? (existente.dataPreenchimento || todayISO()) : todayISO();
     var notaBase = mesmaReuniao ? (existente.nota || '') : '';
-    var subtitulo = { novo:'Novo documento — será a Versão Inicial', continuar:'Continuando o preenchimento da ' + ciRotVersao(revAtual),
+    var subtitulo = { novo:'Novo documento — será a Versão Inicial', continuar:(revAtual ? 'Continuando o preenchimento da ' + ciRotVersao(revAtual) : 'Editando a Versão Inicial — continua sendo a Versão Inicial'),
       revisao:'Nova reunião — se algum item mudar, o documento vira a ' + ciRotVersao(revAtual + 1), corrigir:'Correção sem revisão da ' + ciRotVersao(revAtual) + ' — fica registrada com seu nome e a data' }[modo];
     var rotSalvar = { novo:'Salvar Versão Inicial', continuar:'Salvar', revisao:'Salvar reunião', corrigir:'Salvar correção' }[modo];
 
@@ -6192,7 +6193,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           (versoes.length > 1 ? '<span class="hint">'+(versoes.length - 1)+(versoes.length === 2 ? ' revisão' : ' revisões')+' — escolha uma versão para comparar</span>' : '')+'</div>'+
         '<div style="display:flex; gap:6px; flex-wrap:wrap;">'+
           (pode ? '<button class="btn small" id="btnCiRevisar">＋ Nova reunião</button>' : '')+
-          (pode && ciPodeContinuar(reg) ? '<button class="btn small secondary" id="btnCiContinuar">✏️ Continuar preenchendo</button>' : '')+
+          (pode && ciPodeContinuar(reg) ? '<button class="btn small secondary" id="btnCiContinuar">'+(atualN ? '✏️ Continuar preenchendo' : '✏️ Editar / continuar preenchendo')+'</button>' : '')+
           (pode && !modoDesenhista ? '<button class="btn small secondary" id="btnCiCorrigir" title="Corrigir um erro de digitação sem criar revisão (fica registrado)">Corrigir</button>' : '')+
           '<button class="btn small secondary" id="btnImprimirCI">🖨️ Imprimir / PDF</button><button class="btn small secondary" id="btnFecharPdfCI">Fechar</button>'+
         '</div>'+
@@ -6255,6 +6256,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           ' <span style="color:var(--ink-soft); font-size:11.5px;">'+(r.dataPreenchimento ? 'reunião de '+fmtDate(r.dataPreenchimento) : '')+' · '+escapeHtml(nomeCanon(r.autor||''))+CI_EMP.map(function(g){ var e = (r.participantes||{})[g+'Emp']; return e ? ' · '+escapeHtml(e) : ''; }).join('')+'</span></div>'+
         '<div class="acts">'+
           '<button type="button" class="btn-pdf-ci" data-id="'+r.id+'">Abrir</button>'+
+          (podeEd && !(r.rev > 0) ? '<button type="button" class="btn-continuar-ci" data-id="'+r.id+'">✏️ Editar</button>' : '')+
           (podeEd ? '<button type="button" class="btn-editar-ci" data-id="'+r.id+'">＋ Nova reunião</button>' : '')+
           (podeExcluir ? '<button type="button" class="btn-remover-ci" data-id="'+r.id+'" style="color:var(--red);">Excluir</button>' : '')+
         '</div>'+
@@ -6262,6 +6264,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     }).join('');
     lista.querySelectorAll('.btn-pdf-ci, .ci-abrir').forEach(function(btn){
       btn.onclick = function(){ abrirConsideracaoProjeto(btn.getAttribute('data-id')); };
+    });
+    lista.querySelectorAll('.btn-continuar-ci').forEach(function(btn){
+      btn.onclick = async function(){ await ciRecarregar(); abrirFormConsideracaoInicial(btn.getAttribute('data-id'), 'continuar'); };
     });
     lista.querySelectorAll('.btn-editar-ci').forEach(function(btn){
       btn.onclick = async function(){ await ciRecarregar(); abrirFormConsideracaoInicial(btn.getAttribute('data-id'), 'revisao'); };
@@ -11085,7 +11090,14 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
   try{ window.matchMedia('(max-width:720px)').addEventListener('change', function(){ renderBoard(); }); }catch(e){}
   document.getElementById('btnAtualizar').onclick = function(){ loadAll(); };
   document.getElementById('btnBuscaGlobal').onclick = function(){ abrirBuscaGlobal(); };
-  var VERSAO_APP = '06/11/2026 · fase 3p';
+  var VERSAO_APP = 'v100';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
+  async function atualizarAppAgora(){
+    try{
+      if('serviceWorker' in navigator){ var regs = await navigator.serviceWorker.getRegistrations(); for(var i=0;i<regs.length;i++){ await regs[i].unregister(); } }
+      if(window.caches){ var ks = await caches.keys(); for(var j=0;j<ks.length;j++){ await caches.delete(ks[j]); } }
+    }catch(e){}
+    location.reload();
+  }
   // avisa quando há versão nova publicada (aparelho com o app aberto há dias continua na versão antiga)
   async function verificarNovaVersao(){
     try{
@@ -12206,6 +12218,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
     var inicial = (nomeAtual||'?').trim().charAt(0).toUpperCase();
 
     document.getElementById('sidebarDesktopRodape').innerHTML =
+      '<button class="btn secondary small sidebar-calc-btn" id="sidebarVersao" title="Versão do programa — clique para atualizar (busca a versão mais nova publicada)">⟳ '+escapeHtml(VERSAO_APP)+'</button>'+
       '<button class="btn secondary small sidebar-calc-btn" id="sidebarDesktopCalc" title="Calculadora comum ou científica, com ou sem RPN">🧮 Calculadora</button>'+
       '<div class="sidebar-desktop-usuario">'+
         '<div class="sidebar-desktop-avatar">'+escapeHtml(inicial)+'</div>'+
@@ -12214,6 +12227,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
       '<button class="btn secondary small" id="sidebarDesktopBloquear">🔒 Bloquear</button>';
     document.getElementById('sidebarDesktopBloquear').onclick = funcaoBloquear;
     document.getElementById('sidebarDesktopCalc').onclick = abrirCalculadora;
+    document.getElementById('sidebarVersao').onclick = function(){ this.textContent = 'Atualizando…'; atualizarAppAgora(); };
     calcMarcarBotao();
   }
 
@@ -12571,6 +12585,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
     box.innerHTML =
       '<h3 style="margin:0 0 10px;">Mais opções</h3>'+
       (resto.length ? '<div>'+htmlResto+'</div><div style="border-top:1px solid var(--border); margin:12px 0;"></div>' : '')+
+      '<div class="menu-mais-item" data-versao="1">⟳ Atualizar o programa · '+escapeHtml(VERSAO_APP)+'</div>'+
       '<div class="menu-mais-item" data-calc="1">🧮 Calculadora</div>'+
       (podeVerAreas() ? '<div style="border-top:1px solid var(--border); margin:12px 0;"></div><div class="hint" style="margin-bottom:6px;">Trocar de área</div>' + htmlAreas : '');
     overlay.style.display = 'flex';
@@ -12581,6 +12596,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
         if(ehFinanceiro){ ativarTopicoFinanceiro(id); } else { ativarTopicoProjetos(id); }
       };
     });
+    var verIt = box.querySelector('[data-versao]'); if(verIt) verIt.onclick = function(){ verIt.textContent = 'Atualizando…'; atualizarAppAgora(); };
     var calcIt = box.querySelector('[data-calc]'); if(calcIt) calcIt.onclick = function(){ fecharDiaModal(); var j = document.getElementById('calcJanela'); if(!j || j.hidden) abrirCalculadora(); };
     box.querySelectorAll('.menu-mais-item[data-area]').forEach(function(el){
       el.onclick = function(){
