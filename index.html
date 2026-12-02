@@ -280,6 +280,7 @@
     #diaModalOverlay{ position:static !important; display:block !important; width:100% !important; height:auto !important; background:#fff !important; padding:0 !important; margin:0 !important; inset:auto !important; }
     #diaModalBox{ box-shadow:none !important; max-height:none !important; overflow:visible !important; max-width:100% !important; width:100% !important; margin:0 !important; padding:0 !important; border:none !important; }
     .sem-impressao{ display:none !important; }
+    .toast-aviso, .toast-fila, .toast-erro-salvar, #bannerFila, #bannerCarga{ display:none !important; }
     @page{ margin:12mm; }
     .eq-doc{ padding:0 !important; border-radius:0 !important; }
     .eq-rodape{ display:none !important; }
@@ -572,7 +573,7 @@
   .pdf-ci-fotos img{width:140px; height:140px; object-fit:cover; border-radius:6px; border:1px solid #E5E5EA;}
   .pdf-ci-rodape{margin-top:26px; font-size:10px; color:#8A8778; font-family:'Inter',sans-serif; border-top:1px solid #E5E5EA; padding-top:8px; display:flex; justify-content:space-between;}
 
-  /* ===== PDF no padrão Equiper (modelo: "Nível de Ruído") — usado nas Considerações Iniciais ===== */
+  /* ===== PDF no padrão Equiper (modelo: "Nível de Ruído") — usado nas Considerações de Projeto ===== */
   @page eqdoc{
     size:A4;
     margin:12mm 16mm 19mm 16mm;
@@ -650,6 +651,105 @@
   .ci-form-secao{border-top:none; margin-bottom:18px; padding-top:0;}
   .ci-form-secao.desativada h3{background:#8A8A8E; text-decoration:line-through;}
   .ci-form-secao h3{background:#1C1C1E; color:#fff; font-family:'Inter',sans-serif; font-weight:700; font-size:13px; padding:9px 14px; margin:0 0 12px; border-radius:6px;}
+  /* ===== Considerações de Projeto: formulário (verificar com o cliente, índice das disciplinas, busca de item) ===== */
+  .ci-subtitulo{margin:14px 0 6px; font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px;}
+  .ci-campo{display:grid; grid-template-columns:minmax(120px,36%) 1fr auto; gap:4px 10px; align-items:center; padding:5px 0; border-bottom:1px solid var(--border);}
+  .ci-campo > label{font-size:12.5px; color:var(--ink); margin:0;}
+  .ci-ctl{min-width:0;}
+  .ci-ctl input[type="text"], .ci-ctl select{width:100%; font-size:13px; padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:var(--sheet); color:var(--ink); font-family:inherit;}
+  .ci-opc{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0;}
+  .ci-opc > label{display:flex; align-items:center; gap:6px; font-size:12.5px; flex:1; min-width:0; margin:0; cursor:pointer;}
+  .ci-grupo{margin:4px 0 10px;}
+  .ci-campo-topo{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .ci-vq-cx{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; white-space:nowrap;}
+  .ci-vq{position:relative; display:inline-flex !important; align-items:center; margin:0 !important; cursor:pointer; user-select:none; text-transform:none !important; letter-spacing:0 !important; font-family:inherit !important;}
+  .ci-vq input{position:absolute; opacity:0; width:1px !important; height:1px; padding:0 !important; border:0 !important; margin:0; pointer-events:none;}
+  .ci-vq span{display:inline-block; min-width:22px; text-align:center; font-size:10.5px; font-weight:700; line-height:1.2; padding:3px 7px; border-radius:11px; border:1px dashed var(--border); color:var(--ink-soft); background:transparent;}
+  .ci-vq span::before{content:"?";}
+  .ci-vq:hover span{border-color:#D9A400; color:#6B4E00;}
+  .ci-vq input:checked + span{border:1px solid #D9A400; background:#FFF3C4; color:#6B4E00;}
+  .ci-vq input:checked + span::before{content:"⚠ verificar com o cliente";}
+  .ci-vq input:focus-visible + span{outline:2px solid var(--blue); outline-offset:1px;}
+  .ci-vq-ok{font-size:10px; color:var(--green); font-weight:600;}
+  .ci-bloco-reuniao{margin-top:6px; padding-top:10px; border-top:1px solid var(--border); font-size:12.5px;}
+  .ci-indice{position:sticky; top:-22px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:var(--sheet); padding:8px 0; margin:0 0 8px; border-bottom:1px solid var(--border);}
+  .ci-indice button[data-ci-ir]{font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:14px; border:1px solid var(--border); background:var(--paper); color:var(--ink); cursor:pointer;}
+  .ci-indice button[data-ci-ir]:hover{border-color:var(--blue);}
+  .ci-indice input[type="search"]{flex:1; min-width:120px; font-size:12.5px; padding:5px 9px; border:1px solid var(--border); border-radius:14px; background:var(--sheet); color:var(--ink);}
+  .ci-buscando .ci-subtitulo, .ci-buscando .ci-extra{display:none;}
+  .ci-extra label{font-size:12.5px; font-weight:600; color:var(--ink); margin:0 0 3px;}
+  .ci-extra > div > label{display:block;}
+  .ci-indice-chips{display:contents;}
+  @media (max-width:640px){
+    .ci-campo{grid-template-columns:1fr auto;}
+    .ci-campo > label{grid-column:1 / -1;}
+    .ci-vq input:checked + span::before{content:"⚠ verificar";}
+    .ci-indice{padding:6px 0;}
+    .ci-indice-chips{display:flex; gap:6px; overflow-x:auto; flex:1 0 100%; padding-bottom:2px; scrollbar-width:none;}
+    .ci-indice-chips::-webkit-scrollbar{display:none;}
+    .ci-indice-chips button{flex:0 0 auto; white-space:nowrap;}
+  }
+  /* ===== Considerações de Projeto: documento (versões, o que mudou em destaque, pendências com o cliente) ===== */
+  .eq-versao{display:inline-block; padding:3px 10px; background:#111111; color:#fff; font-size:9pt; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
+  .eq-versao.rev{background:#E3120B;}
+  .eq-substituida{margin:0 0 10px; padding:7px 12px; border:1.5px solid #E3120B; color:#E3120B; font-size:9pt; font-weight:700; text-transform:uppercase; letter-spacing:.04em; text-align:center;}
+  .eq-dados.eq-dois{grid-template-columns:2fr 1fr;}
+  .eq-dados.eq-cinco{grid-template-columns:repeat(5,1fr); margin-bottom:6px;}
+  .eq-dados.eq-cinco .val{font-size:9.5pt;}
+  .eq-campo.mudou, .eq-tabela tr.mudou td, .eq-obs.mudou{background:#FFF4C2;}
+  .eq-campo.mudou{box-shadow:inset 3px 0 0 #D9A400; padding-left:9px;}
+  .eq-tabela tr.mudou td:first-child{box-shadow:inset 3px 0 0 #D9A400; padding-left:9px;}
+  .eq-obs.mudou{border-left-color:#D9A400;}
+  .eq-campo.saiu .rotulo{text-decoration:line-through; color:#6B6B6B;}
+  .eq-marca.vazia{background:#fff; border:1px solid #6B6B6B;}
+  .eq-vazio{font-weight:400; font-style:italic; color:#6B6B6B;}
+  .eq-antes{display:block; margin-top:2px; font-size:8pt; font-weight:400; font-style:normal; color:#6B4E00; overflow-wrap:anywhere; white-space:pre-wrap;}
+  .eq-tag{display:inline-block; margin:0 0 0 4px; padding:0 6px; font-size:7pt; font-weight:700; font-style:normal; letter-spacing:.04em; text-transform:uppercase; line-height:15px; white-space:nowrap; vertical-align:middle; text-decoration:none;}
+  .eq-tag.rev{background:#D9A400; color:#111111;}
+  .eq-tag.revant{background:#E5E5E5; color:#555555;}
+  .eq-tag.vq{background:#fff; color:#B45309; box-shadow:inset 0 0 0 1px #B45309;}
+  .eq-tag.vok{background:#fff; color:#1F6F3F; box-shadow:inset 0 0 0 1px #1F6F3F;}
+  .eq-tag.corr{background:#fff; color:#1D4ED8; box-shadow:inset 0 0 0 1px #1D4ED8;}
+  .eq-tag[data-ci-hist]{cursor:pointer;}
+  .eq-revs{width:100%; border-collapse:collapse; margin:8px 0 2px; font-size:8.5pt; table-layout:fixed;}
+  .eq-revs th{padding:5px 6px; font-size:7.5pt; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#6B6B6B; text-align:left; border-bottom:2px solid #111111;}
+  .eq-revs td{padding:5px 6px; border-bottom:1px solid #D9D9D9; vertical-align:top; overflow-wrap:anywhere; white-space:pre-wrap;}
+  .eq-revs tr.atual td{background:#F2F2F2; font-weight:700;}
+  .eq-revs tr{break-inside:avoid; page-break-inside:avoid;}
+  .eq-revs td.de{color:#6B6B6B; text-decoration:line-through;}
+  .eq-pend{margin-top:10px; padding:9px 13px 10px; background:#FFF8E1; border-left:4px solid #D9A400;}
+  .eq-pend .rot{display:block; margin-bottom:5px; font-size:7.5pt; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#6B4E00;}
+  .eq-pend .lin{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:3px 0; font-size:9pt; border-top:1px solid #EFD98A; break-inside:avoid; page-break-inside:avoid;}
+  .eq-pend .rot + .lin{border-top:0;}
+  .eq-pend .quando{color:#6B6B6B; font-size:8pt;}
+  .eq-pend button{flex:0 0 auto; font-size:11px; font-weight:700; padding:3px 10px; border-radius:11px; border:1px solid #1F6F3F; background:#fff; color:#1F6F3F; cursor:pointer;}
+  @media screen and (max-width:640px){
+    #ciDocRaiz{padding:8px 0 16px;}
+    #ciDocRaiz .eq-cabecalho{gap:10px;}
+    #ciDocRaiz .eq-cabecalho img{height:13mm;}
+    #ciDocRaiz .eq-cabecalho h1{font-size:12.5pt;}
+    #ciDocRaiz .eq-cabecalho .titulos{padding-top:0;}
+    #ciDocRaiz .eq-dados{grid-template-columns:1fr 1fr;}
+    #ciDocRaiz .eq-dados .cel{padding:8px 10px;}
+    #ciDocRaiz .eq-rolagem{overflow-x:auto;}
+    #ciDocRaiz .eq-rolagem .eq-revs{min-width:540px;}
+    #ciDocRaiz .eq-tag{white-space:normal;}
+    #ciDocRaiz .eq-campo .rot{flex-basis:40%;}
+    #ciDocRaiz .eq-pend .lin{flex-wrap:wrap;}
+  }
+  .ci-barra{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+  .ci-barra select{font-size:12.5px; padding:5px 8px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--sheet); color:var(--ink); font-weight:600;}
+  .ci-ciencia{margin:0 0 10px; padding:9px 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--paper); font-size:12px;}
+  .ci-ciencia .lin{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:3px 0; border-top:1px solid var(--border);}
+  .ci-ciencia b + .lin{margin-top:5px;}
+  /* aviso de revisão das considerações no cartão da tarefa */
+  .ci-aviso{margin:6px 0 4px; padding:6px 8px; border:1px solid #D9A400; background:#FFF3C4; color:#3D2E00; border-radius:6px; font-size:11.5px; line-height:1.35; cursor:default; white-space:normal;}
+  .ci-aviso ul{margin:4px 0 0; padding-left:16px;}
+  .ci-aviso li{margin:1px 0; overflow-wrap:anywhere;}
+  .ci-aviso .ci-aviso-ver{color:#1D4ED8; text-decoration:underline; cursor:pointer; font-weight:600;}
+  .ci-aviso .ci-aviso-ciente{margin-left:8px; font-size:11px; padding:2px 10px; border-radius:10px; border:1px solid #3D2E00; background:#fff; color:#3D2E00; font-weight:700; cursor:pointer;}
+  .ci-aviso.ok{border:0; background:transparent; color:var(--ink-soft); font-size:11px; padding:2px 0;}
+  .ci-aviso.min{margin:3px 0 0; padding:2px 7px; font-size:10.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .lightbox-overlay img{max-width:100%; max-height:85vh; border-radius:4px;}
   /* ===== Visualizador de imagens (anexos das tarefas) ===== */
   .viz-img{ position:fixed; inset:0; z-index:8000; display:flex; flex-direction:column; background:rgba(10,10,10,.94); }
@@ -1137,11 +1237,14 @@
   </section>
 
   <section id="secConsideracoesIniciais" style="display:none;" data-topico="relatorios" data-sub="consideracoes">
-    <h2><span id="lblConsideracoesIniciais" style="cursor:pointer; user-select:none;">▾ Considerações iniciais</span> <button class="btn small" id="btnNovaConsideracaoInicial">+ Nova consideração inicial</button></h2>
+    <h2><span id="lblConsideracoesIniciais" style="cursor:pointer; user-select:none;">▾ Considerações de projeto</span> <button class="btn small" id="btnNovaConsideracaoInicial">+ Novo documento</button></h2>
     <div id="consideracoesIniciaisConteudo" style="margin-top:10px;">
       <input type="text" id="consideracoesIniciaisBusca" placeholder="Buscar por cliente" style="font-size:13px; padding:7px 9px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--sheet); margin-bottom:10px; width:100%; max-width:320px;" />
       <div id="consideracoesIniciaisLista"></div>
     </div>
+  </section>
+  <section id="secExcluidos" style="display:none;" data-topico="relatorios" data-sub="excluidos">
+    <div id="excluidosLista" style="margin-top:6px;"></div>
   </section>
 
   <section id="secRelatoriosVisita" style="display:none;" data-topico="relatorios" data-sub="visitas">
@@ -2138,14 +2241,14 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
   async function saveEmailGerente(){ try{ await window.storage.set('clm-email-gerente', state.emailGerente, true); }catch(e){ mostrarErroSalvamento('email do gerente', saveEmailGerente); } }
   async function savePermissoesProjetista(){ try{ await window.storage.set('clm-permissoes-projetista', JSON.stringify(state.permissoesProjetista), true); }catch(e){ mostrarErroSalvamento('permissões', savePermissoesProjetista); } }
   async function saveRelatoriosVisita(){ try{ await window.storage.set('clm-relatorios-visita', JSON.stringify(state.relatoriosVisita), true); return true; }catch(e){ mostrarErroSalvamento('relatório de visita', saveRelatoriosVisita); return false; } }
-  async function saveConsideracoesIniciais(){ try{ await window.storage.set('clm-consideracoes-iniciais', JSON.stringify(state.consideracoesIniciais), true); return true; }catch(e){ mostrarErroSalvamento('consideração inicial', saveConsideracoesIniciais); return false; } }
+  async function saveConsideracoesIniciais(){ try{ await window.storage.set('clm-consideracoes-iniciais', JSON.stringify(state.consideracoesIniciais), true); return true; }catch(e){ mostrarErroSalvamento('considerações de projeto', saveConsideracoesIniciais); return false; } }
 
   // ================= Fila de envio (sem internet / sinal fraco) =================
-  // Relatórios de visita e considerações iniciais salvos sem conexão ficam guardados NESTE aparelho
+  // Relatórios de visita e considerações de projeto salvos sem conexão ficam guardados NESTE aparelho
   // (IndexedDB) como "pendentes" e são enviados sozinhos quando a internet volta.
   var FILA_COL = {
     rel: { chave: 'clm-relatorios-visita',     nome: 'relatório de visita',     lista: function(){ return state.relatoriosVisita; },     definir: function(v){ state.relatoriosVisita = v; },     render: function(){ renderRelatoriosVisitaLista(); } },
-    ci:  { chave: 'clm-consideracoes-iniciais', nome: 'consideração inicial',    lista: function(){ return state.consideracoesIniciais; }, definir: function(v){ state.consideracoesIniciais = v; }, render: function(){ renderConsideracoesIniciaisLista(); } }
+    ci:  { chave: 'clm-consideracoes-iniciais', nome: 'documento de Considerações de Projeto',    lista: function(){ return state.consideracoesIniciais; }, definir: function(v){ state.consideracoesIniciais = v; }, render: function(){ renderConsideracoesIniciaisLista(); } }
   };
   var filaPend = { rel: {}, ci: {} }, filaEnviando = { rel: null, ci: null }, filaRepetir = { rel: false, ci: false };
   var fbConectado = null, filaCarregada = false, filaTimer = null;
@@ -2482,8 +2585,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         '<div style="display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-soft);">'+
           '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-fechar" data-nome="'+escapeHtml(nome)+'" '+(perm.fecharQuadro?'checked':'')+'> Vê "Fechar quadro" de todos</label>'+
           '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-reuniao" data-nome="'+escapeHtml(nome)+'" '+(perm.reunioes?'checked':'')+'> Pode criar reuniões</label>'+
-          '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-relatorio" data-nome="'+escapeHtml(nome)+'" '+(perm.relatorioVisita?'checked':'')+'> Pode criar relatório de visita e verificações</label>'+
-          '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-consideracao" data-nome="'+escapeHtml(nome)+'" '+(perm.consideracaoInicial?'checked':'')+'> Pode criar consideração inicial</label>'+
+          '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-relatorio" data-nome="'+escapeHtml(nome)+'" '+(perm.relatorioVisita?'checked':'')+'> Pode criar relatório de visita e levantamento do local</label>'+
+          '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-consideracao" data-nome="'+escapeHtml(nome)+'" '+(perm.consideracaoInicial?'checked':'')+'> Pode criar e revisar considerações de projeto (todos podem ler)</label>'+
           '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-art" data-nome="'+escapeHtml(nome)+'" '+(perm.art?'checked':'')+'> Pode criar ART</label>'+
           '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-comissao" data-nome="'+escapeHtml(nome)+'" '+(perm.verComissao?'checked':'')+'> Pode ver comissão</label>'+
           '<label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" class="chk-perm-cliente" data-nome="'+escapeHtml(nome)+'" '+(perm.criarCliente?'checked':'')+'> Pode criar clientes (sem projeto e “Fechou projeto”)</label>'+
@@ -3245,6 +3348,12 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
 
     card.setAttribute('data-task-id', t.id);
     card.addEventListener('click', function(e){
+      var av = e.target.closest && e.target.closest('.ci-aviso-ver, .ci-aviso-ciente');
+      if(av){
+        e.stopPropagation(); e.preventDefault();
+        if(av.classList.contains('ci-aviso-ciente')) ciDarCiente(t.id); else abrirConsideracaoProjeto((t.ciAviso||{}).ci, { rev: (t.ciAviso||{}).rev });
+        return;
+      }
       var h = e.target.closest && e.target.closest('.ver-hist');
       if(!h) return;
       e.stopPropagation(); e.preventDefault();
@@ -3258,6 +3367,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         if(['select','input','textarea','button','option'].indexOf(tag) !== -1) return;
         if(e.target.closest && e.target.closest('.actions')) return;
         if(e.target.closest && e.target.closest('.ver-hist')) return;
+        if(e.target.closest && e.target.closest('.ci-aviso-ver, .ci-aviso-ciente')) return;
         iniciarArrasto(card, t, e);
       });
     }
@@ -3282,6 +3392,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           (t.status==='Concluído' ? '<label class="mini-comissao" style="margin-left:6px;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;'+(t.comissaoLiberada?'color:var(--green);':'color:var(--ink-soft);')+'"><input type="checkbox" class="check-comissao-mini" '+(t.comissaoLiberada?'checked':'')+'> '+(t.comissaoLiberada?'💰 comissão liberada':'💰 comissão pendente')+'</label>' : '')+
           (t.status==='Fechar quadro' ? '<span style="margin-left:6px;font-weight:700;'+(t.quadroFechado?'color:var(--amber);':'color:var(--red);')+'">'+(t.quadroFechado?'⚠ QUADRO FECHADO':'Aguardando fechar quadro')+'</span>' : '')+
           '</div>'+
+          ciAvisoCardHtml(t, true)+
           (obsLinha ? '<div class="linha-obs" title="'+escapeHtml(t.obs||'')+'">'+(t.status==='Em espera'?'⏳ ':'')+escapeHtml(obsLinha)+'</div>' : (t.status==='Em espera' ? '<div class="linha-obs">⏳ aguardando informação</div>' : ''))+
           (ehMovel() ? acoesRapidasHtml(t) : '')+
         '</div>';
@@ -3338,6 +3449,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     card.innerHTML =
       (t.status==='Fechar quadro' && t.quadroFechado ? '<div class="alerta-quadro-fechado">⚠ Quadro já fechado</div>' : '')+
       '<div class="name"><span class="ver-hist" data-hist-pj="'+escapeHtml(t.projetoId)+'" title="Ver tudo o que foi feito neste cliente">'+escapeHtml(t.projetoNome)+'</span></div>'+
+      ciAvisoCardHtml(t, false)+
       '<div class="rows">'+
         '<div class="row"><div class="k">Cliente</div><div class="v"><span class="ver-hist" data-hist-pj="'+escapeHtml(t.projetoId)+'" title="Ver tudo o que foi feito neste cliente">'+escapeHtml(t.cliente)+'</span></div></div>'+
         '<div class="row"><div class="k">Discipl.</div><div class="v"><select class="inline-edit" data-field="tipo">'+tipoOptions+'</select></div></div>'+
@@ -4462,7 +4574,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var busca = semAcento((document.getElementById('relatoriosVisitaBusca').value || ''));
     var ordemSel = document.getElementById('relatoriosVisitaOrdem');
     var ordem = ordemSel ? ordemSel.value : 'alfa';
-    var itens = (state.relatoriosVisita||[]).filter(function(r){ return !busca || semAcento((r.clienteNome||'')).indexOf(busca) !== -1; })
+    var itens = ativos(state.relatoriosVisita).filter(function(r){ return !busca || semAcento((r.clienteNome||'')).indexOf(busca) !== -1; })
       .slice().sort(function(a,b){
         if(ordem === 'data') return (b.criadoEm||0) - (a.criadoEm||0);
         return (a.clienteNome||'').localeCompare(b.clienteNome||'', 'pt-BR', { sensitivity:'base' }) || ((b.criadoEm||0) - (a.criadoEm||0));
@@ -4544,18 +4656,16 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     });
     lista.querySelectorAll('.btn-remover-relatorio').forEach(function(btn){
       armConfirm(btn, 'Confirmar?', function(){
-        if(!estaOnline() || !dadosOk.rel){ avisar('Não dá para excluir agora: sem internet ou a lista ainda não carregou. Tente de novo quando a conexão voltar.'); return; }
-        filaRemoverPendente('rel', btn.getAttribute('data-id'));
-        state.relatoriosVisita = state.relatoriosVisita.filter(function(x){ return x.id !== btn.getAttribute('data-id'); });
-        saveRelatoriosVisita();
-        renderRelatoriosVisitaLista();
+        // não apaga: marca como excluído e o relatório passa a aparecer em Dados do projeto › Excluídos
+        var rEx = state.relatoriosVisita.find(function(x){ return x.id === btn.getAttribute('data-id'); });
+        if(rEx) excluirParaLixeira('rel', rEx);
       });
     });
   }
 
   // Clientes que o financeiro marcou como "ART emitida" (com ou sem número) e que ainda não têm um registro na aba ART
   function clientesArtDoFinanceiro(){
-    var jaTem = {}; (state.registrosArt||[]).forEach(function(a){ jaTem[a.clienteId] = true; });
+    var jaTem = {}; ativos(state.registrosArt).forEach(function(a){ jaTem[a.clienteId] = true; });
     return (state.financeiro||[]).filter(function(f){ return (f.artEmitidaManual || f.artNumero) && !jaTem[f.id]; });
   }
   function podeUsarArt(){
@@ -4650,7 +4760,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     try{
       if(!financeiroCarregado || financeiroBloqueado || !state.financeiro || !state.financeiro.length) return false;
       var mudou = false;
-      (state.registrosArt||[]).forEach(function(a){
+      ativos(state.registrosArt).forEach(function(a){
         var rec = state.financeiro.find(function(x){ return x.id === a.clienteId; });
         if(!rec) return;
         if(!rec.artEmitidaManual){ rec.artEmitidaManual = true; mudou = true; }
@@ -4875,7 +4985,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(!lista) return;
     var buscaEl = document.getElementById('registrosArtBusca');
     var busca = semAcento((buscaEl ? buscaEl.value : ''));
-    var itens = (state.registrosArt||[]).filter(function(r){ return !busca || semAcento(r.clienteNome).indexOf(busca) !== -1; })
+    var itens = ativos(state.registrosArt).filter(function(r){ return !busca || semAcento(r.clienteNome).indexOf(busca) !== -1; })
       .slice().sort(function(a,b){ return (b.criadoEm||0) - (a.criadoEm||0); });
     var extras = clientesArtDoFinanceiro().filter(function(f){ return !busca || semAcento((f.cliente||'')).indexOf(busca) !== -1; })
       .sort(function(a,b){ return (a.cliente||'').localeCompare(b.cliente||'','pt-BR',{sensitivity:'base'}); });
@@ -4908,32 +5018,311 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     });
     lista.querySelectorAll('.btn-remover-art').forEach(function(btn){
       armConfirm(btn, 'Confirmar?', function(){
-        state.registrosArt = state.registrosArt.filter(function(x){ return x.id !== btn.getAttribute('data-id'); });
-        saveRegistrosArt();
-        renderRegistrosArtLista();
+        var aEx = state.registrosArt.find(function(x){ return x.id === btn.getAttribute('data-id'); });
+        if(aEx) excluirParaLixeira('art', aEx);
       });
     });
   }
 
-  function podeUsarConsideracoes(){
-    return !modoDesenhista || !!((state.permissoesProjetista||{})[nomeProjetistaAtual]||{}).consideracaoInicial;
+  // ================= Considerações de Projeto =================
+  // Documento ÚNICO por cliente, vivo: nasce como "Versão Inicial" e, a cada reunião que muda algum item, vira "Revisão N".
+  // Tudo fica dentro do mesmo registro de clm-consideracoes-iniciais (o nome da chave no Firebase não mudou). Campos opcionais novos:
+  //   rev (0 = Versão Inicial) · local {tipo, onde} · nota · salvoEm · participantes.gerenciadora
+  //   verif {item: {st:'pend'|'ok', ...}} = "verificar com o cliente" / "verificado"
+  //   mud [o que mudou nesta versão em relação à anterior] · versoes [fotografia de cada versão anterior, com o modelo completo]
+  //   fotosAntigas {hash: foto que só existe em versão anterior} · reunioes [reuniões sem alteração] · corr [correções sem revisão]
+  //   excluido {em, por} = foi para "Excluídos" (nada é apagado de vez)
+  // O aviso para quem desenha fica na TAREFA (t.ciAviso), para o quadro não precisar baixar as considerações (que são pesadas).
+  var CI_LOCAIS = [['presencial','Presencial'],['remota','Remota (vídeo)'],['wpp','WhatsApp'],['email','E-mail'],['telefone','Telefone']];
+  var CI_PART = [['cliente','Cliente','ciPartCliente'],['arquitetura','Arquitetura','ciPartArquitetura'],['construtora','Construtora','ciPartConstrutora'],['gerenciadora','Gerenciadora','ciPartGerenciadora'],['equiper','Equiper','ciPartEquiper']];
+  var CI_DISC = { esgoto:/esgoto/, pluviais:/pluvia/, hidraulica:/hidraul/, eletrica:/eletric/, gas:/\bgas\b/, piscina:/piscina/ };
+  var ciLidoEm = 0;
+
+  function podeLerConsideracoes(){ return true; }   // leitura liberada para todos os projetistas (as regras do Firebase já permitiam)
+  function podeEditarConsideracoes(){ return !modoDesenhista || !!((state.permissoesProjetista||{})[nomeProjetistaAtual]||{}).consideracaoInicial; }
+  function podeUsarConsideracoes(){ return podeLerConsideracoes(); }
+  function ativos(lista){ return (lista||[]).filter(function(x){ return x && !x.excluido; }); }
+  function ciAtivas(){ return ativos(state.consideracoesIniciais); }
+  function ciAchar(id){ return (state.consideracoesIniciais||[]).find(function(x){ return x.id === id; }) || null; }
+  function ciRotVersao(n){ return n ? 'Revisão ' + n : 'Versão Inicial'; }
+  function ciRotVersaoCurto(n){ return n ? 'Rev. ' + n : 'Inicial'; }
+  function ciCurto(s, n){ s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+  function ciDia(x){ if(!x) return ''; var d = new Date(x); return isNaN(d) ? '' : dataLocalISO(d); }
+  function ciQuando(r){ var t = r.salvoEm ? Date.parse(r.salvoEm) : 0; return t || r.criadoEm || 0; }
+  function ciDataHora(x){ if(!x) return ''; var d = new Date(x); if(isNaN(d)) return ''; return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+  function ciLocalTxt(l){
+    if(!l || !l.tipo) return '';
+    var nome = (CI_LOCAIS.filter(function(x){ return x[0] === l.tipo; })[0] || [l.tipo, l.tipo])[1];
+    return nome + (l.onde ? ' — ' + l.onde : '');
   }
-  function atualizarVisibilidadeConsideracoes(){
-    var sec = document.getElementById('secConsideracoesIniciais');
-    if(sec) sec.style.display = podeUsarConsideracoes() ? 'block' : 'none';
+  function ciPartTxt(p){ p = p || {}; return CI_PART.filter(function(g){ return p[g[0]]; }).map(function(g){ return g[1] + ': ' + p[g[0]]; }).join(' · '); }
+  function ciHash(s){ s = String(s || ''); var h = 2166136261; for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '-' + s.length.toString(36); }
+  function ciFotosDe(d){ return ((d && d.fotos) || []).map(function(f){ return (typeof f === 'string') ? { url: f, legenda: '' } : f; }); }
+  function ciFotosTxt(lista){ var n = (lista || []).length; return n ? n + ' foto' + (n > 1 ? 's' : '') : ''; }
+
+  // Modelo do documento: guarda rótulos e valores (não depende do formulário), para as versões antigas continuarem
+  // legíveis mesmo que os itens do formulário mudem depois. Blocos: c = campo · i = item de marcar · s = subtítulo · t = tabela.
+  function ciModelo(reg){
+    var secs = CONSIDERACAO_ESQUEMA.map(function(sec){
+      var d = (reg.dados && reg.dados[sec.chave]) || {}, bl = [], rotulos = {}, grupo = '';
+      sec.campos.forEach(function(c){ if(c.label && c.tipo !== 'titulo' && c.tipo !== 'nota') rotulos[c.label] = (rotulos[c.label] || 0) + 1; });
+      sec.campos.forEach(function(c){
+        if(c.tipo === 'titulo'){ grupo = c.label; bl.push({ b:'s', t:c.label }); return; }
+        if(c.tipo === 'nota') return;
+        var kb = sec.chave + '.' + c.chave, v = d[c.chave];
+        if(c.tipo === 'texto' || c.tipo === 'select'){
+          bl.push({ b:'c', k:kb, r:c.label, g:(rotulos[c.label] > 1 ? grupo : ''), v:(v !== undefined && v !== null && v !== '') ? String(v) : (c.def || '') });
+        } else if(c.tipo === 'check'){
+          bl.push({ b:'i', k:kb, r:c.label, m: v ? 1 : 0, q:0 });
+        } else if(c.tipo === 'grupoCheck'){
+          c.opcoes.forEach(function(op, i){ var x = (v || [])[i]; bl.push({ b:'i', k:kb + ':' + op, r:op, m: x ? 1 : 0, q:(typeof x === 'number' ? x : 0) }); });
+        } else if(c.tipo === 'tabelaCheck' || c.tipo === 'tabelaRadio'){
+          bl.push({ b:'t', k:kb, t:c.titulo, cols:c.colunas.slice(), radio:(c.tipo === 'tabelaRadio' ? 1 : 0), linhas:c.linhas.map(function(l, li){
+            var x = (v || {})[li];
+            return { k:kb + ':' + l, r:l, m:c.colunas.map(function(col, ci){ return (c.tipo === 'tabelaRadio' ? x === ci : !!(x && x[ci])) ? 1 : 0; }) };
+          }) });
+        }
+      });
+      return { id:sec.chave, t:sec.titulo, nt: d.naoTera ? 1 : 0, bl:bl, obs:d.obs || '', fotos:ciFotosDe(d).map(function(f){ return { h:ciHash(f.url), lg:f.legenda || '', url:f.url }; }) };
+    });
+    return { te: reg.tipoEdificacao || '', secs: secs };
+  }
+  function ciModeloSemFotos(m){ return { te:m.te, secs:m.secs.map(function(s){ return Object.assign({}, s, { fotos:(s.fotos || []).map(function(f){ return { h:f.h, lg:f.lg }; }) }); }) }; }
+  // "chave do item → {k, sec, s (disciplina), r (rótulo), v (valor em texto)}" de um modelo, na ordem do documento
+  function ciMapa(m){
+    var mapa = {}, ordem = [];
+    function por(k, sec, s, r, v, extra){ mapa[k] = Object.assign({ k:k, sec:sec, s:s, r:r, v:v }, extra || {}); ordem.push(k); }
+    por('_.tipoEdificacao', '_', 'Dados gerais', 'Tipo de edificação', m.te || '');
+    (m.secs || []).forEach(function(s){
+      por(s.id + '.naoTera', s.id, s.t, 'Esta disciplina no projeto', s.nt ? 'não terá' : 'terá', { nt:1 });
+      (s.bl || []).forEach(function(b){
+        if(b.b === 'c') por(b.k, s.id, s.t, (b.g ? b.g + ' — ' : '') + b.r, b.v || '');
+        else if(b.b === 'i') por(b.k, s.id, s.t, b.r, b.m ? ('sim' + (b.q ? ' (quantidade ' + b.q + ')' : '')) : '');
+        else if(b.b === 't') b.linhas.forEach(function(l){ por(l.k, s.id, s.t, b.t + ' — ' + l.r, b.cols.filter(function(c, i){ return l.m[i]; }).join(', ')); });
+      });
+      por(s.id + '.obs', s.id, s.t, 'Observações', s.obs || '');
+      por(s.id + '.fotos', s.id, s.t, 'Fotos', (s.fotos || []).map(function(f){ return f.h + ':' + f.lg; }).join('|'), { fotos:s.fotos || [] });
+    });
+    return { mapa: mapa, ordem: ordem };
+  }
+  // O que mudou do modelo A para o B: [{k, sec, s, r, de, para}]
+  function ciDiff(modA, modB){
+    var A = ciMapa(modA), B = ciMapa(modB), out = [], ntA = {}, ntB = {}, vistos = {};
+    (modA.secs || []).forEach(function(s){ ntA[s.id] = !!s.nt; }); (modB.secs || []).forEach(function(s){ ntB[s.id] = !!s.nt; });
+    B.ordem.concat(A.ordem).forEach(function(k){
+      if(vistos[k]) return; vistos[k] = 1;
+      var a = A.mapa[k], b = B.mapa[k], ref = b || a, va = a ? a.v : '', vb = b ? b.v : '';
+      if(va === vb) return;
+      // disciplina marcada "não terá" (antes ou agora): só a própria marca conta como mudança
+      if(!ref.nt && ref.sec !== '_' && (ntA[ref.sec] || ntB[ref.sec])) return;
+      var de = va, para = vb;
+      if(ref.fotos){
+        var ha = {}, hb = {}; ((a && a.fotos) || []).forEach(function(f){ ha[f.h] = f; }); ((b && b.fotos) || []).forEach(function(f){ hb[f.h] = f; });
+        var novas = Object.keys(hb).filter(function(h){ return !ha[h]; }).length, saiu = Object.keys(ha).filter(function(h){ return !hb[h]; }).length;
+        var leg = Object.keys(hb).filter(function(h){ return ha[h] && ha[h].lg !== hb[h].lg; }).length;
+        if(!novas && !saiu && !leg) return;   // só mudou a ordem
+        var det = [];
+        if(novas) det.push(novas + ' nova' + (novas > 1 ? 's' : ''));
+        if(saiu) det.push(saiu + ' retirada' + (saiu > 1 ? 's' : ''));
+        if(leg) det.push(leg + ' legenda' + (leg > 1 ? 's alteradas' : ' alterada'));
+        de = ciFotosTxt(a && a.fotos) || 'nenhuma foto'; para = (ciFotosTxt(b && b.fotos) || 'nenhuma foto') + ' (' + det.join(', ') + ')';
+      }
+      out.push({ k:k, sec:ref.sec, s:ref.s, r:ref.r, de:de, para:para });
+    });
+    return out;
+  }
+  function ciReuniaoDe(reg){ return { data: reg.dataPreenchimento || '', local: reg.local || null, participantes: reg.participantes || {}, nota: reg.nota || '', autor: reg.autor || '', salvoEm: reg.salvoEm || '' }; }
+  // Fotografia da versão atual, tirada na hora em que ela vai ser substituída pela próxima revisão
+  function ciFotografar(reg, modelo){
+    return Object.assign(ciReuniaoDe(reg), { rev: reg.rev || 0, modelo: ciModeloSemFotos(modelo || ciModelo(reg)), verif: JSON.parse(JSON.stringify(reg.verif || {})), mud: reg.mud || [], corr: reg.corr || [] });
+  }
+  // Todas as versões, da mais antiga para a atual (a atual vem com atual:true e sem modelo guardado)
+  function ciVersoes(reg){
+    var l = (reg.versoes || []).slice();
+    l.push(Object.assign(ciReuniaoDe(reg), { rev: reg.rev || 0, mud: reg.mud || [], corr: reg.corr || [], verif: reg.verif || {}, atual: true }));
+    return l;
+  }
+  // Fotos que só existem em versões anteriores ficam em fotosAntigas (uma vez só), para o PDF antigo continuar completo
+  function ciGuardarFotosAntigas(novo, anterior){
+    var usados = {}, atuais = {}, fonte = Object.assign({}, (anterior && anterior.fotosAntigas) || {}), guardar = {};
+    (novo.versoes || []).forEach(function(v){ ((v.modelo || {}).secs || []).forEach(function(s){ (s.fotos || []).forEach(function(f){ usados[f.h] = 1; }); }); });
+    Object.keys(novo.dados || {}).forEach(function(sk){ ciFotosDe(novo.dados[sk]).forEach(function(f){ atuais[ciHash(f.url)] = 1; }); });
+    if(anterior) Object.keys(anterior.dados || {}).forEach(function(sk){ ciFotosDe(anterior.dados[sk]).forEach(function(f){ fonte[ciHash(f.url)] = f.url; }); });
+    Object.keys(usados).forEach(function(h){ if(!atuais[h] && fonte[h]) guardar[h] = fonte[h]; });
+    if(Object.keys(guardar).length) novo.fotosAntigas = guardar; else delete novo.fotosAntigas;
+  }
+  function ciMapaFotos(reg){
+    var m = Object.assign({}, reg.fotosAntigas || {});
+    Object.keys(reg.dados || {}).forEach(function(sk){ ciFotosDe(reg.dados[sk]).forEach(function(f){ m[ciHash(f.url)] = f.url; }); });
+    return m;
+  }
+  function ciHistoricoItem(reg, k){
+    var out = [];
+    ciVersoes(reg).forEach(function(v){
+      (v.mud || []).forEach(function(m){ if(m.k === k) out.push({ rev:v.rev, data:v.data, de:m.de, para:m.para, tipo:'rev', por:v.autor, r:m.r }); });
+      (v.corr || []).forEach(function(c){ (c.itens || []).forEach(function(m){ if(m.k === k) out.push({ rev:v.rev, data:c.em, de:m.de, para:m.para, tipo:'corr', por:c.por, r:m.r }); }); });
+    });
+    return out;
+  }
+  function ciPendencias(reg, verif, modelo){
+    var mp = ciMapa(modelo || ciModelo(reg)); verif = verif || reg.verif || {};
+    var chaves = mp.ordem.filter(function(k){ return verif[k] && verif[k].st === 'pend'; });
+    Object.keys(verif).forEach(function(k){ if(verif[k] && verif[k].st === 'pend' && chaves.indexOf(k) === -1) chaves.push(k); });
+    return chaves.map(function(k){ var it = mp.mapa[k] || {}; return { k:k, s:it.s || '', r:it.r || k, v:it.fotos ? '' : (it.v || ''), desde:verif[k].desde, por:verif[k].por }; });
+  }
+  // A versão atual ainda pode ser completada sem virar revisão: só no mesmo dia em que foi salva, por quem a salvou (ou o gerente)
+  function ciPodeContinuar(reg){
+    if(!reg || reg.excluido || !podeEditarConsideracoes()) return false;
+    if(modoDesenhista && !mesmaPessoa(reg.autor, nomeLogado())) return false;
+    return ciDia(reg.salvoEm || reg.criadoEm) === todayISO();
+  }
+  // Recarrega as considerações do servidor (quem lê precisa ver sempre a última revisão)
+  async function ciRecarregar(forcar){
+    if(!forcar && consideracoesCarregadas && Date.now() - ciLidoEm < 30000) return true;
+    if(!estaOnline()) return consideracoesCarregadas;
+    var r = await lerChaveSegura('clm-consideracoes-iniciais', 20000);
+    if(!r.ok) return consideracoesCarregadas;
+    try{ state.consideracoesIniciais = r.valor ? JSON.parse(r.valor) : []; }catch(e){ return consideracoesCarregadas; }
+    consideracoesCarregadas = true; dadosOk.ci = true; ciLidoEm = Date.now();
+    filaAplicarNoEstado('ci');
+    return true;
+  }
+  function ciGravar(registro, aoGuardar){
+    var i = state.consideracoesIniciais.findIndex(function(x){ return x.id === registro.id; });
+    if(i === -1) state.consideracoesIniciais.push(registro); else state.consideracoesIniciais[i] = registro;
+    return salvarItemComFila('ci', registro, aoGuardar);
   }
 
-  function renderCampoConsideracao(secaoChave, campo, dadosSec){
-    var id = 'ci_'+secaoChave+'_'+campo.chave;
+  // ---------- aviso nas tarefas de quem está desenhando ----------
+  function ciSecoesDaTarefa(t){
+    var n = normalizarTexto(t.tipo || ''), l = [];
+    Object.keys(CI_DISC).forEach(function(s){ if(CI_DISC[s].test(n)) l.push(s); });
+    if(/sauna/.test(n)) l.push('sauna');
+    return l;
+  }
+  function ciMudDaTarefa(t, mud){
+    var secs = ciSecoesDaTarefa(t); if(!secs.length) return [];
+    return (mud || []).filter(function(m){
+      if(m.sec === '_') return true;   // tipo de edificação: interessa a todas as disciplinas
+      if(secs.indexOf(m.sec) !== -1) return true;
+      return secs.indexOf('sauna') !== -1 && /^hidraulica\.(sauna|localizacaoMaquinaSauna)/.test(m.k);
+    });
+  }
+  // Marca o aviso nas tarefas do cliente cujas disciplinas foram afetadas. tipo: 'rev' (revisão) ou 'corr' (correção sem revisão)
+  async function ciAvisarTarefas(reg, mud, tipo){
+    var res = { abertas: [], concluidas: [] };
+    if(!reg.projetoId || !mud || !mud.length) return res;
+    var alvo = {}, doCliente = (state.tarefas || []).filter(function(t){ return t.projetoId === reg.projetoId; });
+    var abertaDoTipo = {}; doCliente.forEach(function(t){ if(t.status !== 'Concluído') abertaDoTipo[t.tipo] = true; });
+    doCliente.forEach(function(t){
+      var m = ciMudDaTarefa(t, mud); if(!m.length) return;
+      var concl = t.status === 'Concluído';
+      if(concl && abertaDoTipo[t.tipo]) return;   // já existe tarefa aberta desta disciplina (ex.: a de revisão): o aviso vai nela
+      var tipoT = tipo, ant = t.ciAviso;
+      // correção feita antes de a pessoa dar ciência da revisão: o cartão continua mostrando tudo o que mudou na revisão (já corrigido)
+      if(tipo === 'corr' && ant && ant.ci === reg.id && ant.tipo === 'rev' && ant.rev === (reg.rev || 0) && !ant.ciente){
+        var completo = ciMudDaTarefa(t, reg.mud || []);
+        if(completo.length){ m = completo; tipoT = 'rev'; }
+      }
+      alvo[t.id] = { ci: reg.id, rev: reg.rev || 0, data: (tipoT === 'corr' ? todayISO() : (reg.dataPreenchimento || todayISO())), tipo: tipoT, n: m.length,
+        resumo: m.slice(0, 6).map(function(x){ return ciCurto(x.r, 70) + ': ' + ciCurto(x.de || '—', 45) + ' → ' + ciCurto(x.para || '—', 45); }) };
+      if(concl){ alvo[t.id].concl = true; res.concluidas.push(t); } else res.abertas.push(t);
+    });
+    if(!Object.keys(alvo).length) return res;
+    var snap = JSON.parse(JSON.stringify(state.tarefas));
+    state.tarefas.forEach(function(t){ if(alvo[t.id]) t.ciAviso = alvo[t.id]; });
+    await alterarListaTarefas(function(lista){ lista.forEach(function(t){ if(alvo[t.id]) t.ciAviso = JSON.parse(JSON.stringify(alvo[t.id])); }); return lista; }, snap);
+    return res;
+  }
+  async function ciDepoisDeAvisar(reg, res, tipo){
+    var nomes = function(l){ return l.map(function(t){ return t.tipo + (t.responsavel ? ' (' + t.responsavel.split(' ')[0] + ')' : ''); }).join(', '); };
+    if(res.abertas.length) avisar('Aviso colocado no cartão de: ' + nomes(res.abertas) + '.');
+    if(!res.concluidas.length) return;
+    var txt = (tipo === 'corr' ? 'A correção' : 'A ' + ciRotVersao(reg.rev || 0)) + ' mexeu em disciplina que já estava concluída: ' + nomes(res.concluidas) + '.';
+    if(modoDesenhista){ await caixaAviso(txt + '\n\nAvise o gerente: ele pode criar a tarefa de revisão do projeto (o aviso também fica no documento, em "Ciência da equipe").', { titulo:'Disciplina já concluída' }); return; }
+    if(await caixaConfirmar(txt + '\n\nCriar uma tarefa de revisão do projeto para cada uma (em "A fazer", com o mesmo responsável)?', { titulo:'Disciplina já concluída', ok:'Criar tarefa de revisão', cancelar:'Agora não' })) await ciCriarTarefasRevisao(res.concluidas);
+  }
+  async function ciCriarTarefasRevisao(concluidas){
+    if(modoDesenhista || !concluidas || !concluidas.length) return;
+    var snap = JSON.parse(JSON.stringify(state.tarefas)), novos = [], porTipo = {}, marca = {};
+    concluidas.forEach(function(t){
+      var av = t.ciAviso || {};
+      if(!porTipo[t.tipo]){
+        var resumo = av.resumo || [];
+        var novo = { id: uid('t'), projetoId: t.projetoId, tipo: t.tipo, responsavel: t.responsavel || '', prazo: '',
+          obs: 'REVISÃO DO PROJETO — Considerações de Projeto, ' + ciRotVersao(av.rev || 0) + (av.data ? ' (' + fmtDate(av.data) + ')' : '') + '\n' + resumo.map(function(x){ return '• ' + x; }).join('\n') + (av.n > resumo.length ? '\n… e mais ' + (av.n - resumo.length) + ' (ver o documento)' : ''),
+          dataConclusao: '', criadoEm: todayISO(), criadoPor: nomeAtor(), anexos: [], enviado: false,
+          ciAviso: { ci: av.ci, rev: av.rev || 0, data: av.data || todayISO(), tipo: av.tipo || 'rev', n: av.n || resumo.length, resumo: resumo } };
+        aplicarStatus(novo, 'A fazer');
+        porTipo[t.tipo] = novo; novos.push(novo);
+      }
+      marca[t.id] = porTipo[t.tipo].id;
+    });
+    novos.forEach(function(n){ state.tarefas.push(n); });
+    state.tarefas.forEach(function(t){ if(marca[t.id] && t.ciAviso) t.ciAviso.revTarefa = marca[t.id]; });
+    reindexAtivos();
+    var ok = await alterarListaTarefas(function(lista){
+      novos.forEach(function(n){ if(!lista.some(function(q){ return q.id === n.id; })) lista.push(JSON.parse(JSON.stringify(n))); });
+      lista.forEach(function(t){ if(marca[t.id] && t.ciAviso) t.ciAviso.revTarefa = marca[t.id]; });
+      reindexAtivosNaLista(lista);
+      return lista;
+    }, snap);
+    if(ok) avisar(novos.length === 1 ? 'Tarefa de revisão criada em "A fazer" (falta só definir o prazo).' : novos.length + ' tarefas de revisão criadas em "A fazer" (falta só definir o prazo).');
+  }
+  function ciAvisoCardHtml(t, min){
+    var a = t.ciAviso; if(!a) return '';
+    var rot = (a.tipo === 'corr' ? 'correção na ' : '') + ciRotVersao(a.rev || 0);
+    if(a.ciente){
+      if(min) return '';
+      return '<div class="ci-aviso ok">📋 Considerações de projeto — ' + escapeHtml(rot) + ' · <span class="ci-aviso-ver">abrir</span> · ciente: ' + escapeHtml(nomeCanon(a.ciente.por || '')) + ' em ' + escapeHtml(fmtDate(a.ciente.em || '')) + '</div>';
+    }
+    if(a.concl){
+      if(min) return '<div class="ci-aviso min" title="As Considerações de Projeto mudaram depois que esta tarefa foi concluída">⚠ Considerações: ' + escapeHtml(rot) + ' após concluir</div>';
+      return '<div class="ci-aviso">⚠ <b>Considerações de projeto alteradas depois da conclusão</b> — ' + escapeHtml(rot) + (a.data ? ' de ' + escapeHtml(fmtDate(a.data)) : '') + '. <span class="ci-aviso-ver">ver o que mudou</span>' + (a.revTarefa ? ' · tarefa de revisão já criada' : '') + '</div>';
+    }
+    if(min) return '<div class="ci-aviso min" title="As Considerações de Projeto mudaram — toque no cartão para ver o que mudou">⚠ Considerações de projeto: ' + escapeHtml(rot) + '</div>';
+    var podeCiente = !t.responsavel || mesmaPessoa(t.responsavel, nomeLogado());
+    var resumo = a.resumo || [];
+    return '<div class="ci-aviso">⚠ <b>Considerações de projeto: ' + escapeHtml(rot) + '</b>' + (a.data ? ' (' + escapeHtml(fmtDate(a.data)) + ')' : '') + ' — ' + (a.n || resumo.length) + ((a.n || resumo.length) === 1 ? ' item mudou' : ' itens mudaram') + ' nesta disciplina. <span class="ci-aviso-ver">abrir o documento</span>' +
+      (podeCiente ? '<button type="button" class="ci-aviso-ciente">Ciente</button>' : ' <span style="opacity:.8;">· aguardando ciência de ' + escapeHtml(String(t.responsavel).split(' ')[0]) + '</span>') +
+      (resumo.length ? '<ul>' + resumo.map(function(x){ return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul>' : '') +
+      ((a.n || 0) > resumo.length ? '<div>… e mais ' + (a.n - resumo.length) + '</div>' : '') + '</div>';
+  }
+  function ciDarCiente(taskId){
+    var real = (state.tarefas || []).find(function(x){ return x.id === taskId; });
+    if(!real || !real.ciAviso || real.ciAviso.ciente) return;
+    var snap = JSON.parse(JSON.stringify(state.tarefas)), c = { por: nomeAtor(), em: todayISO() }, rev = real.ciAviso.rev, ci = real.ciAviso.ci;
+    real.ciAviso.ciente = c; renderBoard();
+    aplicarNaTarefaTransacional(taskId, function(tt){ if(tt.ciAviso && tt.ciAviso.ci === ci && tt.ciAviso.rev === rev && !tt.ciAviso.ciente) tt.ciAviso.ciente = c; }, snap);
+  }
+  // Abre o documento de qualquer lugar (cartão da tarefa, ficha do cliente, busca), sempre com a última versão do servidor
+  async function abrirConsideracaoProjeto(id, opts){
+    if(!id) return;
+    if(!consideracoesCarregadas) await garantirDadosDoTopico('consideracoes'); else await ciRecarregar();
+    var reg = ciAchar(id);
+    if(!reg){ avisar('Não foi possível abrir as Considerações de Projeto deste cliente (sem conexão, ou o documento foi excluído).'); return; }
+    mostrarConsideracaoProjeto(reg, opts);
+  }
+
+  // ---------- formulário ----------
+  // "? / ⚠ verificar com o cliente" de cada item (fica dentro do registro, em verif)
+  function ciVqHtml(dom, k, verif){
+    var q = (verif || {})[k], pend = !!(q && q.st === 'pend');
+    return '<span class="ci-vq-cx"><label class="ci-vq" title="Marcar: verificar com o cliente"><input type="checkbox" id="vq_' + dom + '" data-vq="' + escapeHtml(k) + '"' + (pend ? ' checked' : '') + '><span></span></label>' +
+      (q && q.st === 'ok' ? '<span class="ci-vq-ok" title="Verificado com o cliente em ' + escapeHtml(fmtDate(q.em || '')) + ' por ' + escapeHtml(nomeCanon(q.por || '')) + '">✓ verificado</span>' : '') + '</span>';
+  }
+  function renderCampoConsideracao(secaoChave, campo, dadosSec, verif, grupo){
+    var id = 'ci_'+secaoChave+'_'+campo.chave, kb = secaoChave + '.' + campo.chave;
+    var busca = function(txt){ return ' data-ci-busca="' + escapeHtml(normalizarTexto((grupo || '') + ' ' + txt)) + '"'; };
     if(campo.tipo === 'titulo'){
-      return '<h4 style="margin:14px 0 6px; font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px;">'+escapeHtml(campo.label)+'</h4>';
+      return '<h4 class="ci-subtitulo">'+escapeHtml(campo.label)+'</h4>';
     }
     if(campo.tipo === 'nota'){
       return '<div class="hint" style="margin-bottom:8px;">'+escapeHtml(campo.texto)+'</div>';
     }
     if(campo.tipo === 'texto'){
       var valor = (dadosSec && dadosSec[campo.chave] !== undefined) ? dadosSec[campo.chave] : (campo.def || '');
-      return '<div><label>'+escapeHtml(campo.label)+'</label><input type="text" id="'+id+'" value="'+escapeHtml(valor)+'"></div>';
+      return '<div class="ci-campo"'+busca(campo.label)+'><label for="'+id+'">'+escapeHtml(campo.label)+'</label><div class="ci-ctl"><input type="text" id="'+id+'" value="'+escapeHtml(valor)+'"></div>'+ciVqHtml(id, kb, verif)+'</div>';
     }
     if(campo.tipo === 'select'){
       var valorSel = (dadosSec && dadosSec[campo.chave] !== undefined && dadosSec[campo.chave] !== '') ? dadosSec[campo.chave] : (campo.def || '');
@@ -4941,31 +5330,31 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var opcoesHtml = '<option value=""'+(!valorSel?' selected':'')+'>— Escolher um item —</option>' +
         campo.opcoes.map(function(op){ return '<option value="'+escapeHtml(op)+'"'+(op===valorSel?' selected':'')+'>'+escapeHtml(op)+'</option>'; }).join('') +
         '<option value="__outro__"'+(ehPersonalizado?' selected':'')+'>✏️ Outro (escrever)...</option>';
-      return '<div><label>'+escapeHtml(campo.label)+'</label>'+
+      return '<div class="ci-campo"'+busca(campo.label)+'><label for="'+id+'">'+escapeHtml(campo.label)+'</label><div class="ci-ctl">'+
         '<select id="'+id+'" class="select-com-outro" data-outro-alvo="'+id+'_outro">'+opcoesHtml+'</select>'+
         '<input type="text" id="'+id+'_outro" placeholder="Escreva o item" style="margin-top:4px; display:'+(ehPersonalizado?'block':'none')+';" value="'+escapeHtml(ehPersonalizado?valorSel:'')+'">'+
-      '</div>';
+      '</div>'+ciVqHtml(id, kb, verif)+'</div>';
     }
     if(campo.tipo === 'check'){
       var marcado = dadosSec && dadosSec[campo.chave];
-      return '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin:5px 0;"><input type="checkbox" id="'+id+'" '+(marcado?'checked':'')+'> '+escapeHtml(campo.label)+'</label>';
+      return '<div class="ci-opc"'+busca(campo.label)+'><label><input type="checkbox" id="'+id+'" '+(marcado?'checked':'')+'> <span>'+escapeHtml(campo.label)+'</span></label>'+ciVqHtml(id, kb, verif)+'</div>';
     }
     if(campo.tipo === 'grupoCheck'){
       var vals = (dadosSec && dadosSec[campo.chave]) || [];
-      return '<div style="display:flex; flex-direction:column; gap:4px; margin:4px 0 10px;">' + campo.opcoes.map(function(op, i){
+      return '<div class="ci-grupo">' + campo.opcoes.map(function(op, i){
         var marcadoG = !!vals[i];
         var temQtd = campo.comQuantidade && campo.comQuantidade.indexOf(i) !== -1;
         var qtdAtual = (typeof vals[i] === 'number') ? vals[i] : 1;
         var htmlQtd = temQtd ? '<input type="number" min="1" id="'+id+'_'+i+'_qtd" value="'+qtdAtual+'" style="width:52px; margin-left:6px; padding:3px 5px; font-size:12px; display:'+(marcadoG?'inline-block':'none')+';">' : '';
-        return '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;" class="'+(temQtd?'grupocheck-com-qtd':'')+'"><input type="checkbox" id="'+id+'_'+i+'" data-qtd-alvo="'+id+'_'+i+'_qtd" '+(marcadoG?'checked':'')+'> '+escapeHtml(op)+(temQtd?' <span class="hint">(quantidade)</span>':'')+htmlQtd+'</label>';
+        return '<div class="ci-opc"'+busca(op)+'><label class="'+(temQtd?'grupocheck-com-qtd':'')+'"><input type="checkbox" id="'+id+'_'+i+'" data-qtd-alvo="'+id+'_'+i+'_qtd" '+(marcadoG?'checked':'')+'> <span>'+escapeHtml(op)+(temQtd?' <span class="hint">(quantidade)</span>':'')+'</span>'+htmlQtd+'</label>'+ciVqHtml(id+'_'+i, kb+':'+op, verif)+'</div>';
       }).join('') + '</div>';
     }
     if(campo.tipo === 'tabelaCheck' || campo.tipo === 'tabelaRadio'){
       var vals = (dadosSec && dadosSec[campo.chave]) || {};
-      var html = '<div style="overflow-x:auto; margin:6px 0 12px;"><table style="border-collapse:collapse; width:100%; font-size:11.5px; min-width:420px;"><thead><tr><th style="text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(campo.titulo)+'</th>'+
-        campo.colunas.map(function(c){ return '<th style="padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(c)+'</th>'; }).join('') + '</tr></thead><tbody>';
+      var html = '<div class="ci-tabela" style="overflow-x:auto; margin:6px 0 12px;"><table style="border-collapse:collapse; width:100%; font-size:11.5px; min-width:420px;"><thead><tr><th style="text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(campo.titulo)+'</th>'+
+        campo.colunas.map(function(c){ return '<th style="padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(c)+'</th>'; }).join('') + '<th style="border-bottom:1px solid var(--border);"></th></tr></thead><tbody>';
       campo.linhas.forEach(function(linha, li){
-        html += '<tr><td style="padding:5px 8px; border-bottom:1px solid var(--border);">'+escapeHtml(linha)+'</td>';
+        html += '<tr'+busca(campo.titulo+' '+linha)+'><td style="padding:5px 8px; border-bottom:1px solid var(--border);">'+escapeHtml(linha)+'</td>';
         campo.colunas.forEach(function(col, ci){
           if(campo.tipo === 'tabelaCheck'){
             var marcado = vals[li] && vals[li][ci];
@@ -4975,7 +5364,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
             html += '<td style="text-align:center; padding:5px 8px; border-bottom:1px solid var(--border);"><input type="radio" name="'+id+'_'+li+'" id="'+id+'_'+li+'_'+ci+'" '+(marcadoR?'checked':'')+'></td>';
           }
         });
-        html += '</tr>';
+        html += '<td style="text-align:right; padding:5px 0 5px 8px; border-bottom:1px solid var(--border);">'+ciVqHtml(id+'_'+li, kb+':'+linha, verif)+'</td></tr>';
       });
       html += '</tbody></table></div>';
       return html;
@@ -5040,59 +5429,94 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     return null;
   }
 
-  function abrirFormConsideracaoInicial(existenteId){
-    var existente = existenteId ? state.consideracoesIniciais.find(function(x){ return x.id === existenteId; }) : null;
-    var chaveRascunho = 'ci-' + (existente ? existente.id : 'novo');
+  // modo: 'novo' (Versão Inicial) · 'continuar' (mesma versão, mesmo dia) · 'revisao' (nova reunião) · 'corrigir' (gerente, sem revisão)
+  function abrirFormConsideracaoInicial(existenteId, modo){
+    if(!podeEditarConsideracoes()){ avisar('Você pode ler as Considerações de Projeto, mas não tem permissão para alterar.'); return; }
+    var existente = existenteId ? ciAchar(existenteId) : null;
+    if(existente && existente.excluido){ avisar('Este documento está em "Excluídos". Restaure antes de alterar.'); return; }
+    modo = existente ? (modo || 'revisao') : 'novo';
+    if(modo === 'corrigir' && modoDesenhista){ avisar('A correção sem revisão é feita só pelo gerente.'); return; }
+    if(modo === 'continuar' && !ciPodeContinuar(existente)) modo = 'revisao';
+    var revAtual = existente ? (existente.rev || 0) : 0;
+    var chaveRascunho = 'ci-' + (existente ? existente.id + (modo === 'continuar' ? '' : '-' + modo) : 'novo');
     var overlay = document.getElementById('diaModalOverlay');
     var box = document.getElementById('diaModalBox');
     var opcoesClientes = state.projetos.map(function(p){ return '<option value="'+p.id+'"'+((existente&&existente.projetoId===p.id)?' selected':'')+'>'+escapeHtml(p.nome)+'</option>'; }).join('');
+    var verifBase = (existente && existente.verif) || {};
+    var mesmaReuniao = (modo === 'continuar' || modo === 'corrigir');
+    var partBase = (existente && existente.participantes) || {};
+    var localBase = mesmaReuniao ? (existente.local || {}) : {};
+    var dataBase = mesmaReuniao ? (existente.dataPreenchimento || todayISO()) : todayISO();
+    var notaBase = mesmaReuniao ? (existente.nota || '') : '';
+    var subtitulo = { novo:'Novo documento — será a Versão Inicial', continuar:'Continuando o preenchimento da ' + ciRotVersao(revAtual),
+      revisao:'Nova reunião — se algum item mudar, o documento vira a ' + ciRotVersao(revAtual + 1), corrigir:'Correção sem revisão da ' + ciRotVersao(revAtual) + ' — fica registrada com seu nome e a data' }[modo];
+    var rotSalvar = { novo:'Salvar Versão Inicial', continuar:'Salvar', revisao:'Salvar reunião', corrigir:'Salvar correção' }[modo];
 
     var fotosPorSecao = {};
     CONSIDERACAO_ESQUEMA.forEach(function(sec){
       var fotosExistentes = (existente && existente.dados[sec.chave] && existente.dados[sec.chave].fotos) ? existente.dados[sec.chave].fotos.slice() : [];
-      fotosPorSecao[sec.chave] = fotosExistentes.map(function(f){ return (typeof f === 'string') ? { url: f, legenda: '' } : f; });
+      fotosPorSecao[sec.chave] = fotosExistentes.map(function(f){ return (typeof f === 'string') ? { url: f, legenda: '' } : { url: f.url, legenda: f.legenda || '' }; });
     });
 
     var htmlSecoes = CONSIDERACAO_ESQUEMA.map(function(sec){
       var dadosSec = (existente && existente.dados[sec.chave]) || {};
-      var camposHtml = sec.campos.map(function(campo){ return renderCampoConsideracao(sec.chave, campo, dadosSec); }).join('');
+      var grupo = '';
+      var camposHtml = sec.campos.map(function(campo){ if(campo.tipo === 'titulo') grupo = campo.label; return renderCampoConsideracao(sec.chave, campo, dadosSec, verifBase, grupo); }).join('');
       var naoTera = !!dadosSec.naoTera;
       return '<div class="ci-form-secao'+(naoTera?' desativada':'')+'" data-secao-bloco="'+sec.chave+'">'+
         '<h3>'+escapeHtml(sec.titulo)+'</h3>'+
-        '<label class="ci-naotera-label" style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin:0 0 10px;font-weight:600;"><input type="checkbox" class="ci-naotera-check" id="ci_'+sec.chave+'_naotera" data-secao="'+sec.chave+'" '+(naoTera?'checked':'')+'> Não terá esta disciplina <span class="hint" style="font-weight:400;">(sai da consideração inicial)</span></label>'+
+        '<div class="ci-opc" style="margin:0 0 10px;"><label class="ci-naotera-label" style="font-weight:600;"><input type="checkbox" class="ci-naotera-check" id="ci_'+sec.chave+'_naotera" data-secao="'+sec.chave+'" '+(naoTera?'checked':'')+'> <span>Não terá esta disciplina <span class="hint" style="font-weight:400;">(sai do documento)</span></span></label>'+ciVqHtml('ci_'+sec.chave+'_naotera', sec.chave+'.naoTera', verifBase)+'</div>'+
         '<div class="ci-secao-conteudo" id="ciConteudo_'+sec.chave+'" style="display:'+(naoTera?'none':'block')+';">'+
         camposHtml+
-        '<div><label>Obs.</label><textarea id="ci_'+sec.chave+'_obs" rows="6" style="width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:\'IBM Plex Sans\',sans-serif; resize:vertical;">'+escapeHtml(dadosSec.obs||'')+'</textarea></div>'+
+        '<div class="ci-extra">'+
+        '<div class="ci-campo-topo" style="margin-top:10px;"><label for="ci_'+sec.chave+'_obs">Obs.</label>'+ciVqHtml('ci_'+sec.chave+'_obs', sec.chave+'.obs', verifBase)+'</div>'+
+        '<textarea id="ci_'+sec.chave+'_obs" rows="5" style="width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:\'IBM Plex Sans\',sans-serif; resize:vertical;">'+escapeHtml(dadosSec.obs||'')+'</textarea>'+
         '<div style="margin-top:8px;"><label>Fotos</label><div id="ciFotos_'+sec.chave+'" class="anexos-area"></div>'+
         '<button type="button" class="btn small secondary btn-add-foto-ci" data-secao="'+sec.chave+'">📷 Adicionar foto</button>'+
         ' <span class="hint" style="font-size:11px;">ou clique aqui e cole (Ctrl+V) um print</span>'+
         '<input type="file" class="ci-foto-input" data-secao="'+sec.chave+'" accept="image/*" multiple style="display:none">'+
         '</div>'+
         '</div>'+
+        '</div>'+
       '</div>';
     }).join('');
 
+    var avulso = !!(existente && !existente.projetoId);
+    var travaCliente = !!existente && modo !== 'corrigir';
+    var tipoAtual = (existente && existente.tipoEdificacao) || 'Casa';
+    var tiposEd = ['Casa','Prédio','Apartamento']; if(tiposEd.indexOf(tipoAtual) === -1) tiposEd.push(tipoAtual);
     box.innerHTML =
       '<div class="ci-form-cabecalho">'+
         '<div class="marca"><img src="'+LOGO_EQUIPER+'" alt="Equiper">'+
-        '<div class="titulos"><h1>Considerações Iniciais</h1><p>'+(existente?'Editando':'Novo preenchimento')+'</p></div></div>'+
+        '<div class="titulos"><h1>Considerações de Projeto</h1><p>'+escapeHtml(subtitulo)+'</p></div></div>'+
         '<button class="btn small secondary" id="btnFecharFormCI">Fechar</button>'+
       '</div>'+
       '<div class="ci-form-dados"><div class="form-grid">'+
-        '<div class="full"><label>Cliente</label><select id="ciClienteSelect"><option value="">— Selecionar cliente cadastrado —</option>'+opcoesClientes+'<option value="__avulso__"'+((existente&&!existente.projetoId)?' selected':'')+'>Outro (não cadastrado)</option></select></div>'+
-        '<div><label>Tipo de edificação</label><select id="ciTipoEdificacao">'+['Casa','Prédio','Apartamento'].map(function(op){ return '<option'+((existente&&existente.tipoEdificacao===op)?' selected':'')+'>'+op+'</option>'; }).join('')+'</select></div>'+
-        '<div class="full" id="ciClienteAvulsoWrap" style="display:'+((existente&&!existente.projetoId)?'block':'none')+';"><label>Nome do cliente</label><input type="text" id="ciClienteAvulso" value="'+escapeHtml((existente&&!existente.projetoId)?existente.clienteNome:'')+'"></div>'+
-        '<div><label>Participante — Cliente</label><input type="text" id="ciPartCliente" value="'+escapeHtml((existente&&existente.participantes&&existente.participantes.cliente)||'')+'"></div>'+
-        '<div><label>Participante — Arquitetura</label><input type="text" id="ciPartArquitetura" value="'+escapeHtml((existente&&existente.participantes&&existente.participantes.arquitetura)||'')+'"></div>'+
-        '<div><label>Participante — Construtora</label><input type="text" id="ciPartConstrutora" value="'+escapeHtml((existente&&existente.participantes&&existente.participantes.construtora)||'')+'"></div>'+
-        '<div><label>Equiper</label><input type="text" id="ciPartEquiper" value="'+escapeHtml((existente&&existente.participantes&&existente.participantes.equiper)||nomeProjetistaAtual||'')+'"></div>'+
-        '<div><label>Data preenchimento</label><input type="date" id="ciDataPreenchimento" value="'+((existente&&existente.dataPreenchimento)||todayISO())+'"></div>'+
+        '<div class="full"><label>Cliente</label><select id="ciClienteSelect"'+(travaCliente?' disabled':'')+'><option value="">— Selecionar cliente cadastrado —</option>'+opcoesClientes+'<option value="__avulso__"'+(avulso?' selected':'')+'>Outro (não cadastrado)</option></select></div>'+
+        '<div class="full" id="ciClienteAvulsoWrap" style="display:'+(avulso?'block':'none')+';"><label>Nome do cliente</label><input type="text" id="ciClienteAvulso"'+(travaCliente?' disabled':'')+' value="'+escapeHtml(avulso?existente.clienteNome:'')+'"></div>'+
+        '<div><div class="ci-campo-topo"><label>Tipo de edificação</label>'+ciVqHtml('ciTipoEdificacao', '_.tipoEdificacao', verifBase)+'</div><select id="ciTipoEdificacao">'+tiposEd.map(function(op){ return '<option'+(tipoAtual===op?' selected':'')+'>'+escapeHtml(op)+'</option>'; }).join('')+'</select></div>'+
+        '<div class="full ci-bloco-reuniao"><b>'+(modo === 'revisao' ? 'Dados desta nova reunião' : 'Reunião')+'</b>'+(modo === 'revisao' ? ' <span class="hint">os participantes vieram da reunião anterior — ajuste se mudou alguém</span>' : '')+'</div>'+
+        '<div><label>Data da reunião</label><input type="date" id="ciDataPreenchimento" value="'+escapeHtml(dataBase)+'"></div>'+
+        '<div><label>Como foi</label><select id="ciLocalTipo"><option value="">— Escolher —</option>'+CI_LOCAIS.map(function(l){ return '<option value="'+l[0]+'"'+(localBase.tipo===l[0]?' selected':'')+'>'+escapeHtml(l[1])+'</option>'; }).join('')+'</select></div>'+
+        '<div class="full"><label id="ciLocalOndeRot">Onde / detalhe</label><input type="text" id="ciLocalOnde" placeholder="ex.: escritório do arquiteto, na obra, chamada de vídeo…" value="'+escapeHtml(localBase.onde||'')+'"></div>'+
+        CI_PART.map(function(g){
+          var v = partBase[g[0]] || (g[0] === 'equiper' && !existente ? nomeLogado() : '');
+          return '<div><label>'+(g[0] === 'equiper' ? 'Equiper' : 'Participante — '+g[1])+'</label><input type="text" id="'+g[2]+'" value="'+escapeHtml(v)+'"></div>';
+        }).join('')+
+        '<div class="full"><label>Assunto / resumo da reunião <span style="text-transform:none; letter-spacing:0;">(opcional)</span></label><input type="text" id="ciNota" value="'+escapeHtml(notaBase)+'"></div>'+
       '</div></div>'+
+      '<div class="ci-indice">'+
+        '<div class="ci-indice-chips">'+CONSIDERACAO_ESQUEMA.map(function(sec){ return '<button type="button" data-ci-ir="'+sec.chave+'">'+escapeHtml(sec.titulo)+'</button>'; }).join('')+'</div>'+
+        '<input type="search" id="ciBuscaItem" placeholder="Buscar item…" autocomplete="off">'+
+        '<button type="button" class="btn small" id="btnSalvarCITopo">'+escapeHtml(rotSalvar)+'</button>'+
+      '</div>'+
+      '<div class="hint" style="margin:0 0 10px;">Toque no <b>?</b> ao lado de um item para marcar <b>⚠ verificar com o cliente</b>. Ele fica na lista de pendências do documento até alguém marcar como verificado.</div>'+
       htmlSecoes+
-      '<div class="form-actions" style="margin-top:16px; align-items:center; flex-wrap:wrap;"><button class="btn" id="btnSalvarCI">Salvar consideração inicial</button><span class="hint" id="ciRascunhoInfo" style="font-size:11px;">💾 Backup automático neste aparelho ativado.</span></div>';
+      '<div class="form-actions" style="margin-top:16px; align-items:center; flex-wrap:wrap;"><button class="btn" id="btnSalvarCI">'+escapeHtml(rotSalvar)+'</button><span class="hint" id="ciRascunhoInfo" style="font-size:11px;">💾 Backup automático neste aparelho ativado.</span></div>';
 
     overlay.style.display = 'flex';
     box.classList.add('dia-modal-grande');
+    try{ box.scrollTop = 0; }catch(e){}
 
     function definirAlvoColagem(secaoChave){
       fotoPasteAlvo = { adicionar: function(dataUrl){ fotosPorSecao[secaoChave].push({ url: dataUrl, legenda: '' }); renderFotosPreviewSecao(secaoChave); } };
@@ -5174,12 +5598,38 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     document.getElementById('ciClienteSelect').addEventListener('change', function(){
       document.getElementById('ciClienteAvulsoWrap').style.display = (this.value === '__avulso__') ? 'block' : 'none';
     });
+    // índice das disciplinas, busca de item e salvar sempre à mão (a ata é preenchida durante a reunião)
+    box.querySelectorAll('[data-ci-ir]').forEach(function(b){
+      b.onclick = function(){
+        var busca = document.getElementById('ciBuscaItem'); if(busca && busca.value){ busca.value = ''; filtrarItens(''); }
+        var alvo = box.querySelector('[data-secao-bloco="'+b.getAttribute('data-ci-ir')+'"]'), barra = box.querySelector('.ci-indice');
+        if(alvo){
+          box.scrollTop += alvo.getBoundingClientRect().top - box.getBoundingClientRect().top - (barra ? barra.offsetHeight : 0) - 6;
+          if(barra) box.scrollTop += alvo.getBoundingClientRect().top - barra.getBoundingClientRect().bottom - 6;   // ajuste fino: logo abaixo da barra fixa
+        }
+      };
+    });
+    function filtrarItens(txt){
+      var q = normalizarTexto(txt);
+      box.classList.toggle('ci-buscando', !!q);
+      box.querySelectorAll('[data-ci-busca]').forEach(function(el){ el.style.display = (!q || el.getAttribute('data-ci-busca').indexOf(q) !== -1) ? '' : 'none'; });
+      box.querySelectorAll('.ci-tabela, .ci-grupo').forEach(function(w){ w.style.display = (!q || Array.prototype.some.call(w.querySelectorAll('[data-ci-busca]'), function(el){ return el.style.display !== 'none'; })) ? '' : 'none'; });
+      box.querySelectorAll('[data-secao-bloco]').forEach(function(bl){
+        var tem = !q || Array.prototype.some.call(bl.querySelectorAll('[data-ci-busca]'), function(el){ return el.style.display !== 'none'; });
+        bl.style.display = tem ? '' : 'none';
+        var chk = document.getElementById('ci_'+bl.getAttribute('data-secao-bloco')+'_naotera'), cont = document.getElementById('ciConteudo_'+bl.getAttribute('data-secao-bloco'));
+        if(cont && chk) cont.style.display = (chk.checked && !q) ? 'none' : 'block';
+      });
+    }
+    document.getElementById('ciBuscaItem').addEventListener('input', function(){ filtrarItens(this.value); });
+    document.getElementById('btnSalvarCITopo').onclick = function(){ document.getElementById('btnSalvarCI').click(); };
+
     // ----- Rascunho automático (backup local): guarda todos os campos e fotos a cada poucos segundos -----
     var rascunhoPronto = false, rascunhoAssinatura = '';
     function coletarRascunhoCI(){
       var campos = {};
       box.querySelectorAll('input[id], select[id], textarea[id]').forEach(function(el){
-        if(el.type === 'file') return;
+        if(el.type === 'file' || el.id === 'ciBuscaItem') return;
         campos[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? !!el.checked : el.value;
       });
       var fotos = {};
@@ -5189,13 +5639,13 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     function rascunhoCITemConteudo(d){
       if(!d) return false;
       var temFoto = Object.keys(d.fotos || {}).some(function(k){ return (d.fotos[k] || []).length; });
-      var inicial = ['ciClienteSelect','ciTipoEdificacao','ciDataPreenchimento','ciPartEquiper'];
+      var inicial = ['ciClienteSelect','ciTipoEdificacao','ciDataPreenchimento','ciPartEquiper','ciLocalTipo'];
       var temTexto = Object.keys(d.campos || {}).some(function(id){
         var v = d.campos[id];
         if(inicial.indexOf(id) !== -1) return id === 'ciClienteSelect' && !!v;
         return (typeof v === 'string') ? v.trim() !== '' && !/^\d+$/.test(v.trim()) : false;
       });
-      var marcou = Object.keys(d.campos || {}).some(function(id){ return d.campos[id] === true && id.indexOf('_naotera') !== -1; });
+      var marcou = Object.keys(d.campos || {}).some(function(id){ return d.campos[id] === true && (id.indexOf('_naotera') !== -1 || id.indexOf('vq_') === 0); });
       return temFoto || temTexto || marcou;
     }
     function rascunhoCIAssinatura(d){
@@ -5205,7 +5655,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var campos = d.campos || {};
       Object.keys(campos).forEach(function(id){
         var el = document.getElementById(id);
-        if(!el || el.type === 'file') return;
+        if(!el || el.type === 'file' || el.disabled) return;
         if(el.type === 'checkbox' || el.type === 'radio'){ el.checked = !!campos[id]; } else { el.value = campos[id]; }
       });
       Object.keys(fotosPorSecao).forEach(function(k){
@@ -5214,13 +5664,13 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       });
       // dispara os "change" para os campos que mostram/escondem outros (não terá, Outro, quantidade, cliente avulso)
       box.querySelectorAll('input[id], select[id]').forEach(function(el){
-        if(el.type === 'file' || el.type === 'text' || el.type === 'date' || el.type === 'number') return;
+        if(el.type === 'file' || el.type === 'text' || el.type === 'date' || el.type === 'number' || el.type === 'search') return;
         el.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
     function infoRascunhoCI(txt){ var el = document.getElementById('ciRascunhoInfo'); if(el) el.textContent = txt; }
     var timerRascunhoCI = setInterval(function(){
-      if(!document.getElementById('btnSalvarCI')){ clearInterval(timerRascunhoCI); return; }
+      if(!document.getElementById('btnSalvarCI') || document.getElementById('btnSalvarCI').__form !== chaveRascunho){ clearInterval(timerRascunhoCI); return; }
       if(!rascunhoPronto) return;
       var d = coletarRascunhoCI();
       var sig = rascunhoCIAssinatura(d);
@@ -5233,21 +5683,37 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       });
     }, 3000);
     rascunhoLer(chaveRascunho).then(async function(d){
+      var restaurou = false;
       if(d && rascunhoCITemConteudo(d) && document.getElementById('btnSalvarCI')){
         var q = new Date(d.atualizadoEm || Date.now());
-        var msg = 'Encontramos um rascunho desta consideração inicial, salvo automaticamente em ' + q.toLocaleDateString('pt-BR') + ' às ' + pad2(q.getHours()) + ':' + pad2(q.getMinutes()) + '.\n\nRestaurar o rascunho?';
-        if((await caixaConfirmar(msg))){ aplicarRascunhoCI(d); rascunhoAssinatura = rascunhoCIAssinatura(coletarRascunhoCI()); }
+        var msg = 'Encontramos um rascunho deste preenchimento, salvo automaticamente em ' + q.toLocaleDateString('pt-BR') + ' às ' + pad2(q.getHours()) + ':' + pad2(q.getMinutes()) + '.\n\nRestaurar o rascunho?';
+        if((await caixaConfirmar(msg, { ok:'Restaurar', cancelar:'Descartar' }))){ aplicarRascunhoCI(d); restaurou = true; }
+        else rascunhoApagar(chaveRascunho);
       }
+      // só passa a gravar rascunho quando algo mudar de verdade (abrir e fechar sem mexer não deixa rascunho para trás)
+      if(document.getElementById('btnSalvarCI')) rascunhoAssinatura = restaurou ? '' : rascunhoCIAssinatura(coletarRascunhoCI());
       rascunhoPronto = true;
     });
 
     document.getElementById('btnFecharFormCI').onclick = fecharDiaModal;
-    document.getElementById('btnSalvarCI').onclick = function(){
+    document.getElementById('btnSalvarCI').__form = chaveRascunho;
+    var salvando = false;
+    document.getElementById('btnSalvarCI').onclick = async function(){
+      if(salvando) return;
       var clienteSel = document.getElementById('ciClienteSelect').value;
       var clienteAvulso = document.getElementById('ciClienteAvulso').value.trim();
       if(!clienteSel){ avisar('Selecione um cliente ou escolha "Outro".'); return; }
       if(clienteSel === '__avulso__' && !clienteAvulso){ avisar('Digite o nome do cliente.'); return; }
       var pj = clienteSel !== '__avulso__' ? state.projetos.find(function(p){ return p.id === clienteSel; }) : null;
+      var dataReuniao = document.getElementById('ciDataPreenchimento').value;
+      var local = { tipo: document.getElementById('ciLocalTipo').value, onde: document.getElementById('ciLocalOnde').value.trim() };
+      if(!dataReuniao){ avisar('Informe a data da reunião.'); return; }
+      if(!local.tipo && (modo === 'novo' || modo === 'revisao')){ avisar('Escolha como foi a reunião (presencial, remota, WhatsApp…).'); document.getElementById('ciLocalTipo').focus(); return; }
+      if(local.tipo === 'presencial' && !local.onde && (modo === 'novo' || modo === 'revisao')){ avisar('Reunião presencial: informe onde foi.'); document.getElementById('ciLocalOnde').focus(); return; }
+      if(modo === 'novo'){
+        var jaTem = ciAtivas().find(function(x){ return pj ? x.projetoId === pj.id : (!x.projetoId && chaveNomeCliente(x.clienteNome) === chaveNomeCliente(clienteAvulso)); });
+        if(jaTem){ avisar('Este cliente já tem Considerações de Projeto (' + ciRotVersao(jaTem.rev || 0) + '). Abra o documento dele e use "Nova reunião".'); return; }
+      }
       var dados = {};
       CONSIDERACAO_ESQUEMA.forEach(function(sec){
         var d = {};
@@ -5256,81 +5722,94 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           d[campo.chave] = coletarCampoConsideracao(sec.chave, campo);
         });
         d.obs = document.getElementById('ci_'+sec.chave+'_obs').value.trim();
-        d.fotos = fotosPorSecao[sec.chave];
+        d.fotos = fotosPorSecao[sec.chave].map(function(f){ return { url: f.url, legenda: f.legenda || '' }; });
         d.naoTera = !!document.getElementById('ci_'+sec.chave+'_naotera').checked;
         dados[sec.chave] = d;
       });
-      var registro = {
-        id: existente ? existente.id : uid('ci'),
-        projetoId: pj ? pj.id : null,
-        clienteNome: pj ? pj.nome : clienteAvulso,
-        participantes: {
-          cliente: document.getElementById('ciPartCliente').value.trim(),
-          arquitetura: document.getElementById('ciPartArquitetura').value.trim(),
-          construtora: document.getElementById('ciPartConstrutora').value.trim(),
-          equiper: document.getElementById('ciPartEquiper').value.trim()
-        },
-        dataPreenchimento: document.getElementById('ciDataPreenchimento').value,
-        tipoEdificacao: document.getElementById('ciTipoEdificacao').value,
-        dados: dados,
-        autor: nomeLogado(),
-        criadoEm: existente ? existente.criadoEm : Date.now()
-      };
-      if(existente){
-        var idx = state.consideracoesIniciais.findIndex(function(x){ return x.id === existente.id; });
-        state.consideracoesIniciais[idx] = registro;
-      } else {
-        state.consideracoesIniciais.push(registro);
-      }
-      rascunhoPronto = false;
-      salvarItemComFila('ci', registro, function(){ rascunhoApagar(chaveRascunho); });
-      fecharDiaModal();
-      renderConsideracoesIniciaisLista();
+      var participantes = {}; CI_PART.forEach(function(g){ participantes[g[0]] = document.getElementById(g[2]).value.trim(); });
+      var nota = document.getElementById('ciNota').value.trim();
+      var hoje = todayISO(), agora = new Date().toISOString(), eu = nomeLogado();
+      // "verificar com o cliente": marcado = pendente; desmarcar um que estava pendente = verificado (com data e quem)
+      var verif = {}; Object.keys(verifBase).forEach(function(k){ verif[k] = verifBase[k]; });
+      box.querySelectorAll('input[data-vq]').forEach(function(el){
+        var k = el.getAttribute('data-vq'), ant = verifBase[k];
+        if(el.checked) verif[k] = (ant && ant.st === 'pend') ? ant : { st:'pend', desde: hoje, por: eu };
+        else if(ant && ant.st === 'pend') verif[k] = { st:'ok', em: hoje, por: eu, desde: ant.desde || '', pedidoPor: ant.por || '' };
+      });
+      var conteudo = { projetoId: pj ? pj.id : null, clienteNome: pj ? pj.nome : clienteAvulso, tipoEdificacao: document.getElementById('ciTipoEdificacao').value, dados: dados };
+      var reuniao = { participantes: participantes, dataPreenchimento: dataReuniao, local: local, nota: nota };
+      var registro, mudAviso = null, tipoAviso = 'rev', msgFim = '';
+      salvando = true;
+      try{
+        if(modo === 'novo'){
+          registro = Object.assign({ id: uid('ci') }, conteudo, reuniao, { autor: eu, criadoEm: Date.now(), salvoEm: agora, rev: 0, verif: verif });
+          msgFim = 'Versão Inicial salva.';
+        } else {
+          // outra pessoa mexeu neste documento enquanto o formulário estava aberto? não sobrescreve.
+          if(estaOnline()){
+            await ciRecarregar(true);
+            var srv = ciAchar(existente.id);
+            if(!srv || srv.excluido){ await caixaAviso('Este documento foi excluído por outra pessoa enquanto você preenchia. O que você digitou continua guardado no rascunho deste aparelho.'); return; }
+            if((srv.salvoEm || '') !== (existente.salvoEm || '') || (srv.rev || 0) !== revAtual){
+              await caixaAviso('Outra pessoa alterou este documento enquanto você preenchia (' + nomeCanon(srv.autor || '') + ', ' + ciRotVersao(srv.rev || 0) + ').\n\nPara não apagar o que ela fez, nada foi gravado. O que você digitou continua no rascunho deste aparelho: feche, abra o documento de novo e refaça em cima da versão atual.', { titulo:'Documento alterado por outra pessoa' });
+              return;
+            }
+          }
+          var modAnt = ciModelo(existente);
+          var ultima = (existente.versoes || [])[(existente.versoes || []).length - 1] || null;
+          if(modo === 'revisao'){
+            conteudo.projetoId = existente.projetoId || null; conteudo.clienteNome = existente.clienteNome;
+            var mud = ciDiff(modAnt, ciModelo(Object.assign({}, existente, conteudo)));
+            if(mud.length){
+              var linhas = mud.slice(0, 12).map(function(m){ return '• ' + m.s + ' — ' + ciCurto(m.r, 55) + ': ' + ciCurto(m.de || '—', 40) + ' → ' + ciCurto(m.para || '—', 40); });
+              var ok1 = await caixaConfirmar(mud.length + (mud.length === 1 ? ' item mudou' : ' itens mudaram') + ' em relação à ' + ciRotVersao(revAtual) + ':\n\n' + linhas.join('\n') + (mud.length > 12 ? '\n… e mais ' + (mud.length - 12) : '') + '\n\nO documento passa a ser a ' + ciRotVersao(revAtual + 1) + ' e quem está desenhando é avisado.', { titulo:'Salvar como ' + ciRotVersao(revAtual + 1) + '?', ok:'Salvar ' + ciRotVersao(revAtual + 1), cancelar:'Voltar' });
+              if(!ok1) return;
+              registro = Object.assign({}, existente, conteudo, reuniao, { autor: eu, salvoEm: agora, rev: revAtual + 1, verif: verif, mud: mud, corr: [], versoes: (existente.versoes || []).concat([ciFotografar(existente, modAnt)]) });
+              mudAviso = mud; msgFim = ciRotVersao(revAtual + 1) + ' salva.';
+            } else {
+              var ok2 = await caixaConfirmar('Nenhum item mudou em relação à ' + ciRotVersao(revAtual) + '.\n\nA reunião fica registrada no quadro de revisões, sem mudar o número da versão.', { titulo:'Registrar reunião sem alteração?', ok:'Registrar reunião', cancelar:'Voltar' });
+              if(!ok2) return;
+              registro = Object.assign({}, existente, { salvoEm: agora, verif: verif, reunioes: (existente.reunioes || []).concat([{ rev: revAtual, data: dataReuniao, local: local, participantes: participantes, nota: nota, autor: eu, salvoEm: agora }]) });
+              msgFim = 'Reunião registrada (sem alteração nos itens).';
+            }
+          } else {
+            if(modo === 'continuar'){ conteudo.projetoId = existente.projetoId || null; conteudo.clienteNome = existente.clienteNome; }
+            registro = Object.assign({}, existente, conteudo, reuniao, { salvoEm: agora, verif: verif });
+            var modNovo = ciModelo(registro);
+            if(modo === 'corrigir'){
+              var itens = ciDiff(modAnt, modNovo), meta = [];
+              var m1 = function(r, de, para){ if((de || '') !== (para || '')) meta.push({ k:'_.reuniao', sec:'_r', s:'Dados da reunião', r:r, de:de || '', para:para || '' }); };
+              m1('Cliente', existente.clienteNome, registro.clienteNome);
+              m1('Data da reunião', existente.dataPreenchimento ? fmtDate(existente.dataPreenchimento) : '', fmtDate(dataReuniao));
+              m1('Como foi', ciLocalTxt(existente.local), ciLocalTxt(local));
+              CI_PART.forEach(function(g){ m1('Participante — ' + g[1], (existente.participantes || {})[g[0]], participantes[g[0]]); });
+              m1('Assunto / resumo', existente.nota, nota);
+              if(!itens.length && !meta.length && JSON.stringify(verif) === JSON.stringify(verifBase)){ avisar('Nada foi alterado.'); return; }
+              if(itens.length || meta.length) registro.corr = (existente.corr || []).concat([{ em: hoje, por: eu, itens: itens.concat(meta) }]);
+              if(itens.length){ mudAviso = itens; tipoAviso = 'corr'; }
+              msgFim = 'Correção salva (sem mudar a versão).';
+            } else msgFim = ciRotVersao(revAtual) + ' atualizada.';
+            if(revAtual && ultima && ultima.modelo){
+              registro.mud = ciDiff(ultima.modelo, modNovo);
+              if(modo === 'continuar' && JSON.stringify(registro.mud) !== JSON.stringify(existente.mud || [])) mudAviso = registro.mud;
+            }
+          }
+        }
+        ciGuardarFotosAntigas(registro, existente);
+        rascunhoPronto = false;
+        ciGravar(registro, function(){ rascunhoApagar(chaveRascunho); });
+        ciLidoEm = Date.now();
+        fecharDiaModal();
+        renderConsideracoesIniciaisLista();
+        mostrarConsideracaoProjeto(registro);
+        if(msgFim) avisar(msgFim);
+        if(mudAviso && mudAviso.length){
+          var res = await ciAvisarTarefas(registro, mudAviso, tipoAviso);
+          await ciDepoisDeAvisar(registro, res, tipoAviso);
+          if(ciVisao && ciVisao.id === registro.id && document.getElementById('ciDocRaiz')) mostrarConsideracaoProjeto(ciAchar(registro.id) || registro, { rev: ciVisao.rev });
+        }
+      } finally { salvando = false; }
     };
-  }
-
-  function renderCampoConsideracaoPdf(secaoChave, campo, dadosSec){
-    if(campo.tipo === 'titulo') return '<div class="eq-sub">'+escapeHtml(campo.label)+'</div>';
-    if(campo.tipo === 'nota') return '';
-    if(campo.tipo === 'texto' || campo.tipo === 'select'){
-      var v = (dadosSec && dadosSec[campo.chave] !== undefined && dadosSec[campo.chave] !== '') ? dadosSec[campo.chave] : (campo.def || '');
-      if(!v) return '';
-      return '<div class="eq-campo"><span class="rot">'+escapeHtml(campo.label)+'</span><span class="val">'+escapeHtml(v)+'</span></div>';
-    }
-    if(campo.tipo === 'check'){
-      var marcado = dadosSec && dadosSec[campo.chave];
-      if(!marcado) return '';
-      return '<div class="eq-campo item"><span class="eq-marca"></span><span class="txt">'+escapeHtml(campo.label)+'</span></div>';
-    }
-    if(campo.tipo === 'grupoCheck'){
-      var vals = (dadosSec && dadosSec[campo.chave]) || [];
-      var marcadosIdx = campo.opcoes.map(function(op,i){ return i; }).filter(function(i){ return vals[i]; });
-      if(marcadosIdx.length === 0) return '';
-      return marcadosIdx.map(function(i){
-        var qtdHtml = (typeof vals[i] === 'number') ? '<span class="eq-qtd">Qtd<b>'+vals[i]+'</b></span>' : '';
-        return '<div class="eq-campo item"><span class="eq-marca"></span><span class="txt">'+escapeHtml(campo.opcoes[i])+'</span>'+qtdHtml+'</div>';
-      }).join('');
-    }
-    if(campo.tipo === 'tabelaCheck' || campo.tipo === 'tabelaRadio'){
-      var valsT = (dadosSec && dadosSec[campo.chave]) || {};
-      var temAlgo = campo.linhas.some(function(l,li){
-        if(campo.tipo === 'tabelaCheck'){ return valsT[li] && campo.colunas.some(function(c,ci){ return valsT[li][ci]; }); }
-        return valsT[li] !== undefined && valsT[li] !== null;
-      });
-      if(!temAlgo) return '';
-      var html = '<table class="eq-tabela"><thead><tr><th>'+escapeHtml(campo.titulo)+'</th>'+campo.colunas.map(function(c){return '<th>'+escapeHtml(c)+'</th>';}).join('')+'</tr></thead><tbody>';
-      campo.linhas.forEach(function(linha,li){
-        html += '<tr><td>'+escapeHtml(linha)+'</td>';
-        campo.colunas.forEach(function(col,ci){
-          var marcadoT = campo.tipo === 'tabelaCheck' ? (valsT[li]&&valsT[li][ci]) : (valsT[li]===ci);
-          html += '<td>'+(marcadoT?'<span class="eq-marca"></span>':'')+'</td>';
-        });
-        html += '</tr>';
-      });
-      html += '</tbody></table>';
-      return html;
-    }
-    return '';
   }
 
   function imprimirComNomeArquivo(nomeSugerido){
@@ -5342,98 +5821,313 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     setTimeout(restaurar, 3000);
   }
 
-  function mostrarPdfConsideracaoInicial(registro){
-    var secoesHtml = CONSIDERACAO_ESQUEMA.map(function(sec){
-      var dadosSec = registro.dados[sec.chave] || {};
-      if(dadosSec.naoTera) return '';
-      var camposHtml = sec.campos.map(function(campo){ return renderCampoConsideracaoPdf(sec.chave, campo, dadosSec); }).join('');
-      var obsHtml = dadosSec.obs ? '<div class="eq-obs"><span class="rot">Observações</span><div class="txt">'+escapeHtml(dadosSec.obs)+'</div></div>' : '';
-      var fotosHtml = (dadosSec.fotos && dadosSec.fotos.length) ? '<div class="eq-fotos">'+dadosSec.fotos.map(function(f){
-        var url = (typeof f === 'string') ? f : f.url;
-        var legenda = (typeof f === 'string') ? '' : (f.legenda||'');
-        return '<figure class="eq-foto"><div class="quadro"><img src="'+url+'"></div>'+(legenda?'<figcaption>'+escapeHtml(legenda)+'</figcaption>':'')+'</figure>';
+  // ---------- documento (leitura na tela e PDF) ----------
+  // Monta o documento de uma versão (a atual ou uma anterior), com o que mudou em destaque.
+  function ciDocHtml(reg, revAlvo){
+    var versoes = ciVersoes(reg), atualN = reg.rev || 0;
+    var idx = versoes.findIndex(function(x){ return x.rev === revAlvo; }); if(idx === -1) idx = versoes.length - 1;
+    var v = versoes[idx], ehAtual = !!v.atual, anterior = idx > 0 ? versoes[idx - 1] : null;
+    var modelo = ehAtual ? ciModelo(reg) : (v.modelo || { te:'', secs:[] });
+    var verif = v.verif || {};
+    var mudK = {}; (v.mud || []).forEach(function(m){ mudK[m.k] = m; });
+    var corrK = {}; (v.corr || []).forEach(function(c){ (c.itens || []).forEach(function(m){ corrK[m.k] = c; }); });
+    var revAnt = {}; versoes.forEach(function(x){ if(x.rev < v.rev) (x.mud || []).forEach(function(m){ revAnt[m.k] = x.rev; }); });
+    var urls = ciMapaFotos(reg);
+    var fotosAntes = {}; if(anterior && anterior.modelo) (anterior.modelo.secs || []).forEach(function(s){ fotosAntes[s.id] = {}; (s.fotos || []).forEach(function(f){ fotosAntes[s.id][f.h] = 1; }); });
+    var podeMarcar = ehAtual && !reg.excluido && podeEditarConsideracoes();
+
+    function tags(k){
+      var t = '', q = verif[k];
+      if(mudK[k]) t += '<span class="eq-tag rev" data-ci-hist="'+escapeHtml(k)+'" title="Alterado nesta revisão — toque para ver o histórico deste item">'+escapeHtml(ciRotVersaoCurto(v.rev))+'</span>';
+      else if(revAnt[k]) t += '<span class="eq-tag revant" data-ci-hist="'+escapeHtml(k)+'" title="Alterado na '+escapeHtml(ciRotVersao(revAnt[k]))+' — toque para ver o histórico deste item">'+escapeHtml(ciRotVersaoCurto(revAnt[k]))+'</span>';
+      if(corrK[k]) t += '<span class="eq-tag corr" data-ci-hist="'+escapeHtml(k)+'" title="Corrigido sem revisão em '+escapeHtml(fmtDate(corrK[k].em || ''))+' por '+escapeHtml(nomeCanon(corrK[k].por || ''))+'">corrigido</span>';
+      if(q && q.st === 'pend') t += '<span class="eq-tag vq" title="Marcado em '+escapeHtml(fmtDate(q.desde || ''))+' por '+escapeHtml(nomeCanon(q.por || ''))+'">⚠ verificar com o cliente</span>';
+      else if(q && q.st === 'ok') t += '<span class="eq-tag vok" title="Verificado por '+escapeHtml(nomeCanon(q.por || ''))+'">✓ verificado em '+escapeHtml(fmtDate(q.em || ''))+'</span>';
+      return t;
+    }
+    function antes(k){ var m = mudK[k]; return m ? '<span class="eq-antes">antes: '+escapeHtml(m.de || '(em branco)')+'</span>' : ''; }
+    function pend(k){ return !!(verif[k] && verif[k].st === 'pend'); }
+    function mostra(k, temValor){ return temValor || !!mudK[k] || pend(k) || !!corrK[k]; }
+
+    var foraDoProjeto = [];
+    var secoesHtml = (modelo.secs || []).map(function(s){
+      var kNt = s.id + '.naoTera';
+      if(s.nt){
+        if(!mudK[kNt] && !pend(kNt)){ foraDoProjeto.push(s.t); return ''; }
+        return '<div class="eq-secao"><h2>'+escapeHtml(s.t)+'</h2><div class="eq-campo item'+(mudK[kNt]?' mudou':'')+'"><span class="eq-marca vazia"></span><span class="txt">Não terá esta disciplina no projeto '+tags(kNt)+antes(kNt)+'</span></div></div>';
+      }
+      var corpo = '', sub = '';
+      (s.bl || []).forEach(function(b){
+        var h = '';
+        if(b.b === 's'){ sub = '<div class="eq-sub">'+escapeHtml(b.t)+'</div>'; return; }
+        if(b.b === 'c'){
+          if(!mostra(b.k, !!b.v)) return;
+          h = '<div class="eq-campo'+(mudK[b.k]?' mudou':'')+'"><span class="rot">'+escapeHtml(b.r)+'</span><span class="val">'+(b.v ? escapeHtml(b.v) : '<span class="eq-vazio">a definir</span>')+' '+tags(b.k)+antes(b.k)+'</span></div>';
+        } else if(b.b === 'i'){
+          if(!mostra(b.k, !!b.m)) return;
+          var qtd = b.q ? '<span class="eq-qtd">Qtd<b>'+b.q+'</b></span>' : '';
+          h = '<div class="eq-campo item'+(mudK[b.k]?' mudou':'')+(!b.m && mudK[b.k]?' saiu':'')+'"><span class="eq-marca'+(b.m?'':' vazia')+'"></span><span class="txt"><span class="rotulo">'+escapeHtml(b.r)+'</span>'+(!b.m && mudK[b.k] ? ' <i>(retirado)</i>' : '')+' '+tags(b.k)+antes(b.k)+'</span>'+qtd+'</div>';
+        } else if(b.b === 't'){
+          var linhas = b.linhas.filter(function(l){ return mostra(l.k, l.m.some(function(x){ return x; })); });
+          if(!linhas.length) return;
+          h = '<table class="eq-tabela"><thead><tr><th>'+escapeHtml(b.t)+'</th>'+b.cols.map(function(c){ return '<th>'+escapeHtml(c)+'</th>'; }).join('')+'</tr></thead><tbody>'+
+            linhas.map(function(l){ return '<tr'+(mudK[l.k]?' class="mudou"':'')+'><td>'+escapeHtml(l.r)+' '+tags(l.k)+antes(l.k)+'</td>'+l.m.map(function(x){ return '<td>'+(x?'<span class="eq-marca"></span>':'')+'</td>'; }).join('')+'</tr>'; }).join('')+
+            '</tbody></table>';
+        }
+        if(h){ corpo += sub + h; sub = ''; }
+      });
+      var kObs = s.id + '.obs', kFt = s.id + '.fotos';
+      var obsHtml = mostra(kObs, !!s.obs) ? '<div class="eq-obs'+(mudK[kObs]?' mudou':'')+'"><span class="rot">Observações '+tags(kObs)+'</span><div class="txt">'+(s.obs ? escapeHtml(s.obs) : '<span class="eq-vazio">(em branco)</span>')+'</div>'+antes(kObs)+'</div>' : '';
+      var fotos = (s.fotos || []).map(function(f){ return { url: f.url || urls[f.h] || '', lg: f.lg || '', nova: !!(mudK[kFt] && fotosAntes[s.id] && !fotosAntes[s.id][f.h]) }; });
+      var fotosHtml = fotos.length ? '<div class="eq-fotos">'+fotos.map(function(f){
+        return '<figure class="eq-foto"><div class="quadro">'+(f.url ? '<img src="'+f.url+'">' : '<span style="font-size:8pt;color:#6B6B6B;">foto não disponível</span>')+'</div>'+((f.lg || f.nova) ? '<figcaption>'+(f.nova ? '<span class="eq-tag rev">nova</span> ' : '')+escapeHtml(f.lg)+'</figcaption>' : '')+'</figure>';
       }).join('')+'</div>' : '';
-      if(!camposHtml && !obsHtml && !fotosHtml) return '';
-      return '<div class="eq-secao"><h2>'+escapeHtml(sec.titulo)+'</h2>'+camposHtml+obsHtml+fotosHtml+'</div>';
+      if(mudK[kFt] && !fotosHtml) fotosHtml = '<div class="eq-campo mudou"><span class="rot">Fotos</span><span class="val">'+escapeHtml(mudK[kFt].para)+' '+tags(kFt)+antes(kFt)+'</span></div>';
+      else if(mudK[kFt]) fotosHtml = '<div class="eq-campo mudou"><span class="rot">Fotos</span><span class="val">'+escapeHtml(mudK[kFt].para)+' '+tags(kFt)+'</span></div>' + fotosHtml;
+      if(!corpo && !obsHtml && !fotosHtml && !mudK[kNt] && !pend(kNt)) return '';
+      return '<div class="eq-secao"><h2>'+escapeHtml(s.t)+' '+tags(kNt)+'</h2>'+(mudK[kNt] ? '<div class="eq-campo item mudou"><span class="eq-marca"></span><span class="txt">Esta disciplina passou a fazer parte do projeto '+antes(kNt)+'</span></div>' : '')+(pend(kNt) ? '<div class="eq-campo item"><span class="eq-marca vazia"></span><span class="txt">Confirmar com o cliente se esta disciplina faz parte do projeto</span></div>' : '')+corpo+obsHtml+fotosHtml+'</div>';
     }).join('');
 
-    var part = registro.participantes || {};
-    function celula(rotulo, valor, destaque){
-      return '<div class="cel'+(destaque?' destaque':'')+'"><span class="rot">'+rotulo+'</span><span class="val">'+escapeHtml(valor||'—')+'</span></div>';
+    function celula(rotulo, valor, destaque, extra){
+      return '<div class="cel'+(destaque?' destaque':'')+'"><span class="rot">'+rotulo+'</span><span class="val">'+escapeHtml(valor||'—')+(extra||'')+'</span></div>';
     }
-    var html = '<div class="eq-doc">'+
+    var part = v.participantes || {};
+    // quadro de revisões: todas as versões e as reuniões sem alteração, em ordem
+    var linhasRev = versoes.map(function(x){ return { rev:x.rev, data:x.data, local:x.local, part:x.participantes, autor:x.autor, nota:x.nota, n:(x.mud || []).length, ordem:x.rev * 1000, versao:true }; });
+    (reg.reunioes || []).forEach(function(r, i){ linhasRev.push({ rev:r.rev, data:r.data, local:r.local, part:r.participantes, autor:r.autor, nota:r.nota, n:0, ordem:(r.rev || 0) * 1000 + 1 + i, versao:false }); });
+    linhasRev.sort(function(a, b){ return a.ordem - b.ordem; });
+    var quadroRev = (linhasRev.length > 1) ? '<div class="eq-secao"><h2>Quadro de revisões</h2><div class="eq-rolagem"><table class="eq-revs"><thead><tr><th>Versão</th><th>Data</th><th>Reunião</th><th>Participantes</th><th>Registrado por</th><th>O que mudou</th></tr></thead><tbody>'+
+      linhasRev.map(function(l){
+        var oq = l.versao ? (l.rev === 0 ? 'documento inicial' : l.n + (l.n === 1 ? ' item alterado' : ' itens alterados')) : 'reunião sem alteração nos itens';
+        return '<tr'+(l.versao && l.rev === v.rev ? ' class="atual"' : '')+'><td>'+(l.versao ? escapeHtml(ciRotVersao(l.rev)) : '—')+'</td><td>'+escapeHtml(l.data ? fmtDate(l.data) : '')+'</td><td>'+escapeHtml(ciLocalTxt(l.local) || '—')+'</td><td>'+escapeHtml(ciPartTxt(l.part) || '—')+'</td><td>'+escapeHtml(nomeCanon(l.autor || ''))+'</td><td>'+escapeHtml(oq)+(l.nota ? '<br><span style="color:#6B6B6B;">'+escapeHtml(l.nota)+'</span>' : '')+'</td></tr>';
+      }).join('')+'</tbody></table></div></div>' : '';
+    var mudou = (v.mud || []).length ? '<div class="eq-secao"><h2>O que mudou nesta revisão</h2><div class="eq-rolagem"><table class="eq-revs"><thead><tr><th style="width:18%;">Disciplina</th><th style="width:30%;">Item</th><th style="width:26%;">Antes</th><th style="width:26%;">Agora</th></tr></thead><tbody>'+
+      v.mud.map(function(m){ return '<tr><td>'+escapeHtml(m.s || '')+'</td><td>'+escapeHtml(m.r || '')+'</td><td class="de">'+escapeHtml(m.de || '—')+'</td><td><b>'+escapeHtml(m.para || '—')+'</b></td></tr>'; }).join('')+'</tbody></table></div></div>' : '';
+    var corrs = (v.corr || []).length ? '<div class="eq-secao"><h2>Correções sem revisão</h2><div class="eq-rolagem"><table class="eq-revs"><thead><tr><th style="width:14%;">Data</th><th style="width:18%;">Por</th><th style="width:28%;">Item</th><th style="width:20%;">Estava</th><th style="width:20%;">Ficou</th></tr></thead><tbody>'+
+      v.corr.map(function(c){ return (c.itens || []).map(function(m){ return '<tr><td>'+escapeHtml(fmtDate(c.em || ''))+'</td><td>'+escapeHtml(nomeCanon(c.por || ''))+'</td><td>'+escapeHtml((m.s ? m.s + ' — ' : '') + (m.r || ''))+'</td><td class="de">'+escapeHtml(m.de || '—')+'</td><td>'+escapeHtml(m.para || '—')+'</td></tr>'; }).join(''); }).join('')+'</tbody></table></div></div>' : '';
+    var pends = ciPendencias(reg, verif, modelo);
+    var pendHtml = pends.length ? '<div class="eq-pend"><span class="rot">A verificar com o cliente · '+pends.length+'</span>'+pends.map(function(p){
+      return '<div class="lin"><span><b>'+escapeHtml(p.s)+'</b> — '+escapeHtml(p.r)+(p.v ? ': <i>'+escapeHtml(ciCurto(p.v, 90))+'</i>' : '')+' <span class="quando">desde '+escapeHtml(fmtDate(p.desde || ''))+(p.por ? ', '+escapeHtml(nomeCanon(p.por)) : '')+'</span></span>'+
+        (podeMarcar ? '<button type="button" class="sem-impressao" data-ci-ok="'+escapeHtml(p.k)+'">✓ verificado</button>' : '')+'</div>';
+    }).join('')+'</div>' : '';
+    var substituida = !ehAtual ? '<div class="eq-substituida">Versão substituída — a que vale é a '+escapeHtml(ciRotVersao(atualN))+(reg.dataPreenchimento ? ' ('+escapeHtml(fmtDate(reg.dataPreenchimento))+')' : '')+'</div>' : '';
+    var excl = reg.excluido ? '<div class="eq-substituida">Documento excluído em '+escapeHtml(ciDataHora(reg.excluido.em) || '')+' por '+escapeHtml(nomeCanon(reg.excluido.por || ''))+' — guardado em "Excluídos"</div>' : '';
+
+    return '<div class="eq-doc" id="ciDocRaiz">'+
       '<div class="eq-cabecalho">'+
         '<img src="'+LOGO_EQUIPER_PDF+'" alt="Equiper">'+
-        '<div class="titulos"><h1>Considerações Iniciais</h1><p>Levantamento inicial do projeto</p><p>Emissão: '+new Date().toLocaleDateString('pt-BR')+'</p></div>'+
+        '<div class="titulos"><h1>Considerações de Projeto</h1><p><span class="eq-versao'+(v.rev ? ' rev' : '')+'">'+escapeHtml(ciRotVersao(v.rev))+'</span></p><p>Emissão: '+new Date().toLocaleDateString('pt-BR')+'</p></div>'+
       '</div>'+
+      excl + substituida +
       '<div class="eq-dados">'+
-        celula('Cliente', registro.clienteNome, true)+
-        celula('Tipo de edificação', registro.tipoEdificacao)+
-        celula('Data de preenchimento', registro.dataPreenchimento ? fmtDate(registro.dataPreenchimento) : '')+
+        celula('Cliente', reg.clienteNome, true)+
+        celula('Tipo de edificação', modelo.te, false, ' '+tags('_.tipoEdificacao')+antes('_.tipoEdificacao'))+
+        celula('Data da reunião', v.data ? fmtDate(v.data) : '')+
       '</div>'+
-      '<div class="eq-dados eq-quatro">'+
+      '<div class="eq-dados eq-dois">'+
+        celula('Reunião', ciLocalTxt(v.local))+
+        celula('Registrado por', nomeCanon(v.autor || ''))+
+      '</div>'+
+      '<div class="eq-dados eq-cinco">'+
         celula('Equiper', part.equiper)+
-        celula('Cliente (reunião)', part.cliente)+
+        celula('Cliente', part.cliente)+
         celula('Arquitetura', part.arquitetura)+
         celula('Construtora', part.construtora)+
+        celula('Gerenciadora', part.gerenciadora)+
       '</div>'+
-      secoesHtml+
+      (v.nota ? '<div class="eq-obs" style="margin-top:6px;"><span class="rot">Assunto / resumo da reunião</span><div class="txt">'+escapeHtml(v.nota)+'</div></div>' : '')+
+      pendHtml + mudou + corrs + secoesHtml +
+      (foraDoProjeto.length ? '<div class="eq-secao"><div class="eq-campo"><span class="rot">Não fazem parte deste projeto</span><span class="val">'+escapeHtml(foraDoProjeto.join(' · '))+'</span></div></div>' : '')+
+      quadroRev +
       '<div class="eq-rodape"><b>EQUIPER</b>Projetos de Instalações Prediais · projetos@equiper.com.br</div>'+
     '</div>';
+  }
 
+  var ciVisao = null;   // documento aberto na tela: { id, rev }
+  function mostrarConsideracaoProjeto(reg, opts){
+    if(typeof reg === 'string') reg = ciAchar(reg);
+    if(!reg){ avisar('Documento não encontrado.'); return; }
+    opts = opts || {};
+    var atualN = reg.rev || 0, versoes = ciVersoes(reg);
+    var revVer = (opts.rev === undefined || opts.rev === null || !versoes.some(function(x){ return x.rev === opts.rev; })) ? atualN : opts.rev;
+    var ehAtual = revVer === atualN, pode = podeEditarConsideracoes() && !reg.excluido && ehAtual;
+    ciVisao = { id: reg.id, rev: revVer };
+    // ciência da equipe: tarefas avisadas sobre este documento (o gerente acompanha quem já viu)
+    var avisadas = (state.tarefas || []).filter(function(t){ return t.ciAviso && t.ciAviso.ci === reg.id; });
+    var semRevisao = avisadas.filter(function(t){ return t.ciAviso.concl && !t.ciAviso.revTarefa; });
+    var painel = (ehAtual && avisadas.length) ? '<div class="sem-impressao ci-ciencia"><b>Ciência da equipe</b>'+avisadas.map(function(t){
+      var a = t.ciAviso, st = a.ciente ? '<span style="color:var(--green);">✓ ciente — '+escapeHtml(nomeCanon(a.ciente.por || ''))+', '+escapeHtml(fmtDate(a.ciente.em || ''))+'</span>'
+        : (a.concl ? (a.revTarefa ? '<span>já estava concluída — tarefa de revisão criada</span>' : '<span style="color:var(--red);">já estava concluída — sem tarefa de revisão</span>') : '<span style="color:var(--amber); font-weight:600;">aguardando ciência</span>');
+      return '<div class="lin"><span>'+escapeHtml(t.tipo || '')+' · '+escapeHtml(t.responsavel || 'sem responsável')+' · '+escapeHtml((a.tipo === 'corr' ? 'correção na ' : '') + ciRotVersao(a.rev || 0))+'</span>'+st+'</div>';
+    }).join('')+(semRevisao.length && !modoDesenhista ? '<div style="margin-top:6px;"><button type="button" class="btn small secondary" id="btnCiRevTarefas">Criar tarefa de revisão para as concluídas</button></div>' : '')+'</div>' : '';
     var overlay = document.getElementById('diaModalOverlay');
     var box = document.getElementById('diaModalBox');
     box.classList.add('dia-modal-grande');
     box.innerHTML =
-      '<div class="sem-impressao" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px; gap:8px; flex-wrap:wrap;">'+
-        '<span class="hint">Toque em "🖨️ Imprimir / PDF" — no celular abre a opção de salvar/compartilhar como PDF.</span>'+
-        '<div style="display:flex; gap:6px;"><button class="btn small" id="btnImprimirCI">🖨️ Imprimir / PDF</button><button class="btn small secondary" id="btnFecharPdfCI">Fechar</button></div>'+
+      '<div class="sem-impressao ci-barra">'+
+        '<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><select id="ciVerSel" title="Ver outra versão deste documento">'+versoes.slice().reverse().map(function(x){ return '<option value="'+x.rev+'"'+(x.rev === revVer ? ' selected' : '')+'>'+escapeHtml(ciRotVersao(x.rev) + (x.data ? ' — ' + fmtDate(x.data) : '') + (x.atual ? ' (atual)' : ''))+'</option>'; }).join('')+'</select>'+
+          (versoes.length > 1 ? '<span class="hint">'+(versoes.length - 1)+(versoes.length === 2 ? ' revisão' : ' revisões')+' — escolha uma versão para comparar</span>' : '')+'</div>'+
+        '<div style="display:flex; gap:6px; flex-wrap:wrap;">'+
+          (pode ? '<button class="btn small" id="btnCiRevisar">＋ Nova reunião</button>' : '')+
+          (pode && ciPodeContinuar(reg) ? '<button class="btn small secondary" id="btnCiContinuar">✏️ Continuar preenchendo</button>' : '')+
+          (pode && !modoDesenhista ? '<button class="btn small secondary" id="btnCiCorrigir" title="Corrigir um erro de digitação sem criar revisão (fica registrado)">Corrigir</button>' : '')+
+          '<button class="btn small secondary" id="btnImprimirCI">🖨️ Imprimir / PDF</button><button class="btn small secondary" id="btnFecharPdfCI">Fechar</button>'+
+        '</div>'+
       '</div>'+
-      html;
+      painel+
+      ciDocHtml(reg, revVer);
     overlay.style.display = 'flex';
-    document.getElementById('btnFecharPdfCI').onclick = fecharDiaModal;
-    document.getElementById('btnImprimirCI').onclick = function(){ imprimirComNomeArquivo('Considerações iniciais_'+(registro.clienteNome||'')); };
+    try{ box.scrollTop = 0; }catch(e){}
+    document.getElementById('btnFecharPdfCI').onclick = function(){ ciVisao = null; fecharDiaModal(); };
+    document.getElementById('btnImprimirCI').onclick = function(){ imprimirComNomeArquivo('Considerações de projeto_'+(reg.clienteNome||'')+'_'+(revVer ? 'Rev'+revVer : 'Versão Inicial')); };
+    document.getElementById('ciVerSel').onchange = function(){ mostrarConsideracaoProjeto(reg, { rev: parseInt(this.value, 10) }); };
+    var abrirForm = function(modo){ return async function(){ await ciRecarregar(); var at = ciAchar(reg.id) || reg; if((at.rev || 0) !== atualN || (at.salvoEm || '') !== (reg.salvoEm || '')){ avisar('Este documento foi atualizado por outra pessoa. Mostrando a versão mais recente.'); mostrarConsideracaoProjeto(at); return; } abrirFormConsideracaoInicial(reg.id, modo); }; };
+    if(document.getElementById('btnCiRevisar')) document.getElementById('btnCiRevisar').onclick = abrirForm('revisao');
+    if(document.getElementById('btnCiContinuar')) document.getElementById('btnCiContinuar').onclick = abrirForm('continuar');
+    if(document.getElementById('btnCiCorrigir')) document.getElementById('btnCiCorrigir').onclick = abrirForm('corrigir');
+    if(document.getElementById('btnCiRevTarefas')) document.getElementById('btnCiRevTarefas').onclick = async function(){ await ciCriarTarefasRevisao(semRevisao); mostrarConsideracaoProjeto(ciAchar(reg.id) || reg, { rev: revVer }); };
+    box.querySelectorAll('[data-ci-hist]').forEach(function(el){
+      el.onclick = function(){
+        var k = el.getAttribute('data-ci-hist'), h = ciHistoricoItem(reg, k), it = ciMapa(ciModelo(reg)).mapa[k] || {};
+        if(!h.length) return;
+        var txt = h.map(function(x){ return (x.tipo === 'corr' ? 'Correção sem revisão' : ciRotVersao(x.rev)) + ' — ' + fmtDate(x.data || '') + (x.por ? ' — ' + nomeCanon(x.por) : '') + '\nantes: ' + (x.de || '(em branco)') + '\ndepois: ' + (x.para || '(em branco)'); }).join('\n\n');
+        caixaAviso(txt, { titulo: 'Histórico: ' + ciCurto(it.r || h[0].r || 'item', 60) });
+      };
+    });
+    box.querySelectorAll('[data-ci-ok]').forEach(function(b){ b.onclick = function(){ ciMarcarVerificado(reg.id, b.getAttribute('data-ci-ok')); }; });
+  }
+  async function ciMarcarVerificado(id, k){
+    if(!podeEditarConsideracoes()) return;
+    await ciRecarregar();
+    var reg = ciAchar(id);
+    if(!reg || reg.excluido || !reg.verif || !reg.verif[k] || reg.verif[k].st !== 'pend'){ if(reg) mostrarConsideracaoProjeto(reg); return; }
+    var ant = reg.verif[k], novo = Object.assign({}, reg, { verif: Object.assign({}, reg.verif), salvoEm: new Date().toISOString() });
+    novo.verif[k] = { st:'ok', em: todayISO(), por: nomeLogado(), desde: ant.desde || '', pedidoPor: ant.por || '' };
+    ciGravar(novo); ciLidoEm = Date.now();
+    renderConsideracoesIniciaisLista();
+    mostrarConsideracaoProjeto(novo);
+    avisar('Marcado como verificado com o cliente. Se a resposta mudou algum item, registre em "Nova reunião".');
   }
 
   function renderConsideracoesIniciaisLista(){
     var lista = document.getElementById('consideracoesIniciaisLista');
     if(!lista) return;
+    var podeEd = podeEditarConsideracoes();
+    var btnNova = document.getElementById('btnNovaConsideracaoInicial'); if(btnNova) btnNova.style.display = podeEd ? '' : 'none';
     var buscaEl = document.getElementById('consideracoesIniciaisBusca');
     var busca = semAcento((buscaEl ? buscaEl.value : ''));
-    var itens = (state.consideracoesIniciais||[]).filter(function(r){ return !busca || semAcento(r.clienteNome).indexOf(busca) !== -1; })
-      .slice().sort(function(a,b){ return (b.criadoEm||0) - (a.criadoEm||0); });
+    var itens = ciAtivas().filter(function(r){ return !busca || semAcento(r.clienteNome).indexOf(busca) !== -1; })
+      .sort(function(a,b){ return ciQuando(b) - ciQuando(a); });
     if(itens.length === 0){
-      lista.innerHTML = '<div class="empty-hint">Nenhuma consideração inicial registrada ainda.</div>';
+      lista.innerHTML = '<div class="empty-hint">'+(busca ? 'Nenhum cliente com esse nome.' : 'Nenhum documento de Considerações de Projeto ainda.')+'</div>';
       return;
     }
     lista.innerHTML = itens.map(function(r){
-      var podeExcluir = !modoDesenhista || mesmaPessoa(r.autor, nomeProjetistaAtual);
+      var podeExcluir = podeEd && (!modoDesenhista || (mesmaPessoa(r.autor, nomeProjetistaAtual) && !(r.rev > 0)));
+      var nPend = Object.keys(r.verif || {}).filter(function(k){ return r.verif[k] && r.verif[k].st === 'pend'; }).length;
       return '<div class="projeto-row" style="padding:8px 10px;">'+
-        '<div class="info"><b>'+escapeHtml(r.clienteNome)+'</b>'+filaEtiqueta('ci', r.id)+' — <span style="color:var(--ink-soft); font-size:11.5px;">'+fmtDate(r.dataPreenchimento)+' · '+escapeHtml(nomeCanon(r.autor))+'</span></div>'+
+        '<div class="info"><b class="ci-abrir" data-id="'+r.id+'" style="cursor:pointer;">'+escapeHtml(r.clienteNome)+'</b>'+filaEtiqueta('ci', r.id)+
+          ' <span class="cli-tag'+(r.rev ? ' r' : '')+'" style="margin-left:6px;">'+escapeHtml(ciRotVersao(r.rev || 0))+'</span>'+
+          (nPend ? ' <span class="cli-tag a" style="margin-left:4px;" title="Itens marcados para verificar com o cliente">⚠ '+nPend+' a verificar</span>' : '')+
+          ' <span style="color:var(--ink-soft); font-size:11.5px;">'+(r.dataPreenchimento ? 'reunião de '+fmtDate(r.dataPreenchimento) : '')+' · '+escapeHtml(nomeCanon(r.autor||''))+'</span></div>'+
         '<div class="acts">'+
-          '<button type="button" class="btn-editar-ci" data-id="'+r.id+'">Ver/editar</button>'+
-          '<button type="button" class="btn-pdf-ci" data-id="'+r.id+'">📄 PDF</button>'+
+          '<button type="button" class="btn-pdf-ci" data-id="'+r.id+'">Abrir</button>'+
+          (podeEd ? '<button type="button" class="btn-editar-ci" data-id="'+r.id+'">＋ Nova reunião</button>' : '')+
           (podeExcluir ? '<button type="button" class="btn-remover-ci" data-id="'+r.id+'" style="color:var(--red);">Excluir</button>' : '')+
         '</div>'+
       '</div>';
     }).join('');
-    lista.querySelectorAll('.btn-editar-ci').forEach(function(btn){
-      btn.onclick = function(){ abrirFormConsideracaoInicial(btn.getAttribute('data-id')); };
+    lista.querySelectorAll('.btn-pdf-ci, .ci-abrir').forEach(function(btn){
+      btn.onclick = function(){ abrirConsideracaoProjeto(btn.getAttribute('data-id')); };
     });
-    lista.querySelectorAll('.btn-pdf-ci').forEach(function(btn){
-      btn.onclick = function(){
-        var r = state.consideracoesIniciais.find(function(x){ return x.id === btn.getAttribute('data-id'); });
-        if(r) mostrarPdfConsideracaoInicial(r);
-      };
+    lista.querySelectorAll('.btn-editar-ci').forEach(function(btn){
+      btn.onclick = async function(){ await ciRecarregar(); abrirFormConsideracaoInicial(btn.getAttribute('data-id'), 'revisao'); };
     });
     lista.querySelectorAll('.btn-remover-ci').forEach(function(btn){
       armConfirm(btn, 'Confirmar?', function(){
-        if(!estaOnline() || !dadosOk.ci){ avisar('Não dá para excluir agora: sem internet ou a lista ainda não carregou. Tente de novo quando a conexão voltar.'); return; }
-        filaRemoverPendente('ci', btn.getAttribute('data-id'));
-        state.consideracoesIniciais = state.consideracoesIniciais.filter(function(x){ return x.id !== btn.getAttribute('data-id'); });
-        saveConsideracoesIniciais();
-        renderConsideracoesIniciaisLista();
+        var r = ciAchar(btn.getAttribute('data-id')); if(!r) return;
+        excluirParaLixeira('ci', r);
       });
+    });
+  }
+
+  // ================= Excluídos: nada é apagado de vez =================
+  // Considerações de projeto, relatórios de visita e registros de ART excluídos continuam no mesmo lugar do Firebase,
+  // só com a marca excluido {em, por} (somem das listas e aparecem aqui). O levantamento do local fica marcado no índice.
+  var EXC_COL = {
+    ci:  { nome:'Considerações de projeto', icone:'📋', lista:function(){ return state.consideracoesIniciais || []; }, render:function(){ renderConsideracoesIniciaisLista(); } },
+    rel: { nome:'Relatório de visita', icone:'📝', lista:function(){ return state.relatoriosVisita || []; }, render:function(){ renderRelatoriosVisitaLista(); } },
+    art: { nome:'Registro de ART', icone:'📐', lista:function(){ return state.registrosArt || []; }, render:function(){ renderRegistrosArtLista(); } }
+  };
+  function podeVerArt(){ var t = TOPICOS_PROJETOS.find(function(x){ return x.id === 'art'; }); return !!(t && podeVerTopicoProjetos(t)); }
+  function podeVerExcluidos(){ return !modoDesenhista || podeUsarRelatorios() || podeEditarConsideracoes() || podeVerArt(); }
+  function excluirParaLixeira(col, r){
+    var marca = { em: new Date().toISOString(), por: nomeLogado() };
+    if(col === 'art'){
+      if(!dadosOk.art){ avisarSalvamentoBloqueado(); return; }
+      r.excluido = marca; saveRegistrosArt();
+    } else {
+      var novo = Object.assign({}, r, { excluido: marca }), l = EXC_COL[col].lista(), i = l.findIndex(function(x){ return x.id === r.id; });
+      if(col === 'ci') novo.salvoEm = marca.em;
+      if(i !== -1) l[i] = novo;
+      salvarItemComFila(col, novo);
+    }
+    EXC_COL[col].render();
+    avisar(EXC_COL[col].nome + ' foi para "Excluídos" (Dados do projeto › Excluídos). Dá para restaurar.');
+  }
+  async function restaurarDaLixeira(col, id){
+    var l = EXC_COL[col].lista(), i = l.findIndex(function(x){ return x.id === id; }); if(i === -1) return;
+    var r = l[i];
+    if(col === 'ci'){
+      var outro = ciAtivas().find(function(x){ return x.id !== r.id && (r.projetoId ? x.projetoId === r.projetoId : (!x.projetoId && chaveNomeCliente(x.clienteNome) === chaveNomeCliente(r.clienteNome))); });
+      if(outro){ await caixaAviso('Este cliente já tem outro documento de Considerações de Projeto em uso (' + ciRotVersao(outro.rev || 0) + '). Só pode haver um por cliente: exclua o outro antes de restaurar este.'); return; }
+    }
+    if(col === 'art'){
+      if(!dadosOk.art){ avisarSalvamentoBloqueado(); return; }
+      delete r.excluido; saveRegistrosArt();
+    } else {
+      var novo = Object.assign({}, r); delete novo.excluido;
+      if(col === 'ci') novo.salvoEm = new Date().toISOString();
+      l[i] = novo;
+      salvarItemComFila(col, novo);
+    }
+    EXC_COL[col].render(); renderExcluidos();
+    avisar(EXC_COL[col].nome + ' restaurado.');
+  }
+  function excluidosItens(){
+    var l = [];
+    if(podeLerConsideracoes()) (state.consideracoesIniciais || []).forEach(function(r){ if(r.excluido) l.push({ col:'ci', id:r.id, nome:r.clienteNome, det:ciRotVersao(r.rev || 0) + (r.dataPreenchimento ? ' · reunião de ' + fmtDate(r.dataPreenchimento) : ''), ex:r.excluido, ver:function(){ mostrarConsideracaoProjeto(r); } }); });
+    if(podeUsarRelatorios()) (state.relatoriosVisita || []).forEach(function(r){ if(r.excluido) l.push({ col:'rel', id:r.id, nome:r.clienteNome, det:(r.data ? 'visita de ' + fmtDate(r.data) : '') + (r.autor ? ' · ' + nomeCanon(r.autor) : ''), ex:r.excluido, ver:function(){ mostrarPdfRelatorioVisita(r); } }); });
+    if(podeVerArt()) (state.registrosArt || []).forEach(function(r){ if(r.excluido) l.push({ col:'art', id:r.id, nome:r.clienteNome, det:'ART ' + (r.numeroArt || '(sem número)'), ex:r.excluido }); });
+    if(podeUsarRelatorios()) Object.keys(verifIndice || {}).forEach(function(k){
+      var ix = verifIndice[k]; if(!ix || !ix.excluido) return;
+      var pid = ix.projetoId || k, pj = state.projetos.find(function(p){ return p.id === pid; });
+      l.push({ col:'vf', id:k, nome:(pj && pj.nome) || ix.cliente || pid, det:(ix.feitos || 0) + ' de ' + (ix.total || 0) + ' itens verificados' + (ix.fotos ? ' · ' + ix.fotos + ' foto' + (ix.fotos > 1 ? 's' : '') : ''), ex:ix.excluido });
+    });
+    l.sort(function(a, b){ return String(b.ex.em || '').localeCompare(String(a.ex.em || '')); });
+    return l;
+  }
+  function renderExcluidos(){
+    var raiz = document.getElementById('excluidosLista'); if(!raiz) return;
+    var itens = excluidosItens();
+    if(!itens.length){ raiz.innerHTML = '<div class="empty-hint">Nada excluído. O que for excluído (considerações de projeto, relatórios de visita, levantamento do local, registros de ART) fica guardado aqui.</div>'; return; }
+    raiz.innerHTML = itens.map(function(it, i){
+      var nomeTipo = it.col === 'vf' ? 'Levantamento do local' : EXC_COL[it.col].nome, icone = it.col === 'vf' ? '☑️' : EXC_COL[it.col].icone;
+      var podeRest = !modoDesenhista || mesmaPessoa(it.ex.por, nomeLogado());
+      return '<div class="projeto-row" style="padding:8px 10px;">'+
+        '<div class="info"><b>'+escapeHtml(it.nome || '(sem nome)')+'</b> <span class="cli-tag" style="margin-left:6px;">'+icone+' '+escapeHtml(nomeTipo)+'</span>'+
+          '<div style="color:var(--ink-soft); font-size:11.5px; margin-top:2px;">'+escapeHtml(it.det || '')+' · excluído em '+escapeHtml(ciDataHora(it.ex.em) || fmtDate(String(it.ex.em || '').slice(0, 10)))+' por '+escapeHtml(nomeCanon(it.ex.por || ''))+'</div></div>'+
+        '<div class="acts">'+(it.ver ? '<button type="button" data-exc-ver="'+i+'">Ver</button>' : '')+(podeRest ? '<button type="button" data-exc-rest="'+i+'">↩ Restaurar</button>' : '')+'</div>'+
+      '</div>';
+    }).join('');
+    raiz.querySelectorAll('[data-exc-ver]').forEach(function(b){ b.onclick = function(){ itens[+b.getAttribute('data-exc-ver')].ver(); }; });
+    raiz.querySelectorAll('[data-exc-rest]').forEach(function(b){
+      b.onclick = async function(){
+        var it = itens[+b.getAttribute('data-exc-rest')];
+        var oQue = { vf:'o levantamento do local', ci:'as Considerações de Projeto', rel:'o relatório de visita', art:'o registro de ART' }[it.col];
+        if(!(await caixaConfirmar('Restaurar ' + oQue + ' de ' + (it.nome || '') + '? Volta para a lista como estava.', { titulo:'Restaurar', ok:'Restaurar' }))) return;
+        if(it.col === 'vf') await vfRestaurar(it.id); else await restaurarDaLixeira(it.col, it.id);
+      };
     });
   }
 
@@ -5452,10 +6146,10 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var p = pjs.find(function(x){ return x.id === t.projetoId; }) || {};
       return Object.assign({}, t, { projetoNome: p.nome || '', cliente: p.cliente || '' });
     });
-    var visitas = (state.relatoriosVisita||[]).filter(function(r){ return ids.indexOf(r.projetoId) !== -1 || mesmoNome(r.clienteNome); });
-    var consid = (state.consideracoesIniciais||[]).filter(function(r){ return ids.indexOf(r.projetoId) !== -1 || mesmoNome(r.clienteNome); });
-    var arts = (state.registrosArt||[]).filter(function(a){ return (fin && a.clienteId === fin.id) || mesmoNome(a.clienteNome); });
-    var verif = ids.filter(function(id){ return verifIndice[id]; }).map(function(id){ return Object.assign({ pid: id }, verifIndice[id]); });
+    var visitas = ativos(state.relatoriosVisita).filter(function(r){ return ids.indexOf(r.projetoId) !== -1 || mesmoNome(r.clienteNome); });
+    var consid = ativos(state.consideracoesIniciais).filter(function(r){ return ids.indexOf(r.projetoId) !== -1 || mesmoNome(r.clienteNome); });
+    var arts = ativos(state.registrosArt).filter(function(a){ return (fin && a.clienteId === fin.id) || mesmoNome(a.clienteNome); });
+    var verif = ids.filter(function(id){ return vfIx(id); }).map(function(id){ return Object.assign({ pid: id }, vfIx(id)); });
     return { pj: pj, pjs: pjs, fin: fin, tarefas: tarefas, visitas: visitas, consid: consid, arts: arts, verif: verif };
   }
   function podeVerFinanceiroNaFicha(){ return !modoDesenhista && financeiroCarregado && !financeiroBloqueado; }
@@ -5532,7 +6226,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(!p || !podeCriarCliente()) return;
     var overlay = document.getElementById('diaModalOverlay'), box = document.getElementById('diaModalBox');
     box.classList.add('dia-modal-grande');
-    box.innerHTML = '<div class="hist-cab"><div><h3>✅ Fechou projeto — '+escapeHtml(p.nome)+'</h3><div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;">Informe os projetos fechados, valores, sinal e prazo, igual a um cadastro novo. Tarefas, visitas, verificações e cálculos deste cliente continuam com ele.'+(modoDesenhista ? ' O cliente entra no Financeiro assim que o gerente ou o financeiro abrirem o painel.' : '')+'</div></div><button class="btn small secondary" id="btnFecharDiaModal">Fechar</button></div><div id="fechPainel"></div>';
+    box.innerHTML = '<div class="hist-cab"><div><h3>✅ Fechou projeto — '+escapeHtml(p.nome)+'</h3><div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;">Informe os projetos fechados, valores, sinal e prazo, igual a um cadastro novo. Tarefas, visitas, levantamento do local e cálculos deste cliente continuam com ele.'+(modoDesenhista ? ' O cliente entra no Financeiro assim que o gerente ou o financeiro abrirem o painel.' : '')+'</div></div><button class="btn small secondary" id="btnFecharDiaModal">Fechar</button></div><div id="fechPainel"></div>';
     overlay.style.display = 'flex';
     document.getElementById('btnFecharDiaModal').onclick = fecharDiaModal;
     abrirFormNovoClienteFin({
@@ -5729,7 +6423,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       if(abertasP.some(function(p){ return p.status === 'Cobrar'; })) chips += ' <span class="cli-tag r">parcela a cobrar</span>';
     }
     var nT = d.tarefas.length;
-    var abas = [['tempo','Linha do tempo'],['tarefas','Tarefas ('+nT+')'],['visitas','Visitas ('+d.visitas.length+')'],['consid','Considerações ('+d.consid.length+')'],['art','ART']];
+    var abas = [['tempo','Linha do tempo'],['tarefas','Tarefas ('+nT+')'],['visitas','Visitas ('+d.visitas.length+')'],['consid','Considerações de projeto'+(d.consid.length ? ' · '+ciRotVersaoCurto(d.consid[0].rev||0) : '')],['art','ART']];
     if(verFin && fin) abas.push(['fin','Financeiro']);
     if(!abas.some(function(a){ return a[0] === fichaAba; })) fichaAba = 'tempo';
     raiz.innerHTML =
@@ -5737,7 +6431,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       '<div class="ficha-topo"><div style="min-width:0;"><h2 style="margin:0; font-size:22px;">'+escapeHtml(d.pj.nome)+'</h2>'+
         (info.length ? '<div class="mut" style="margin-top:3px;">'+info.join(' · ')+'</div>' : '')+'</div>'+
         '<div class="ficha-bts">'+
-          (permRel ? '<button type="button" class="btn small secondary" id="fichaVerif">☑️ Verificações</button>' : '')+
+          (permRel ? '<button type="button" class="btn small secondary" id="fichaVerif">☑️ Levantamento do local</button>' : '')+
           (permRel ? '<button type="button" class="btn small secondary" id="fichaRel">+ Relatório de visita</button>' : '')+
           '<button type="button" class="btn small secondary" id="fichaCalc">🧮 Abrir cálculos</button>'+
           (sitFicha === 'sem' && podeCriarCliente() ? '<button type="button" class="btn small secondary" id="fichaCadastro">✏️ Cadastro</button><button type="button" class="btn small" id="fichaFechou">✅ Fechou projeto</button>' : '')+
@@ -5785,10 +6479,10 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       }).join('')+'</div>';
     }
     if(permRel){
-      lado += '<div class="ficha-card"><h4>Verificações do local</h4>'+d.pjs.map(function(p){
-        var ix = verifIndice[p.id], pct = ix && ix.total ? Math.round(100 * ix.feitos / ix.total) : 0;
+      lado += '<div class="ficha-card"><h4>Levantamento do local</h4>'+d.pjs.map(function(p){
+        var ix = vfIx(p.id), pct = ix && ix.total ? Math.round(100 * ix.feitos / ix.total) : 0;
         return '<div class="ficha-disc" data-vf-abrir="'+escapeHtml(p.id)+'" style="cursor:pointer;">'+(d.pjs.length > 1 ? '<b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+escapeHtml(p.nome)+'</b>' : '')+
-          (ix ? '<span class="vf-barra" style="width:70px;"><i style="width:'+pct+'%"></i></span><span>'+ix.feitos+'/'+ix.total+'</span>'+(ix.pend ? '<span class="cli-tag a">'+ix.pend+' pend.</span>' : '') : '<span class="mut">não iniciada</span>')+
+          (ix ? '<span class="vf-barra" style="width:70px;"><i style="width:'+pct+'%"></i></span><span>'+ix.feitos+'/'+ix.total+'</span>'+(ix.pend ? '<span class="cli-tag a">'+ix.pend+' pend.</span>' : '') : '<span class="mut">não iniciado</span>')+
           '<span class="mut" style="margin-left:auto;">abrir ›</span></div>';
       }).join('')+'</div>';
     }
@@ -5825,12 +6519,23 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       d.visitas.forEach(function(r){ var tx = textoVisita(r); ev.push({ tipo:'visita', data: r.data||'', tag:'Visita', texto: tx || '(sem texto)', busca: tx+' '+(r.autor||''), quem: nomeCanon(r.autor||''), abrir: function(){ ativarTopicoProjetos('visitas'); abrirFormRelatorioVisita(r.id); } }); });
     }
     if(fichaAba === 'tempo' && podeUsarRelatorios()){
-      (d.verif||[]).forEach(function(v){ var tx = 'Verificações: '+v.feitos+' de '+v.total+' itens'+(v.pend ? ' · '+v.pend+' pendente'+(v.pend>1?'s':'') : '');
-        ev.push({ tipo:'verif', data: v.atualizadoEm || '', tag:'Verificação', ok: v.total && v.feitos === v.total, texto: tx, busca: tx+' levantamento', quem: nomeCanon(v.por||''), abrir: function(){ abrirVerificacao(v.pid); } }); });
+      (d.verif||[]).forEach(function(v){ var tx = 'Levantamento do local: '+v.feitos+' de '+v.total+' itens'+(v.pend ? ' · '+v.pend+' pendente'+(v.pend>1?'s':'') : '');
+        ev.push({ tipo:'verif', data: v.atualizadoEm || '', tag:'Levantamento', ok: v.total && v.feitos === v.total, texto: tx, busca: tx+' levantamento', quem: nomeCanon(v.por||''), abrir: function(){ abrirVerificacao(v.pid); } }); });
     }
     if(fichaAba === 'tempo' || fichaAba === 'consid'){
-      d.consid.forEach(function(r){ var p = r.participantes || {}; var tx = 'Considerações iniciais'+(r.tipoEdificacao?' · '+r.tipoEdificacao:'')+(p.arquitetura?' · arquitetura: '+p.arquitetura:'')+(p.construtora?' · construtora: '+p.construtora:'');
-        ev.push({ tipo:'consid', data: r.dataPreenchimento || '', tag:'Consideração', texto: tx, busca: tx+' '+JSON.stringify(r.dados||{}), quem: nomeCanon(r.autor||''), abrir: function(){ ativarTopicoProjetos('consideracoes'); abrirFormConsideracaoInicial(r.id); } }); });
+      d.consid.forEach(function(r){
+        var buscaDados = JSON.stringify(r.dados||{});
+        ciVersoes(r).forEach(function(v){
+          var n = (v.mud||[]).length;
+          var tx = 'Considerações de projeto — '+ciRotVersao(v.rev)+(v.rev ? ' · '+n+(n === 1 ? ' item alterado' : ' itens alterados') : (r.tipoEdificacao ? ' · '+r.tipoEdificacao : ''))+(ciLocalTxt(v.local) ? ' · reunião: '+ciLocalTxt(v.local) : '')+(v.nota ? ' · '+v.nota : '');
+          var det = (v.mud||[]).slice(0, 10).map(function(m){ return m.s+' — '+m.r+': '+(m.de||'—')+' → '+(m.para||'—'); }).join('\n');
+          ev.push({ tipo:'consid', data: v.data || '', tag: v.rev ? 'Revisão '+v.rev : 'Considerações', alerta: !!v.rev, texto: tx, busca: tx+' '+det+' '+ciPartTxt(v.participantes)+(v.atual ? ' '+buscaDados : ''), quem: nomeCanon(v.autor||''), obsCompleta: det ? tx+'\n'+det : '', abrir: function(){ abrirConsideracaoProjeto(r.id, { rev: v.rev }); } });
+        });
+        (r.reunioes||[]).forEach(function(m){
+          var tx = 'Considerações de projeto — reunião sem alteração ('+ciRotVersao(m.rev||0)+' mantida)'+(ciLocalTxt(m.local) ? ' · '+ciLocalTxt(m.local) : '')+(m.nota ? ' · '+m.nota : '');
+          ev.push({ tipo:'consid', data: m.data || '', tag:'Reunião', texto: tx, busca: tx+' '+ciPartTxt(m.participantes), quem: nomeCanon(m.autor||''), abrir: function(){ abrirConsideracaoProjeto(r.id); } });
+        });
+      });
     }
     if(fichaAba === 'tempo' || fichaAba === 'art'){
       d.arts.forEach(function(a){ var tx = 'ART '+(a.numeroArt || '(sem número)')+' emitida'; ev.push({ tipo:'art', data: a.dataEmissao || '', tag:'ART', ok:true, texto: tx, busca: tx, quem: nomeCanon(a.autor||''), abrir: function(){ ativarTopicoProjetos('art'); abrirFormRegistroArt(a.id); } }); });
@@ -5895,7 +6600,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(verFin){
       (state.financeiro||[]).forEach(function(f){
         (f.parcelas||[]).forEach(function(p){ if(p.status === 'Cobrar' || (p.status !== 'Recebido' && p.data && p.data < hoje && !p.dataPrevista)) cobrar.push({ f:f, p:p }); });
-        var temArt = !!f.artEmitidaManual || !!f.artNumero || (state.registrosArt||[]).some(function(a){ return a.clienteId === f.id; });
+        var temArt = !!f.artEmitidaManual || !!f.artNumero || ativos(state.registrosArt).some(function(a){ return a.clienteId === f.id; });
         if(!temArt) artPend.push(f);
       });
     }
@@ -5978,14 +6683,14 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           var pos = normalizarTexto(obs).indexOf(q), trecho = pos >= 0 ? (pos > 40 ? '…' : '') + obs.slice(Math.max(0,pos-40), pos+80) : primeiraLinhaObs(t.obs);
           itens.push({ grupo:'Tarefas', html:'<span class="cli-tag">'+escapeHtml(t.tipo)+'</span> <b>'+fichaMarcar(t.cliente, q)+'</b> <span class="mut">'+escapeHtml(t.status)+'</span><div class="bg-sub">'+fichaMarcar(trecho, q)+'</div>', ir:function(){ fecharDiaModal(); abrirTarefaDaFicha(t); } });
         });
-        (state.relatoriosVisita||[]).forEach(function(r){ var tx = (r.clienteNome||'')+' '+textoVisita(r); if(normalizarTexto(tx).indexOf(q) === -1) return;
+        ativos(state.relatoriosVisita).forEach(function(r){ var tx = (r.clienteNome||'')+' '+textoVisita(r); if(normalizarTexto(tx).indexOf(q) === -1) return;
           itens.push({ grupo:'Relatórios de visita', html:'<b>'+fichaMarcar(r.clienteNome||'', q)+'</b> <span class="mut">'+escapeHtml(fmtDate(r.data||''))+'</span><div class="bg-sub">'+fichaMarcar(textoVisita(r).slice(0,160), q)+'</div>', ir:function(){ fecharDiaModal(); ativarTopicoProjetos('visitas'); abrirFormRelatorioVisita(r.id); } }); });
-        (state.consideracoesIniciais||[]).forEach(function(r){ var tx = (r.clienteNome||'')+' '+JSON.stringify(r.participantes||{})+' '+JSON.stringify(r.dados||{}); if(normalizarTexto(tx).indexOf(q) === -1) return;
-          itens.push({ grupo:'Considerações iniciais', html:'<b>'+fichaMarcar(r.clienteNome||'', q)+'</b> <span class="mut">'+escapeHtml(fmtDate(r.dataPreenchimento||''))+'</span>', ir:function(){ fecharDiaModal(); ativarTopicoProjetos('consideracoes'); abrirFormConsideracaoInicial(r.id); } }); });
-        if(podeUsarRelatorios()) Object.keys(verifIndice).forEach(function(pid){ var ix = verifIndice[pid], pj = state.projetos.find(function(p){ return p.id === pid; }); if(!pj) return;
-          if(normalizarTexto((pj.nome||'')+' verificacoes levantamento').indexOf(q) === -1) return;
-          itens.push({ grupo:'Verificações', html:'<b>'+fichaMarcar(pj.nome||'', q)+'</b> <span class="mut">'+ix.feitos+' de '+ix.total+' verificados'+(ix.pend ? ' · '+ix.pend+' pendentes' : '')+'</span>', ir:function(){ fecharDiaModal(); abrirVerificacao(pid); } }); });
-        (state.registrosArt||[]).forEach(function(a){ var tx = (a.clienteNome||'')+' ART '+(a.numeroArt||''); if(normalizarTexto(tx).indexOf(q) === -1) return;
+        ativos(state.consideracoesIniciais).forEach(function(r){ var tx = (r.clienteNome||'')+' '+JSON.stringify(r.participantes||{})+' '+JSON.stringify(r.dados||{})+' '+JSON.stringify(r.mud||[]); if(normalizarTexto(tx).indexOf(q) === -1) return;
+          itens.push({ grupo:'Considerações de projeto', html:'<b>'+fichaMarcar(r.clienteNome||'', q)+'</b> <span class="cli-tag">'+escapeHtml(ciRotVersao(r.rev||0))+'</span> <span class="mut">'+escapeHtml(fmtDate(r.dataPreenchimento||''))+'</span>', ir:function(){ fecharDiaModal(); abrirConsideracaoProjeto(r.id); } }); });
+        if(podeUsarRelatorios()) Object.keys(verifIndice).forEach(function(pid){ var ix = vfIx(pid), pj = state.projetos.find(function(p){ return p.id === pid; }); if(!pj || !ix) return;
+          if(normalizarTexto((pj.nome||'')+' verificacoes levantamento do local').indexOf(q) === -1) return;
+          itens.push({ grupo:'Levantamento do local', html:'<b>'+fichaMarcar(pj.nome||'', q)+'</b> <span class="mut">'+ix.feitos+' de '+ix.total+' verificados'+(ix.pend ? ' · '+ix.pend+' pendentes' : '')+'</span>', ir:function(){ fecharDiaModal(); abrirVerificacao(pid); } }); });
+        ativos(state.registrosArt).forEach(function(a){ var tx = (a.clienteNome||'')+' ART '+(a.numeroArt||''); if(normalizarTexto(tx).indexOf(q) === -1) return;
           itens.push({ grupo:'ART', html:'<b>'+fichaMarcar(a.clienteNome||'', q)+'</b> <span class="mut">ART '+fichaMarcar(a.numeroArt||'', q)+'</span>', ir:function(){ fecharDiaModal(); ativarTopicoProjetos('art'); abrirFormRegistroArt(a.id); } }); });
       }
       itens = itens.slice(0, 80).concat(acoes);
@@ -6825,6 +7530,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
   function vfChave(pid){ return String(pid).replace(/[.#$\[\]\/]/g, '_'); }
   function vfRef(pid, sub){ return _fbDb.ref('storage/clm-verificacoes/' + vfChave(pid) + (sub ? '/' + sub : '')); }
   function vfAgora(){ return new Date().toISOString(); }
+  function vfIx(pid){ var x = verifIndice[pid]; return (x && !x.excluido) ? x : null; }   // índice da obra, ignorando o que está em Excluídos
   function vfVazio(pid){ return { v:1, projetoId:pid, itens:{}, fotos:{}, plantas:{}, removidos:{}, criadoEm:vfAgora(), criadoPor:nomeLogado() }; }
   function vfComTempo(pr, ms){ return new Promise(function(res, rej){ var t = setTimeout(function(){ rej(new Error('tempo')); }, ms); Promise.resolve(pr).then(function(v){ clearTimeout(t); res(v); }, function(e){ clearTimeout(t); rej(e); }); }); }
   function vfNum(x){ var n = parseFloat(String(x == null ? '' : x).replace(/\s/g,'').replace(',', '.')); return isFinite(n) ? n : null; }
@@ -6984,19 +7690,19 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">'+
         '<input type="search" id="vfBusca" class="hist-busca" style="max-width:360px; margin:0;" placeholder="Buscar obra / cliente" value="'+escapeHtml(vfBuscaTxt)+'">'+
       '</div>'+
-      (verifIndiceErro ? '<div class="vf-aviso">Não foi possível ler as verificações do servidor. Se o painel acabou de ser atualizado, publique as regras novas do Firebase (passo 5). Sem conexão? Tente de novo em instantes.</div>' : '')+
+      (verifIndiceErro ? '<div class="vf-aviso">Não foi possível ler os levantamentos do servidor. Se o painel acabou de ser atualizado, publique as regras novas do Firebase (passo 5). Sem conexão? Tente de novo em instantes.</div>' : '')+
       '<div id="vfListaItens"></div>';
     var desenhar = function(){
       var q = normalizarTexto(vfBuscaTxt);
       var lista = state.projetos.slice().filter(function(p){ return !q || normalizarTexto((p.nome||'')+' '+(p.cliente||'')).indexOf(q) !== -1; })
         .sort(function(a,b){ return (a.nome||'').localeCompare(b.nome||'', 'pt-BR', {sensitivity:'base'}); });
-      var com = lista.filter(function(p){ return verifIndice[p.id] || pendLoc.indexOf(p.id) !== -1; });
+      var com = lista.filter(function(p){ return vfIx(p.id) || pendLoc.indexOf(p.id) !== -1; });
       var sem = lista.filter(function(p){ return com.indexOf(p) === -1; });
       com.sort(function(a,b){ return String((verifIndice[b.id]||{}).atualizadoEm||'').localeCompare(String((verifIndice[a.id]||{}).atualizadoEm||'')); });
       var linha = function(p){
-        var ix = verifIndice[p.id], naoEnv = pendLoc.indexOf(p.id) !== -1;
+        var ix = vfIx(p.id), naoEnv = pendLoc.indexOf(p.id) !== -1, exclu = !!(verifIndice[p.id] && verifIndice[p.id].excluido);
         var pct = ix && ix.total ? Math.round(100 * ix.feitos / ix.total) : 0;
-        var det = ix ? (ix.feitos + ' de ' + ix.total + ' verificados' + (ix.pend ? ' · <span style="color:var(--amber);font-weight:600;">' + ix.pend + ' pendente' + (ix.pend>1?'s':'') + '</span>' : '') + (ix.atualizadoEm ? ' · ' + escapeHtml(fmtDate(String(ix.atualizadoEm).slice(0,10))) + (ix.por ? ' por ' + escapeHtml(String(ix.por).split(' ')[0]) : '') : '')) : 'não iniciada';
+        var det = ix ? (ix.feitos + ' de ' + ix.total + ' verificados' + (ix.pend ? ' · <span style="color:var(--amber);font-weight:600;">' + ix.pend + ' pendente' + (ix.pend>1?'s':'') + '</span>' : '') + (ix.atualizadoEm ? ' · ' + escapeHtml(fmtDate(String(ix.atualizadoEm).slice(0,10))) + (ix.por ? ' por ' + escapeHtml(String(ix.por).split(' ')[0]) : '') : '')) : (exclu ? 'levantamento excluído — toque para restaurar ou começar outro' : 'não iniciado');
         return '<div class="vf-linha" data-vf-pid="'+escapeHtml(p.id)+'"><div class="nm"><b>'+escapeHtml(p.nome)+'</b><span class="mut">'+det+(naoEnv ? ' · <span class="cli-tag a">⏳ não enviado</span>' : '')+'</span></div>'+
           (ix ? '<div class="vf-barra" title="'+pct+'%"><i style="width:'+pct+'%"></i></div>' : '<span class="mut" style="font-size:12px;">iniciar ›</span>')+'</div>';
       };
@@ -7004,7 +7710,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       if(com.length) html += '<div class="vf-grupo">Em andamento · '+com.length+'</div>' + com.map(linha).join('');
       if(sem.length){
         var abrir = q || !com.length;
-        html += '<details class="vf-sem"'+(abrir?' open':'')+'><summary class="vf-grupo" style="cursor:pointer;">Sem verificação · '+sem.length+'</summary>' + sem.map(linha).join('') + '</details>';
+        html += '<details class="vf-sem"'+(abrir?' open':'')+'><summary class="vf-grupo" style="cursor:pointer;">Sem levantamento · '+sem.length+'</summary>' + sem.map(linha).join('') + '</details>';
       }
       if(!lista.length) html = '<div class="empty-hint">Nenhuma obra encontrada'+(q?' com esse nome':'')+'. As obras vêm do cadastro de clientes do quadro.</div>';
       document.getElementById('vfListaItens').innerHTML = html;
@@ -7018,6 +7724,17 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(!podeUsarRelatorios()) return;
     var pj = state.projetos.find(function(p){ return p.id === pid; });
     if(!pj) return;
+    if(!verifIndiceCarregado){ try{ await vfComTempo(vfCarregarIndice(), 8000); }catch(e){} }
+    var ixEx = verifIndice[pid];
+    if(ixEx && ixEx.excluido){
+      // nada é apagado: o levantamento excluído está guardado. Restaura ou começa outro (o antigo continua em Excluídos).
+      if(await caixaConfirmar('O levantamento do local de ' + pj.nome + ' foi excluído em ' + (ciDataHora(ixEx.excluido.em) || '') + ' por ' + nomeCanon(ixEx.excluido.por || '') + ' e está guardado em "Excluídos".\n\nRestaurar e continuar de onde parou?', { titulo:'Levantamento excluído', ok:'Restaurar', cancelar:'Não restaurar' })){
+        if(!(await vfRestaurar(pid))) return;
+      } else {
+        if(!(await caixaConfirmar('Começar outro levantamento do zero para esta obra?\n\nO excluído continua guardado em "Excluídos".', { titulo:'Começar do zero', ok:'Começar do zero', cancelar:'Cancelar' }))) return;
+        if(!(await vfArquivarExcluido(pid))) return;
+      }
+    }
     if(vf && vf.pid !== pid) vfFecharEditor(true);
     if(topicoProjetosAtivo !== 'relatorios' || levSubAtivo !== 'verificacoes') ativarTopicoProjetos('verificacoes');
     if(vf && vf.pid === pid){ renderVerificacoes(); return; }
@@ -7033,7 +7750,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(vf !== ed) return;
     ed.carregando = false;
     if(!ok && !(local && local.dados)){
-      ed.erro = 'Não foi possível abrir a verificação (sem conexão, ou as regras novas do Firebase ainda não foram publicadas).';
+      ed.erro = 'Não foi possível abrir o levantamento (sem conexão, ou as regras novas do Firebase ainda não foram publicadas).';
       renderVerificacoes(); return;
     }
     ed.dados = vfJuntar(local && local.dados, serv) || vfVazio(pid);
@@ -7141,15 +7858,16 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var entrada = { cliente: ed.pj.nome || '', total: rs.total, feitos: rs.feitos, pend: rs.pend, vazio: rs.vazio, fotos: Object.keys(ed.dados.fotos || {}).length, atualizadoEm: ed.dados.atualizadoEm, por: nomeLogado() };
       await vfComTempo(_fbDb.ref('storage/clm-verificacoes-indice').transaction(function(atual){
         var m = {}; try{ m = atual ? JSON.parse(atual) : {}; }catch(e){ m = {}; }
-        m[ed.pid] = entrada; return JSON.stringify(m);
+        var exAnt = m[ed.pid] && m[ed.pid].excluido;   // se foi excluído em outro aparelho, continua em Excluídos
+        m[ed.pid] = exAnt ? Object.assign({}, entrada, { excluido: exAnt }) : entrada; return JSON.stringify(m);
       }), 20000);
-      verifIndice[ed.pid] = entrada;
+      verifIndice[ed.pid] = (verifIndice[ed.pid] && verifIndice[ed.pid].excluido) ? Object.assign({}, entrada, { excluido: verifIndice[ed.pid].excluido }) : entrada;
       if(ed.versaoLocal === versao) ed.sujo = false;
       ed.ultimoSalvo = new Date();
       ok = true;
     }catch(e){
       ed.erroSalvar = true;
-      if(!auto) mostrarErroSalvamento('salvar as verificações (as alterações continuam guardadas neste aparelho)', function(){ vfSalvar(false, ed); });
+      if(!auto) mostrarErroSalvamento('salvar o levantamento (as alterações continuam guardadas neste aparelho)', function(){ vfSalvar(false, ed); });
     }
     ed.salvando = false;
     var resta = ed.sujo || Object.keys(ed.pend).length || Object.keys(ed.apagar).length;
@@ -7252,7 +7970,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(!raiz || !vf) return;
     var cab = '<div class="vf-cab"><button type="button" class="btn small secondary" id="vfVoltar">‹ Obras</button>'+
       '<div class="vf-tit"><h2>'+escapeHtml(vf.pj.nome)+'</h2><div class="mut" id="vfEndTxt"></div></div>';
-    if(vf.carregando){ raiz.innerHTML = cab + '</div><div class="empty-hint">Carregando a verificação…</div>'; document.getElementById('vfVoltar').onclick = function(){ vf = null; renderVerificacoes(); }; return; }
+    if(vf.carregando){ raiz.innerHTML = cab + '</div><div class="empty-hint">Carregando o levantamento…</div>'; document.getElementById('vfVoltar').onclick = function(){ vf = null; renderVerificacoes(); }; return; }
     if(vf.erro){ raiz.innerHTML = cab + '</div><div class="vf-aviso">'+escapeHtml(vf.erro)+'</div><button type="button" class="btn small" id="vfTentar">Tentar de novo</button>';
       document.getElementById('vfVoltar').onclick = function(){ vf = null; renderVerificacoes(); };
       document.getElementById('vfTentar').onclick = function(){ var p = vf.pid; vf = null; abrirVerificacao(p); }; return; }
@@ -7272,7 +7990,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       '<div class="vf-sec" id="vfPlantas" style="padding:12px 14px;"></div>'+
       '<div class="vf-rodape">'+
         '<label><input type="checkbox" id="vfGps"'+(vfGpsLigado ? ' checked' : '')+'> 📍 guardar a localização (GPS) nas fotos tiradas</label>'+
-        (!modoDesenhista ? '<button type="button" class="lnk" id="vfExcluir">Excluir esta verificação…</button>' : '')+
+        (!modoDesenhista ? '<button type="button" class="lnk" id="vfExcluir">Excluir este levantamento…</button>' : '')+
       '</div>'+
       '<input type="file" id="vfFotoInput" accept="image/*" multiple style="display:none">'+
       '<input type="file" id="vfPlantaInput" accept="image/*" style="display:none">';
@@ -7607,7 +8325,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
   function vfTextoPendencias(ed){
     ed = ed || vf;
     var rs = vfResumo(ed.dados), l = [];
-    l.push('*Levantamento inicial — ' + (ed.pj.nome || '') + '*');
+    l.push('*Levantamento do local — ' + (ed.pj.nome || '') + '*');
     var end = vfEndereco(ed); if(end) l.push(end);
     l.push(rs.feitos + ' de ' + rs.total + ' itens verificados');
     l.push('');
@@ -7662,7 +8380,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       return '<div class="eq-sub">'+escapeHtml(x.sec.nome)+'</div>'+x.linhas.map(function(t){ return '<div class="eq-campo item"><span class="eq-marca"></span><span class="txt">'+escapeHtml(t)+'</span></div>'; }).join('');
     }).join('')+'</div>' : '';
     var html = '<div class="eq-doc">'+
-      '<div class="eq-cabecalho"><img src="'+LOGO_EQUIPER_PDF+'" alt="Equiper"><div class="titulos"><h1>Verificações</h1><p>Levantamento inicial da obra</p><p>Emissão: '+new Date().toLocaleDateString('pt-BR')+'</p></div></div>'+
+      '<div class="eq-cabecalho"><img src="'+LOGO_EQUIPER_PDF+'" alt="Equiper"><div class="titulos"><h1>Levantamento do local</h1><p>O que existe na obra</p><p>Emissão: '+new Date().toLocaleDateString('pt-BR')+'</p></div></div>'+
       '<div class="eq-dados">'+cel('Cliente', vf.pj.nome, true)+cel('Endereço', vfEndereco())+cel('Tipo de imóvel', tipo)+'</div>'+
       '<div class="eq-dados eq-quatro">'+cel('Verificados', rs.feitos+' de '+rs.total)+cel('Pendentes', String(rs.pend + rs.vazio))+cel('Atualizado em', quando(d.atualizadoEm) || quando(vfAgora()))+cel('Responsável', nomeCanon(d.atualizadoPor || nomeLogado()))+'</div>'+
       corpo + plantas + pendHtml +
@@ -7677,32 +8395,91 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       '</div>' + html;
     overlay.style.display = 'flex';
     document.getElementById('btnFecharPdfVF').onclick = fecharDiaModal;
-    document.getElementById('btnImprimirVF').onclick = function(){ imprimirComNomeArquivo('Verificações_' + (vf ? vf.pj.nome : '')); };
+    document.getElementById('btnImprimirVF').onclick = function(){ imprimirComNomeArquivo('Levantamento do local_' + (vf ? vf.pj.nome : '')); };
   }
 
+  // Excluir = marcar como excluído (no nó da obra e no índice). Nada é apagado: fica em "Excluídos" e pode ser restaurado.
   async function vfExcluir(){
     if(!vf || modoDesenhista) return;
     var nome = vf.pj.nome;
-    if(!(await caixaConfirmar('Excluir a verificação de ' + nome + '? Todos os itens, fotos e plantas serão apagados.', { perigo:true, ok:'Excluir' }))) return;
-    if(!(await caixaConfirmar('Tem certeza? Não dá para desfazer.', { titulo:'Confirmar exclusão', perigo:true, ok:'Excluir de vez' }))) return;
-    var pid = vf.pid;
+    if(!(await caixaConfirmar('Excluir o levantamento do local de ' + nome + '?\n\nEle sai da lista e vai para "Excluídos", com todos os itens, fotos e plantas. Dá para restaurar depois.', { perigo:true, ok:'Excluir' }))) return;
+    if(!(await caixaConfirmar('Tem certeza? O levantamento vai para "Excluídos".', { titulo:'Confirmar exclusão', perigo:true, ok:'Excluir' }))) return;
+    var pid = vf.pid, ed = vf;
+    // envia antes o que ainda não foi gravado, para o que vai para Excluídos estar completo
+    try{ if(ed.dados && (ed.sujo || Object.keys(ed.pend).length || Object.keys(ed.apagar).length)) await vfSalvar(true, ed); }catch(e){}
+    var marca = { em: vfAgora(), por: nomeLogado() };
     try{
-      await vfComTempo(vfRef(pid).remove(), 30000);
-      await vfComTempo(_fbDb.ref('storage/clm-verificacoes-indice').transaction(function(atual){ var m = {}; try{ m = atual ? JSON.parse(atual) : {}; }catch(e){} delete m[pid]; return JSON.stringify(m); }), 20000);
-    }catch(e){ mostrarErroSalvamento('excluir a verificação', null); return; }
-    delete verifIndice[pid];
+      await vfComTempo(vfRef(pid, 'excluido').set(JSON.stringify(marca)), 20000);
+      await vfComTempo(_fbDb.ref('storage/clm-verificacoes-indice').transaction(function(atual){ var m = {}; try{ m = atual ? JSON.parse(atual) : {}; }catch(e){} m[pid] = Object.assign({ cliente: nome }, m[pid] || {}, { excluido: marca }); return JSON.stringify(m); }), 20000);
+    }catch(e){ mostrarErroSalvamento('excluir o levantamento', null); return; }
+    verifIndice[pid] = Object.assign({ cliente: nome }, verifIndice[pid] || {}, { excluido: marca });
     clearTimeout(vfTimerSalvar); clearTimeout(vfTimerRasc);
     rascunhoApagar('vf-' + pid); vfMarcarPendenteLocal(pid, false);
     vfCancelarPin(); vf = null; renderVerificacoes();
+    avisar('O levantamento do local foi para "Excluídos" (Dados do projeto › Excluídos). Dá para restaurar.');
+  }
+  // "Começar outro do zero": o levantamento excluído sai da chave da obra e fica guardado em outra chave (exc-…), sem apagar nada.
+  async function vfArquivarExcluido(pid){
+    var ix = verifIndice[pid]; if(!ix || !ix.excluido) return true;
+    try{
+      var no = (await vfComTempo(vfRef(pid).once('value'), 60000)).val() || {};
+      var chaveArq = no.arquivadoEm;
+      if(no.excluido || !chaveArq){
+        chaveArq = 'exc-' + Date.now().toString(36) + '-' + vfChave(pid);
+        var guardado = Object.assign({}, no, { excluido: no.excluido || JSON.stringify(ix.excluido) }); delete guardado.arquivadoEm;
+        var upd = {}; upd[chaveArq] = guardado; upd[vfChave(pid)] = { arquivadoEm: chaveArq };
+        await vfComTempo(_fbDb.ref('storage/clm-verificacoes').update(upd), 120000);
+      }
+      await vfComTempo(_fbDb.ref('storage/clm-verificacoes-indice').transaction(function(atual){
+        var m = {}; try{ m = atual ? JSON.parse(atual) : {}; }catch(e){}
+        if(m[pid] && m[pid].excluido){ m[chaveArq] = Object.assign({}, m[pid], { projetoId: pid }); delete m[pid]; }
+        return JSON.stringify(m);
+      }), 20000);
+      verifIndice[chaveArq] = Object.assign({}, ix, { projetoId: pid }); delete verifIndice[pid];
+    }catch(e){ mostrarErroSalvamento('guardar o levantamento excluído', null); return false; }
+    rascunhoApagar('vf-' + pid); vfMarcarPendenteLocal(pid, false);
+    return true;
+  }
+  // Restaura um levantamento excluído. k = id da obra (excluído no lugar) ou chave "exc-…" (guardado à parte)
+  async function vfRestaurar(k){
+    var ix = verifIndice[k]; if(!ix || !ix.excluido) return false;
+    var refIndice = _fbDb.ref('storage/clm-verificacoes-indice');
+    try{
+      if(!ix.projetoId){
+        await vfComTempo(vfRef(k, 'excluido').remove(), 20000);
+        await vfComTempo(refIndice.transaction(function(atual){ var m = {}; try{ m = atual ? JSON.parse(atual) : {}; }catch(e){} if(m[k]) delete m[k].excluido; return JSON.stringify(m); }), 20000);
+        var semMarca = Object.assign({}, ix); delete semMarca.excluido; verifIndice[k] = semMarca;
+      } else {
+        var pid = ix.projetoId, ocupado = verifIndice[pid];
+        if(modoDesenhista){ await caixaAviso('Este levantamento foi guardado à parte quando a obra começou outro do zero. Só o gerente consegue restaurar.'); return false; }
+        if(ocupado && !ocupado.excluido){ await caixaAviso('Esta obra já tem outro levantamento do local em andamento. Para restaurar este, exclua antes o que está em uso (ele também fica guardado em "Excluídos").'); return false; }
+        if(ocupado && ocupado.excluido){ if(!(await vfArquivarExcluido(pid))) return false; }
+        var no = (await vfComTempo(_fbDb.ref('storage/clm-verificacoes/' + k).once('value'), 60000)).val();
+        if(!no){ mostrarErroSalvamento('restaurar o levantamento (não foi encontrado no servidor)', null); return false; }
+        delete no.excluido; delete no.arquivadoEm;
+        var upd = {}; upd[vfChave(pid)] = no; upd[k] = null;
+        await vfComTempo(_fbDb.ref('storage/clm-verificacoes').update(upd), 120000);
+        await vfComTempo(refIndice.transaction(function(atual){
+          var m = {}; try{ m = atual ? JSON.parse(atual) : {}; }catch(e){}
+          if(m[k]){ var e2 = Object.assign({}, m[k]); delete e2.excluido; delete e2.projetoId; m[pid] = e2; delete m[k]; }
+          return JSON.stringify(m);
+        }), 20000);
+        var volta = Object.assign({}, ix); delete volta.excluido; delete volta.projetoId; verifIndice[pid] = volta; delete verifIndice[k];
+      }
+    }catch(e){ mostrarErroSalvamento('restaurar o levantamento', null); return false; }
+    try{ renderExcluidos(); if(!vf) renderVerificacoes(); }catch(e){}
+    avisar('Levantamento do local restaurado.');
+    return true;
   }
 
-  // ---------- sub-abas de Levantamentos iniciais ----------
+  // ---------- sub-abas de "Dados do projeto" (antes: Levantamentos iniciais) ----------
   var LEV_SUBS = [
-    { id:'verificacoes', label:'Verificações', icone:'☑️', pode:function(){ return podeUsarRelatorios(); }, dica:'O que existe no local — uma por obra, completada nas visitas.' },
+    { id:'consideracoes', label:'Considerações de projeto', icone:'📋', pode:function(){ return podeLerConsideracoes(); }, dica:'O que está definido para o projeto, com as revisões de cada reunião.' },
+    { id:'verificacoes', label:'Levantamento do local', icone:'☑️', pode:function(){ return podeUsarRelatorios(); }, dica:'O que existe no local — um por obra, completado nas visitas.' },
     { id:'visitas', label:'Relatórios de visita', icone:'📝', pode:function(){ return podeUsarRelatorios(); }, dica:'O registro de cada visita, com fotos e planta.' },
-    { id:'consideracoes', label:'Considerações iniciais', icone:'📋', pode:function(){ return podeUsarConsideracoes(); }, dica:'O que o cliente deseja para o projeto.' }
+    { id:'excluidos', label:'Excluídos', icone:'🗑️', pode:function(){ return podeVerExcluidos(); }, dica:'Nada é apagado de vez: o que foi excluído fica guardado aqui e pode ser restaurado.' }
   ];
-  var levSubAtivo = (function(){ try{ return localStorage.getItem('equiper-lev-sub') || 'verificacoes'; }catch(e){ return 'verificacoes'; } })();
+  var levSubAtivo = (function(){ try{ return localStorage.getItem('equiper-lev-sub') || 'consideracoes'; }catch(e){ return 'consideracoes'; } })();
   function levSubsVisiveis(){ return LEV_SUBS.filter(function(s){ return s.pode(); }); }
   function levGarantirSub(){ var v = levSubsVisiveis(); if(v.length && !v.some(function(s){ return s.id === levSubAtivo; })) levSubAtivo = v[0].id; }
   function levDadosDoSub(sub){ return sub === 'visitas' ? 'relatorios' : sub; }
@@ -7716,7 +8493,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
   }
   function podeCarregarTopico(id){
     if(id === 'relatorios' || id === 'verificacoes') return podeUsarRelatorios();
-    if(id === 'consideracoes') return podeUsarConsideracoes();
+    if(id === 'consideracoes') return podeLerConsideracoes();
     var t = TOPICOS_PROJETOS.find(function(x){ return x.id === id; });
     return !!(t && podeVerTopicoProjetos(t));
   }
@@ -7728,7 +8505,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var pjs = state.projetos.filter(function(p){ return chaveNomeCliente(p.cliente || p.nome) === chave; });
       if(!pjs.length) return null;
       if(!verifIndiceCarregado){ try{ await vfComTempo(vfCarregarIndice(), 8000); }catch(e){} }
-      var com = pjs.filter(function(p){ return verifIndice[p.id]; }).sort(function(a,b){ return String(verifIndice[b.id].atualizadoEm||'').localeCompare(String(verifIndice[a.id].atualizadoEm||'')); });
+      var com = pjs.filter(function(p){ return vfIx(p.id); }).sort(function(a,b){ return String(verifIndice[b.id].atualizadoEm||'').localeCompare(String(verifIndice[a.id].atualizadoEm||'')); });
       if(!com.length) return null;
       var pid = com[0].id, d;
       if(vf && vf.pid === pid && vf.dados) d = vf.dados;
@@ -7753,8 +8530,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     { id:'quadro', label:'Quadro de tarefas', icone:'🗂️' },
     { id:'status', label:'Clientes', icone:'👥' },
     { id:'calendario', label:'Calendário', icone:'📅' },
-    { id:'relatorios', label:'Levantamentos iniciais', icone:'🔎', permissoes:['relatorioVisita','consideracaoInicial'], grupo:'Registros' },   // sub-abas: Verificações · Relatórios de visita · Considerações iniciais
-    { id:'consideracoes', label:'Considerações iniciais', icone:'📋', permissao:'consideracaoInicial', grupo:'Registros', oculto:true },          // fica dentro de Levantamentos iniciais
+    { id:'relatorios', label:'Dados do projeto', icone:'📁', grupo:'Registros' },   // sub-abas: Considerações de projeto (todos leem) · Levantamento do local · Relatórios de visita · Excluídos
+    { id:'consideracoes', label:'Considerações de projeto', icone:'📋', grupo:'Registros', oculto:true },          // fica dentro de Dados do projeto
     { id:'art', label:'ART', icone:'📐', permissao:'art', grupo:'Registros' },
     { id:'dimensionamentos', label:'Dimensionamentos', icone:'🧮', grupo:'Registros' },
     { id:'comissao', label:'Comissão', icone:'💰', permissao:'verComissao', grupo:'Equipe' },
@@ -7803,12 +8580,26 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       filaAplicarNoEstado('rel');
       renderRelatoriosVisitaLista();
     }
-    if(id === 'consideracoes' && !consideracoesCarregadas){
-      consideracoesCarregadas = true;
-      var okC = await carregarTopicoSeguro('clm-consideracoes-iniciais', 'consideracoesCarregadas', 'ci', function(v){ state.consideracoesIniciais = v; }, id);
-      if(!okC) consideracoesCarregadas = false;
-      filaAplicarNoEstado('ci');
-      renderConsideracoesIniciaisLista();
+    if(id === 'consideracoes'){
+      if(!consideracoesCarregadas){
+        consideracoesCarregadas = true;
+        var okC = await carregarTopicoSeguro('clm-consideracoes-iniciais', 'consideracoesCarregadas', 'ci', function(v){ state.consideracoesIniciais = v; }, id);
+        if(!okC) consideracoesCarregadas = false; else ciLidoEm = Date.now();
+        filaAplicarNoEstado('ci');
+        renderConsideracoesIniciaisLista();
+      } else if(Date.now() - ciLidoEm > 300000 && topicoProjetosAtivo === 'relatorios' && levSubAtivo === 'consideracoes'){
+        // quem volta para a aba depois de um tempo vê as revisões que outras pessoas salvaram
+        ciRecarregar(true).then(function(){ renderConsideracoesIniciaisLista(); });
+      }
+    }
+    if(id === 'excluidos'){
+      var topsE = [];
+      if(podeLerConsideracoes()) topsE.push('consideracoes');
+      if(podeUsarRelatorios()) topsE.push('relatorios');
+      if(podeVerArt()) topsE.push('art');
+      for(var iE = 0; iE < topsE.length; iE++){ try{ await garantirDadosDoTopico(topsE[iE]); }catch(e){} }
+      if(podeUsarRelatorios() && !verifIndiceCarregado){ try{ await vfCarregarIndice(); }catch(e){} }
+      renderExcluidos();
     }
     if(id === 'art' && !artCarregado){
       artCarregado = true;
@@ -7837,8 +8628,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
   }
 
   function ativarTopicoProjetos(id){
-    // Considerações, Verificações e Relatórios de visita ficam dentro de "Levantamentos iniciais" (tópico 'relatorios')
-    if(id === 'consideracoes' || id === 'verificacoes' || id === 'visitas'){ levSubAtivo = id; id = 'relatorios'; try{ localStorage.setItem('equiper-lev-sub', levSubAtivo); }catch(e){} }
+    // Considerações de projeto, Levantamento do local, Relatórios de visita e Excluídos ficam dentro de "Dados do projeto" (tópico 'relatorios')
+    if(id === 'consideracoes' || id === 'verificacoes' || id === 'visitas' || id === 'excluidos'){ levSubAtivo = id; id = 'relatorios'; try{ localStorage.setItem('equiper-lev-sub', levSubAtivo); }catch(e){} }
     topicoProjetosAtivo = id;
     if(id === 'relatorios') levGarantirSub();
     var wrap = document.getElementById('topicoNavWrapProjetos');
@@ -8300,7 +9091,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
     if(finFiltro){
       lista = lista.filter(function(r){
         var rec2 = recebidoDoCliente(r), quit = !!r.quitadoManual || ((r.valorTotal||0) - rec2) <= 0.01;
-        var temArt2 = !!r.artEmitidaManual || !!r.artNumero || (state.registrosArt||[]).some(function(a){ return a.clienteId === r.id; });
+        var temArt2 = !!r.artEmitidaManual || !!r.artNumero || ativos(state.registrosArt).some(function(a){ return a.clienteId === r.id; });
         if(finFiltro === 'cobrar') return !quit && (r.parcelas||[]).some(function(p){ return p.status === 'Cobrar' || (p.status !== 'Recebido' && p.data && p.data < todayISO()); });
         if(finFiltro === 'art') return !temArt2;
         if(finFiltro === 'aberto') return !quit;
@@ -8357,7 +9148,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
     var temCobrar = temCobrarBorda;
     var previstas = (rec.parcelas||[]).filter(function(p){ return p.status !== 'Recebido' && p.dataPrevista; }).map(function(p){ return p.dataPrevista; }).sort();
     var temPrevisto = previstas[0] || '';
-    var temArt = !!rec.artEmitidaManual || !!rec.artNumero || (state.registrosArt||[]).some(function(a){ return a.clienteId === rec.id; });
+    var temArt = !!rec.artEmitidaManual || !!rec.artNumero || ativos(state.registrosArt).some(function(a){ return a.clienteId === rec.id; });
     var proxParcela = null;
     if(!quitado){
       var abertas = (rec.parcelas||[]).filter(function(p){ return p.status !== 'Recebido' && (p.data || p.dataPrevista); })
@@ -10531,7 +11322,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
     var content = document.getElementById('consideracoesIniciaisConteudo');
     var visible = content.style.display !== 'none';
     content.style.display = visible ? 'none' : 'block';
-    document.getElementById('lblConsideracoesIniciais').textContent = (visible ? '▸ ' : '▾ ') + 'Considerações iniciais';
+    document.getElementById('lblConsideracoesIniciais').textContent = (visible ? '▸ ' : '▾ ') + 'Considerações de projeto';
     if(!visible) renderConsideracoesIniciaisLista();
   };
   document.getElementById('btnNovaConsideracaoInicial').onclick = function(){ abrirFormConsideracaoInicial(); };
@@ -11518,7 +12309,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
     var principais = preferidos.map(function(id){ return topicos.find(function(t){ return t.id === id; }); }).filter(Boolean);
     topicos.forEach(function(t){ if(principais.length < 4 && principais.indexOf(t) === -1) principais.push(t); });
     var resto = topicos.filter(function(t){ return principais.indexOf(t) === -1; });
-    var CURTOS = { hoje:'Hoje', quadro:'Tarefas', calendario:'Agenda', status:'Clientes', dimensionamentos:'Cálculos', chat:'Chat', clientes:'Clientes', art:'ART', resumo:'Resumo', relatorios:'Levant.', consideracoes:'Consider.', comissao:'Comissão', config:'Config.' };
+    var CURTOS = { hoje:'Hoje', quadro:'Tarefas', calendario:'Agenda', status:'Clientes', dimensionamentos:'Cálculos', chat:'Chat', clientes:'Clientes', art:'ART', resumo:'Resumo', relatorios:'Projeto', consideracoes:'Consider.', comissao:'Comissão', config:'Config.' };
     var htmlPrincipais = principais.map(function(t){
       return '<div class="barra-item'+(t.id===ativo?' active':'')+'" data-barra-topico="'+t.id+'"><span class="barra-icone">'+t.icone+'</span><span class="barra-label">'+escapeHtml(CURTOS[t.id] || t.label)+chatBadgeHtml(t.id)+'</span></div>';
     }).join('');
