@@ -679,6 +679,13 @@
   .ci-buscando .ci-subtitulo, .ci-buscando .ci-extra{display:none;}
   .ci-extra label{font-size:12.5px; font-weight:600; color:var(--ink); margin:0 0 3px;}
   .ci-extra > div > label{display:block;}
+  .sel-busca{position:relative;}
+  .sel-busca-lista{position:absolute; left:0; right:0; top:100%; z-index:20; max-height:260px; overflow-y:auto; background:var(--sheet); border:1px solid var(--border); border-radius:var(--r-sm); box-shadow:0 8px 24px rgba(0,0,0,.18); margin-top:2px;}
+  .sel-busca-op{padding:9px 11px; font-size:13.5px; cursor:pointer; border-bottom:1px solid var(--border);}
+  .sel-busca-op:last-child{border-bottom:0;}
+  .sel-busca-op:hover, .sel-busca-op.foco{background:var(--paper);}
+  .sel-busca-op.atual{font-weight:700;}
+  .sel-busca-vazio{padding:10px 11px; font-size:12.5px; color:var(--ink-soft);}
   .ci-indice-chips{display:contents;}
   @media (max-width:640px){
     .ci-campo{grid-template-columns:1fr auto;}
@@ -4717,6 +4724,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     } else if(clienteIdPre){
       mostrarDadosCliente((state.financeiro||[]).find(function(f){ return f.id === clienteIdPre; }));
     }
+    selectComBusca(document.getElementById('artClienteSelect'), 'Digite o nome do cliente…');
     document.getElementById('artClienteSelect').addEventListener('change', function(){
       var f = (state.financeiro||[]).find(function(x){ return x.id === document.getElementById('artClienteSelect').value; });
       mostrarDadosCliente(f);
@@ -5429,6 +5437,45 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     return null;
   }
 
+  // Troca uma caixa de seleção comprida (clientes) por um campo de digitar: filtra sem diferenciar acento, em ordem alfabética,
+  // e dá para apagar letra e continuar. O <select> original continua existindo (escondido) e recebe o valor escolhido.
+  function selectComBusca(sel, placeholder){
+    if(!sel || sel.__busca) return; sel.__busca = true;
+    var ops = Array.prototype.map.call(sel.options, function(o){ return { v:o.value, t:o.textContent, fixo:(o.value === '' || o.value.indexOf('__') === 0) }; }).filter(function(o){ return o.v !== ''; });
+    ops.sort(function(a, b){ return (a.fixo - b.fixo) || a.t.localeCompare(b.t, 'pt-BR', { sensitivity:'base' }); });
+    var cx = document.createElement('div'); cx.className = 'sel-busca';
+    cx.innerHTML = '<input type="text" autocomplete="off" placeholder="'+escapeHtml(placeholder || 'Digite para buscar…')+'"><div class="sel-busca-lista" style="display:none;"></div>';
+    sel.style.display = 'none'; sel.parentNode.insertBefore(cx, sel);
+    var inp = cx.querySelector('input'), lista = cx.querySelector('.sel-busca-lista'), foco = -1, vis = [];
+    inp.disabled = sel.disabled;
+    function atual(){ return ops.filter(function(o){ return o.v === sel.value; })[0] || null; }
+    function mostrarAtual(){ var a = atual(); inp.value = a ? a.t : ''; }
+    function desenhar(){
+      var q = normalizarTexto(inp.value), a = atual();
+      if(a && inp.value === a.t) q = '';
+      vis = ops.filter(function(o){ return !q || o.fixo || normalizarTexto(o.t).indexOf(q) !== -1; });
+      // quem começa com o que foi digitado vem primeiro
+      if(q) vis.sort(function(x, y){ return (x.fixo - y.fixo) || ((normalizarTexto(y.t).indexOf(q) === 0) - (normalizarTexto(x.t).indexOf(q) === 0)) || x.t.localeCompare(y.t, 'pt-BR', { sensitivity:'base' }); });
+      if(foco >= vis.length) foco = vis.length - 1;
+      lista.innerHTML = vis.length ? vis.map(function(o, i){ return '<div class="sel-busca-op'+(i === foco ? ' foco' : '')+(o.v === sel.value ? ' atual' : '')+'" data-i="'+i+'">'+escapeHtml(o.t)+'</div>'; }).join('') : '<div class="sel-busca-vazio">Nenhum cliente com esse nome</div>';
+      lista.style.display = 'block';
+      var f = lista.querySelector('.foco'); if(f && f.scrollIntoView) f.scrollIntoView({ block:'nearest' });
+    }
+    function escolher(o){ sel.value = o.v; inp.value = o.t; lista.style.display = 'none'; foco = -1; sel.dispatchEvent(new Event('change', { bubbles:true })); }
+    inp.addEventListener('focus', function(){ inp.select(); foco = -1; desenhar(); });
+    inp.addEventListener('input', function(){ foco = inp.value ? 0 : -1; desenhar(); });
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowDown'){ e.preventDefault(); foco = Math.min(vis.length - 1, foco + 1); desenhar(); }
+      else if(e.key === 'ArrowUp'){ e.preventDefault(); foco = Math.max(0, foco - 1); desenhar(); }
+      else if(e.key === 'Enter'){ e.preventDefault(); if(vis[foco]) escolher(vis[foco]); else if(vis.length === 1) escolher(vis[0]); }
+      else if(e.key === 'Escape'){ e.stopPropagation(); mostrarAtual(); lista.style.display = 'none'; inp.blur(); }
+    });
+    lista.addEventListener('mousedown', function(e){ e.preventDefault(); var d = e.target.closest('[data-i]'); if(d) escolher(vis[+d.getAttribute('data-i')]); });
+    inp.addEventListener('blur', function(){ setTimeout(function(){ lista.style.display = 'none'; if(!inp.value.trim() && sel.value){ sel.value = ''; sel.dispatchEvent(new Event('change', { bubbles:true })); } else mostrarAtual(); }, 120); });
+    sel.addEventListener('change', function(){ if(document.activeElement !== inp) mostrarAtual(); });
+    mostrarAtual();
+  }
+
   // modo: 'novo' (Versão Inicial) · 'continuar' (mesma versão, mesmo dia) · 'revisao' (nova reunião) · 'corrigir' (gerente, sem revisão)
   function abrirFormConsideracaoInicial(existenteId, modo){
     if(!podeEditarConsideracoes()){ avisar('Você pode ler as Considerações de Projeto, mas não tem permissão para alterar.'); return; }
@@ -5598,6 +5645,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     document.getElementById('ciClienteSelect').addEventListener('change', function(){
       document.getElementById('ciClienteAvulsoWrap').style.display = (this.value === '__avulso__') ? 'block' : 'none';
     });
+    selectComBusca(document.getElementById('ciClienteSelect'), 'Digite o nome do cliente…');
     // índice das disciplinas, busca de item e salvar sempre à mão (a ata é preenchida durante a reunião)
     box.querySelectorAll('[data-ci-ir]').forEach(function(b){
       b.onclick = function(){
