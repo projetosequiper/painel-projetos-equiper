@@ -1681,7 +1681,7 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
   <!-- ================= ESGOTO ================= -->
   <section class="modulo" id="mod-esgoto">
     <h1>Esgoto · tratamento</h1>
-    <p class="sub">Caixa de gordura, fossa séptica, filtro anaeróbio e sumidouro conforme NBR 8160, NBR 7229 e NBR 13969.</p>
+    <p class="sub">Caixa de gordura, fossa séptica, filtro anaeróbio e sumidouro conforme NBR 17076:2024 (que substituiu a NBR 7229 e a NBR 13969) e NBR 8160.</p>
     <div class="mod-na"><label class="chave"><input type="checkbox" data-na="esgoto"> Esta obra não terá esgoto sanitário</label>
       <p class="mod-na-msg">Marcado como <b>não se aplica</b> nesta obra. O dimensionamento não entra no relatório e aparece como “não se aplica” na área de clientes. Desmarque para voltar a dimensionar.</p></div>
 
@@ -1689,15 +1689,20 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
       <h2>Dados de projeto</h2>
       <div class="grade">
         <label class="campo c3">Tipo de prédio<select id="predio"></select></label>
-        <label class="campo c3">Tipo de solo<select id="solo"></select></label>
+        <label class="campo c3">Tipo de solo (estimativa sem ensaio)<select id="solo"></select></label>
         <label class="campo c2">Número de contribuintes<span class="unid"><input id="n" inputmode="numeric" type="number" min="1" step="1"><b id="unid-n">pessoas</b></span></label>
         <label class="campo c2">Intervalo entre limpezas<select id="limpeza"><option value="1">1 ano</option><option value="2">2 anos</option><option value="3">3 anos</option><option value="4">4 anos</option><option value="5">5 anos</option></select></label>
-        <label class="campo c2">Temperatura ambiente<span class="unid"><input id="temp" inputmode="decimal" type="number" step="1"><b>ºC</b></span></label>
+        <label class="campo c2">Temperatura média do mês mais frio<span class="unid"><input id="temp" inputmode="decimal" type="number" step="1"><b>ºC</b></span></label>
+        <label class="campo c2">Ensaio de percolação (se houver)<span class="unid"><input id="perc" inputmode="decimal" type="number" min="0" step="10" placeholder="sem ensaio"><b>min/m</b></span></label>
+        <label class="campo c2">Consumo médio de água medido (se houver)<span class="unid"><input id="agua" inputmode="decimal" type="number" min="0" step="10" placeholder="usar a tabela 1"><b>L/dia</b></span></label>
+        <label class="campo c1">Parcela que vira esgoto<span class="unid"><input id="agua-pct" inputmode="decimal" type="number" min="1" max="100" step="1"><b>%</b></span></label>
       </div>
+      <div id="esg-mistas"></div>
     </section>
 
     <div class="params" id="params"></div>
-    <p class="fonte">Parâmetros das tabelas 1, 2 e 3 da NBR 7229/93. Ci conforme o tipo de solo.</p>
+    <p class="fonte">NBR 17076:2024: contribuições da tabela 1, detenção da fossa da tabela A.1, acúmulo de lodo da tabela A.2 e detenção do filtro da tabela D.1 (pela temperatura). Infiltração: tabela N.1 com o ensaio de percolação; sem ensaio, estimativa pelo tipo de solo.</p>
+    <div id="esg-avisos"></div>
 
     <section class="etapas">
       <h2>Sistema</h2>
@@ -1706,10 +1711,12 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
       <article class="etapa" id="etapa-cg">
         <div class="num">1</div>
         <div>
-          <div class="etapa-cab"><h3>Caixa de gordura</h3><span class="nbr">NBR 8160/83</span></div>
+          <div class="etapa-cab"><h3>Caixa de gordura</h3><span class="nbr">NBR 8160/99</span></div>
           <div class="corpo">
             <div class="controles">
               <label class="chave"><input type="checkbox" id="cg-on"> Dimensionar caixa de gordura</label>
+              <label class="campo inteiro cg-campo">Critério<select id="cg-crit"><option value="eq">Equiper: V = 4N + 20 (residência) ou 2N + 20</option><option value="nbr">NBR 8160: pelo número de cozinhas</option></select></label>
+              <label class="campo cg-campo cg-coz">Nº de cozinhas<input id="cg-coz" type="number" min="1" step="1" inputmode="numeric"></label>
               <label class="campo inteiro cg-campo">Modelo<select id="cg-modelo"></select></label>
               <label class="campo cg-campo">Quantidade<input id="cg-qtd" type="number" min="1" step="1" inputmode="numeric"></label>
             </div>
@@ -1721,7 +1728,7 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
       <article class="etapa">
         <div class="num">2</div>
         <div>
-          <div class="etapa-cab"><h3>Fossa séptica</h3><span class="nbr">NBR 7229/93</span></div>
+          <div class="etapa-cab"><h3>Fossa séptica</h3><span class="nbr">NBR 17076/24 · Anexo A</span></div>
           <div class="corpo">
             <div class="controles">
               <label class="campo inteiro">Modelo<select id="fs-modelo"></select></label>
@@ -1735,7 +1742,7 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
       <article class="etapa">
         <div class="num">3</div>
         <div>
-          <div class="etapa-cab"><h3>Filtro anaeróbio</h3><span class="nbr">NBR 13969/97</span></div>
+          <div class="etapa-cab"><h3>Filtro anaeróbio</h3><span class="nbr">NBR 17076/24 · Anexo D</span></div>
           <div class="corpo">
             <div class="controles">
               <label class="campo inteiro">Modelo<select id="fa-modelo"></select></label>
@@ -1749,7 +1756,7 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
       <article class="etapa">
         <div class="num">4</div>
         <div>
-          <div class="etapa-cab"><h3 id="t-su">Sumidouro</h3><span class="nbr">NBR 13969/97</span></div>
+          <div class="etapa-cab"><h3 id="t-su">Sumidouro</h3><span class="nbr">NBR 17076/24 · Anexos K, L e N</span></div>
           <div class="corpo">
             <div class="controles">
               <label class="campo inteiro">Destino do efluente<select id="su-tipo">
@@ -1760,8 +1767,10 @@ table.r-t{width:100%;border-collapse:collapse;font-size:8.8pt;break-inside:auto}
               </select></label>
               <label class="campo su-h">Profundidade útil<span class="unid"><input id="su-h" type="number" step="0.1" min="0" inputmode="decimal"><b>m</b></span></label>
               <label class="campo su-d"><span id="rot-su-d">Diâmetro</span><span class="unid"><input id="su-d" type="number" step="0.1" min="0" inputmode="decimal"><b>m</b></span></label>
+              <label class="campo su-hv">Altura abaixo do tubo<span class="unid"><input id="su-hv" type="number" step="0.05" min="0" inputmode="decimal" placeholder="0"><b>m</b></span></label>
               <label class="campo su-l">Comprimento<span class="unid"><input id="su-l" type="number" step="0.1" min="0" inputmode="decimal"><b>m</b></span></label>
               <label class="campo su-n"><span id="rot-su-n">Nº de sumidouros</span><input id="su-n" type="number" min="1" step="1" inputmode="numeric"></label>
+              <label class="chave su-alt inteiro"><input type="checkbox" id="su-alt"> Uso alternado (norma: uma unidade em descanso)</label>
             </div>
             <div class="resultado" id="res-su"></div>
           </div>
@@ -2035,7 +2044,19 @@ const PREDIOS = [
   {n:"Bares", c:6, lf:0.1, u:"pessoas", s:"pessoa"},
   {n:"Restaurantes e similares", c:25, lf:0.1, u:"refeições", s:"refeição"},
   {n:"Cinema, teatro e locais de curta permanência", c:2, lf:0.02, u:"lugares", s:"lugar"},
-  {n:"Sanitários públicos", c:480, lf:4, u:"bacias sanitárias", s:"bacia"}
+  {n:"Sanitários públicos", c:480, lf:4, u:"bacias sanitárias", s:"bacia"},
+  // NBR 17076:2024, tabela 1 (acrescentados no fim para não mudar o índice dos projetos já salvos)
+  {n:"Hotel com cozinha e lavanderia, sem banheira", c:240, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Hotel com cozinha, lavanderia e banheira", c:360, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Orfanato, asilo", c:120, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Escola (internato)", c:150, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Presídio", c:240, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Quartel", c:120, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Área rural", c:100, lf:1, u:"pessoas", s:"pessoa"},
+  {n:"Escola de período integral", c:100, lf:0.3, u:"pessoas", s:"pessoa"},
+  {n:"Creche", c:50, lf:0.2, u:"pessoas", s:"pessoa"},
+  {n:"Ambulatório", c:25, lf:0.2, u:"pessoas", s:"pessoa"},
+  {n:"Estação ferroviária, rodoviária e metroviária", c:25, lf:0.2, u:"passageiros", s:"passageiro"}
 ];
 const TANQUES = [
   {v:1500,h:.88,a:1.75,b:1.49},{v:2000,h:1.28,a:1.76,b:1.40},{v:3000,h:1.47,a:2.02,b:1.52},
@@ -2180,9 +2201,9 @@ function estadoNovo(){
   return {
     v:2, id:uid(), modulo:"esgoto", inst:{}, naoAplica:{esgoto:false, est:false, gas:false, plu:false, hid:false, res:false, ele:false, cmx:false, dem:false, ali:false, icc:false, rsk:false, elv:false, cgl:false, paq:false, pfi:false, pcl:false, phi:false},
     obra:{cliente:"", endereco:"", resp:"", crea:"", local:"", clienteIdExterno:""},
-    esg:{predio:0, solo:3, n:5, limpeza:1, temp:20,
-      cg:{on:false, modelo:"auto", qtd:1}, fs:{modelo:"auto", qtd:1}, fa:{modelo:"auto", qtd:1},
-      su:{tipo:1, h:3, d:2, l:3, n:1}, respId:"", resp:"", crea:"", doc:"", rev:"00", obs:""},
+    esg:{predio:0, solo:3, n:5, limpeza:1, temp:20, perc:"", agua:"", aguaPct:80, mistas:[],
+      cg:{on:false, modelo:"auto", qtd:1, crit:"eq", coz:1}, fs:{modelo:"auto", qtd:1}, fa:{modelo:"auto", qtd:1},
+      su:{tipo:1, h:3, hv:"", d:2, l:3, n:2}, respId:"", resp:"", crea:"", doc:"", rev:"00", obs:""},
     gas:{gas:"GN", material:"cobre", classe:"E", L:20,
       pontos:[], trechos:[], modelo:2, pavMedidor:0, pavNomes:{}, respId:"", resp:"", crea:"", doc:"", rev:"00", obs:""},
     hid:{pav:[{id:"p0", nome:"Térreo", cota:0},{id:"p1", nome:"1º pav.", cota:3}], dcalc:"interno", vmax:3, dmin:20, pmaxEst:400, els:[], tubos:[], respId:"", resp:"", crea:"", doc:"", rev:"00", obs:""},
@@ -2282,7 +2303,7 @@ function htmlObraInteira(){
   const capa = `<div class="r r-capa"><img src="${$("logo-img")?.src||""}" alt="Equiper" class="r-capa-logo"><h1>Memórias de cálculo</h1>
     <p class="r-capa-cli">${esc(S.obra.cliente||"Sem cliente")}</p>${S.obra.endereco?`<p>${esc(S.obra.endereco)}</p>`:""}
     <table class="r-t"><thead><tr><th>Dimensionamento</th><th>Resultado</th></tr></thead><tbody>${sumario.join("")}</tbody></table>
-    <p class="r-capa-data">${new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"})}</p></div>`;
+    <p class="r-capa-data">${new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}</p></div>`;
   return `<div class="r-pag">${capa}</div>` + pags.join("");
 }
 function salvar(){ atualizarTitulo(); gravarS(); if(typeof histRegistrar==="function") histRegistrar(); if(typeof bibAtualizar==="function") bibAtualizar(); }
@@ -2290,34 +2311,85 @@ function salvar(){ atualizarTitulo(); gravarS(); if(typeof histRegistrar==="func
 /* =====================================================================
    ESGOTO: cálculo e interface
    ===================================================================== */
+/* NBR 17076:2024 (substitui a NBR 7229:1993 e a NBR 13969:1997)
+   Tabela A.1: período de detenção do tanque séptico · Tabela A.2: K · Tabela D.1: detenção do filtro por temperatura do mês mais frio
+   Tabela N.1: taxa de percolação (min/m) → taxa máxima de aplicação (m³/m².d). A linha de 120 min/m está impressa "1,12" na norma;
+   pela sequência (0,14 → 0,10) é erro de impressão de 0,12, valor usado aqui. Entre duas linhas usa-se a taxa da linha mais lenta (a favor da segurança). */
+const ESG_LIM = 12000;                                     // L/dia: limite de aplicação da NBR 17076
+const esgFaixa = L => L>9000 ? 6 : L>7500 ? 5 : L>6000 ? 4 : L>4500 ? 3 : L>3000 ? 2 : L>1500 ? 1 : 0;
+const ESG_T = [1, 0.92, 0.83, 0.75, 0.67, 0.58, 0.5];
+const ESG_TF = {frio:[1.17, 1.08, 1, 0.92, 0.83, 0.75, 0.75], medio:[1, 0.92, 0.83, 0.75, 0.67, 0.58, 0.5], quente:[0.92, 0.83, 0.75, 0.67, 0.58, 0.5, 0.5]};
+const ESG_N1 = [[40,0.20],[80,0.14],[120,0.12],[160,0.10],[200,0.09],[400,0.065],[600,0.053],[1200,0.037],[1400,0.032],[2400,0.024]];
+const esgTaxaN1 = k => { const l = ESG_N1.find(x=>k <= x[0] + 1e-9); return l ? l[1] : null; };
 function calcEsgoto(){
   const E = S.esg, P = PREDIOS[E.predio], so = SOLOS[E.solo];
-  const N = Math.max(0, num(E.n)), C = P.c, Lf = P.lf, Ci = so.ci, L = N*C;
-  const T = L>9000?0.5 : L>7500?0.58 : L>6000?0.67 : L>4500?0.75 : L>3000?0.83 : L>1500?0.92 : 1;
+  const N = Math.max(0, num(E.n)), C = P.c, Lf = P.lf;
+  // ocupações mistas: soma das contribuições e um único tempo de detenção (5.11.3-c e A.2)
+  const ocup = [{P, N}, ...(E.mistas || []).map(m=>({P: PREDIOS[m.predio] || PREDIOS[0], N: Math.max(0, num(m.n))}))];
+  const Lcalc = ocup.reduce((t,o)=>t + o.N*o.P.c, 0), lodo = ocup.reduce((t,o)=>t + o.N*o.P.lf, 0), Ntot = ocup.reduce((t,o)=>t + o.N, 0);
+  // vazão pelo consumo medido de água: 80 % do consumo médio histórico de pelo menos 1 ano (5.11.3-b)
+  const aguaPct = num(E.aguaPct) > 0 ? num(E.aguaPct) : 80, agua = num(E.agua) > 0 ? num(E.agua)*aguaPct/100 : null;
+  const L = agua ?? Lcalc;
+  const T = ESG_T[esgFaixa(L)];
   const t = num(E.temp), i = E.limpeza - 1;
   const K = t>20 ? [57,97,137,177,217][i] : t>10 ? [65,105,145,185,225][i] : [94,134,174,214,254][i];
+  const faixaT = t < 15 ? "frio" : t > 25 ? "quente" : "medio", TF = ESG_TF[faixaT][esgFaixa(L)];
+  // infiltração: ensaio de percolação (Anexo N) ou, sem ensaio, estimativa pelo tipo de solo
+  const kPerc = num(E.perc) > 0 ? num(E.perc) : null, txN1 = kPerc ? esgTaxaN1(kPerc) : null;
+  const Ci = kPerc ? (txN1 ? txN1*1000 : 0) : so.ci;
+  const avisos = [];
+  if(L > ESG_LIM) avisos.push(`Contribuição de ${fmt(L)} L/dia: acima de ${fmt(ESG_LIM)} L/dia, fora do campo de aplicação da NBR 17076 (sistema de menor porte; também limitado a 3,80 kg DBO/dia). O porte pede projeto por outra norma (NBR 12209).`);
+  if(kPerc && !txN1) avisos.push(`Taxa de percolação de ${fmt(kPerc)} min/m: acima de 2.400 min/m, fora da tabela N.1. O solo não tem capacidade de infiltração tabelada; avaliar outra disposição final.`);
+  if(!kPerc) avisos.push("Sem ensaio de percolação: a taxa de infiltração é uma estimativa pelo tipo de solo. A NBR 17076 (Anexos K, L e N) pede o ensaio no local; informe o resultado em min/m.");
   const residencial = E.predio <= 2;
-  const cg = tanque(CGO, "CGO", E.cg, residencial ? 4*N+20 : 2*N+20);
-  cg.on = E.cg.on; cg.formula = residencial ? "V = 4N + 20" : "V = 2N + 20";
-  const fs = tanque(TANQUES, "FOA", E.fs, 1000 + N*(C*T + K*Lf)); fs.formula = "V = 1.000 + N (C·T + K·Lf)";
-  const fa = tanque(TANQUES, "FIA", E.fa, 1.6*N*C*T); fa.formula = "V = 1,6 · N · C · T";
-  const su = {tipo:+E.su.tipo, h:num(E.su.h), d:num(E.su.d), l:num(E.su.l), n:Math.max(1,Math.round(num(E.su.n)))};
-  su.Anec = L / Ci;
+  // caixa de gordura: critério Equiper (4N + 20 residencial, 2N + 20 demais) ou NBR 8160:1999, 5.1.5.1 (pelo número de cozinhas; especial V = 2N + 20)
+  const cgNbr = E.cg.crit === "nbr", coz = Math.max(1, Math.round(num(E.cg.coz) || 1));
+  const cgTipo = !cgNbr ? "" : !residencial || coz > 12 ? "CGE" : coz >= 3 ? "CGD" : coz === 2 ? "CGS" : "CGP";
+  const Vcg = !cgNbr ? (residencial ? 4*Ntot+20 : 2*Ntot+20) : cgTipo==="CGE" ? 2*Ntot+20 : cgTipo==="CGD" ? 120 : cgTipo==="CGS" ? 31 : 18;
+  const cg = tanque(CGO, "CGO", E.cg, q => Vcg/q);
+  cg.on = E.cg.on; cg.nbr = cgNbr; cg.tipo = cgTipo; cg.coz = coz; cg.Ntot = Ntot;
+  cg.formula = !cgNbr ? (residencial ? "V = 4N + 20" : "V = 2N + 20") : cgTipo==="CGE" ? "V = 2N + 20 (caixa especial)" : cgTipo==="CGD" ? "Caixa dupla: retenção mínima de 120 L" : cgTipo==="CGS" ? "Caixa simples: retenção mínima de 31 L" : "Caixa pequena: retenção mínima de 18 L";
+  cg.memo = !cgNbr ? `V = ${residencial?"4":"2"} × ${fmt(Ntot)} + 20 = <b>${fmt(Vcg)} L</b> (critério Equiper)` : cgTipo==="CGE" ? `Caixa de gordura especial (${residencial ? "mais de 12 cozinhas" : "cozinha de uso não residencial"}): V = 2 × ${fmt(Ntot)} + 20 = <b>${fmt(Vcg)} L</b>, com N = pessoas servidas pelas cozinhas no turno de maior afluxo (NBR 8160, 5.1.5.1.3-d)` : `${coz} cozinha${coz>1?"s":""}: caixa de gordura ${cgTipo==="CGD"?"dupla (CGD)":cgTipo==="CGS"?"simples (CGS)":"pequena (CGP)"}, capacidade de retenção mínima de <b>${fmt(Vcg)} L</b> (NBR 8160, 5.1.5.1.1 e 5.1.5.1.3)`;
+  // tanques em paralelo: a contribuição é dividida e a equação (com os 1.000 L) vale para cada tanque (A.2)
+  const fs = tanque(TANQUES, "FOA", E.fs, q => 1000 + (L/q)*ESG_T[esgFaixa(L/q)] + K*lodo/q); fs.formula = "V = 1.000 + N (C·T + K·Lf)";
+  fs.Tun = ESG_T[esgFaixa(L/fs.qtd)];
+  // filtro: tempo de detenção pela temperatura (tabela D.1), mínimo de 1.000 L por filtro (D.2); vazão dividida entre os filtros (D.4)
+  const fa = tanque(TANQUES, "FIA", E.fa, q => Math.max(1000, 1.6*(L/q)*ESG_TF[faixaT][esgFaixa(L/q)])); fa.formula = "V = 1,6 · N · C · T";
+  fa.Tun = ESG_TF[faixaT][esgFaixa(L/fa.qtd)]; fa.calc = 1.6*(L/fa.qtd)*fa.Tun; fa.min = fa.calc < 1000;
+  const su = {tipo:+E.su.tipo, h:num(E.su.h), hv:Math.max(0, num(E.su.hv)), d:num(E.su.d), l:num(E.su.l), n:Math.max(1,Math.round(num(E.su.n))), alt: +E.su.tipo===3 || E.su.alt !== false, falhas:[], avisos:[]};   // vala: alternância sempre (L.3.5)
+  su.Anec = Ci > 0 ? L / Ci : Infinity;
   if(su.tipo===1){ su.Aun = Math.PI/4*su.d**2 + Math.PI*su.d*su.h; su.vol = Math.PI/4*su.d**2*su.h*su.n*1000; }
   else if(su.tipo===2){ su.Aun = su.d*su.l + 2*(su.h*su.d + su.h*su.l); su.vol = su.h*su.d*su.l*su.n*1000; }
-  else if(su.tipo===3){ su.Aun = su.d*su.l; su.vol = null; }
-  if(su.tipo<4){ su.A = su.Aun*su.n; su.ok = su.A >= su.Anec && su.Aun>0; su.nMin = su.Aun>0 ? Math.ceil(su.Anec/su.Aun) : null; }
-  else su.ok = true;
-  return {P, so, N, C, Lf, Ci, L, T, K, cg, fs, fa, su, residencial};
+  else if(su.tipo===3){ su.Aun = su.d*su.l + 2*su.hv*(su.d + su.l); su.vol = null; }   // fundo + laterais abaixo do tubo de distribuição (L.2-c)
+  if(su.tipo<4){
+    su.A = su.Aun*su.n;
+    // alternância de uso (K.3.1.8 e L.3.5): 2 unidades com 100 % cada, ou 3 com 50 % cada → uma em descanso, as demais dão conta de tudo
+    su.emUso = su.alt ? su.n - 1 : su.n; su.Aop = su.Aun*su.emUso;
+    su.okArea = su.Aun > 0 && su.Aop >= su.Anec - 1e-9;
+    su.nMin = su.Aun>0 && isFinite(su.Anec) ? Math.ceil(su.Anec/su.Aun - 1e-9) + (su.alt ? 1 : 0) : null; if(su.alt && su.nMin!=null) su.nMin = Math.max(2, su.nMin);
+    if(su.alt && su.n < 2) su.falhas.push("A norma pede no mínimo 2 unidades em uso alternado, cada uma com 100 % da capacidade (ou 3 com 50 % cada).");
+    if(su.tipo<3){
+      if(su.h > 3.5 + 1e-9) su.falhas.push("Profundidade útil acima de 3,5 m: o sumidouro não deve passar disso (K.3).");
+      if((su.tipo===1 ? su.d : Math.min(su.d, su.l)) < 1 - 1e-9 && su.d > 0) su.avisos.push(`${su.tipo===1 ? "Diâmetro" : "Menor lado"} interno abaixo de 1,00 m: a norma pede 1,00 m no mínimo; valor menor tem que ser justificado (K.3.1.6).`);
+      if(!su.alt) su.avisos.push("Sem alternância de uso: a adoção de um só sumidouro (ou sem unidade de reserva) deve ser justificada no projeto (K.3.1.8).");
+      if(kPerc && kPerc < 500) su.avisos.push("Região arenosa (K menor que 500 min/m): envolver o sumidouro com camada filtrante de solo de 0,50 m, sem compactar, com K maior que 500 min/m (K.3.2).");
+    } else {
+      if(su.l > 30 + 1e-9) su.falhas.push("Comprimento acima de 30 m: cada vala de infiltração tem no máximo 30 m (L.2-l). Use mais valas.");
+    }
+    su.ok = su.okArea && !su.falhas.length;
+  } else su.ok = true;
+  return {P, so, N, C, Lf, Ci, L, T, TF, faixaT, kPerc, txN1, K, cg, fs, fa, su, residencial, avisos, ocup, Lcalc, lodo, Ntot, agua, aguaPct, mista: ocup.length > 1};
 }
-function tanque(lista, prefixo, st, Vnec){
-  const qtd = Math.max(1, Math.round(num(st.qtd)));
-  const sug = lista.find(m => m.v*qtd >= Vnec) || null;
+// VporUn(q): volume necessário em CADA unidade quando há q unidades em paralelo
+function tanque(lista, prefixo, st, VporUn){
+  const qtd = Math.max(1, Math.round(num(st.qtd))), Vun = VporUn(qtd);
+  const sug = lista.find(m => m.v >= Vun - 1e-9) || null;
   const auto = st.modelo === "auto";
   const mod = auto ? sug : lista[+st.modelo];
-  const Veq = mod ? mod.v*qtd : 0;
-  return {prefixo, qtd, sug, auto, mod, Vnec, Veq, ok: !!mod && Veq >= Vnec,
-    qtdMin: Math.ceil(Vnec / lista[lista.length-1].v), nome: mod ? `${prefixo} ${fmt(mod.v)}` : "—"};
+  const Veq = mod ? mod.v*qtd : 0, maior = lista[lista.length-1].v;
+  let qtdMin = qtd; for(let q = 1; q <= 60; q++){ if(maior >= VporUn(q) - 1e-9){ qtdMin = q; break; } qtdMin = q + 1; }
+  return {prefixo, qtd, sug, auto, mod, Vun, Vnec: Vun*qtd, Veq, ok: !!mod && mod.v >= Vun - 1e-9,
+    qtdMin, nome: mod ? `${prefixo} ${fmt(mod.v)}` : "—"};
 }
 function opcoesModelo(sel, lista, prefixo, r){
   const auto = r.sug ? `Automático: ${prefixo} ${fmt(r.sug.v)}` : "Automático: nenhum modelo atende";
@@ -2340,7 +2412,7 @@ function painelTanque(r){
   const m = r.mod;
   const dims = m ? (m.h==null ? `<p class="dica">Dimensões deste modelo não cadastradas.</p>`
     : `<dl class="dims"><dt>Altura</dt><dt>${m.ret?"Comprimento":"Diâm. maior"}</dt><dt>${m.ret?"Largura":"Diâm. menor"}</dt><dd>${m2(m.h)} m</dd><dd>${m2(m.a)} m</dd><dd>${m2(m.b)} m</dd></dl>`) : "";
-  return `<p class="formula"><code>${r.formula}</code></p>
+  return `<p class="formula"><code>${r.formula}</code></p>${r.qtd > 1 && r.prefixo!=="CGO" ? `<p class="dica">${r.qtd} unidades em paralelo: a contribuição é dividida e cada uma precisa de <b>${fmt(r.Vun)} L</b>.</p>` : ""}${r.min ? `<p class="dica">Volume calculado de ${fmt(r.calc)} L: vale o mínimo de 1.000 L por filtro.</p>` : ""}
     <div class="vols"><div><small>Volume necessário</small><strong>${fmt(r.Vnec)}</strong><em>L</em></div>
       <div><small>${r.mod ? `${r.qtd} × ${r.nome}` : "Equipamento"}</small><strong>${r.mod?fmt(r.Veq):"—"}</strong><em>L</em></div></div>
     <div class="tanque ${r.ok?"":"falha"}"><i style="width:${pct}%"></i></div>
@@ -2348,25 +2420,41 @@ function painelTanque(r){
     ${status}${dims}${dica}`;
 }
 function painelSumidouro(su){
-  if(su.tipo===4) return `<p class="vazio">O efluente do filtro será lançado na rede de águas pluviais. Não há área de infiltração a dimensionar.</p><div class="status">Sem dimensionamento</div>`;
-  const formA = su.tipo===1 ? "A = (π·D²/4 + π·D·h) · n" : su.tipo===2 ? "A = (B·L + 2·h·(B + L)) · n" : "A = B · L · n";
-  const pct = su.A>0 ? Math.min(su.Anec/su.A,1)*100 : 100, dif = su.A - su.Anec;
-  const dica = (!su.ok && su.nMin) ? `<p class="dica">Com essas dimensões são necessárias ${su.nMin} unidades. <button class="lnk" type="button" data-sun="${su.nMin}">Usar ${su.nMin}</button></p>` : "";
-  return `<p class="formula"><code>A necessária = L / Ci</code> &nbsp; <code>${formA}</code></p>
-    <div class="vols"><div><small>Área necessária</small><strong>${fmt(su.Anec,2)}</strong><em>m²</em></div>
-      <div><small>Área útil (${su.n} un.)</small><strong>${fmt(su.A,2)}</strong><em>m²</em></div></div>
-    <div class="tanque ${su.ok?"":"falha"}"><i style="width:${pct}%"></i></div>
-    <div class="legenda"><span>${su.vol!=null?`Volume útil ${fmt(su.vol)} L`:""}</span><span>${dif>=0?`Sobra ${fmt(dif,2)} m²`:`Faltam ${fmt(-dif,2)} m²`}</span></div>
-    <div class="status ${su.ok?"":"falha"}">${su.ok?"Atende à área de infiltração":"Área de infiltração insuficiente"}</div>${dica}`;
+  if(su.tipo===4) return `<p class="vazio">O efluente do filtro será lançado na rede de águas pluviais. Não há área de infiltração a dimensionar.</p><p class="dica">⚠ O lançamento em galeria de água pluvial depende de autorização e dos requisitos ambientais locais (NBR 17076, 5.2.3.1).</p><div class="status">Sem dimensionamento</div>`;
+  const formA = su.tipo===1 ? "A = π·D²/4 + π·D·h" : su.tipo===2 ? "A = B·L + 2·h·(B + L)" : su.hv > 0 ? "A = B·L + 2·h·(B + L)" : "A = B · L";
+  const pct = su.Aop>0 ? Math.min(su.Anec/su.Aop,1)*100 : 100, dif = su.Aop - su.Anec, un = su.tipo===3 ? "vala" : "sumidouro";
+  const dica = (!su.okArea || (su.alt && su.n < 2)) && su.nMin ? `<p class="dica">Com essas dimensões são necessárias ${su.nMin} unidades${su.alt ? " (uma fica em descanso)" : ""}. <button class="lnk" type="button" data-sun="${su.nMin}">Usar ${su.nMin}</button></p>` : "";
+  return `<p class="formula"><code>A necessária = Q / taxa de infiltração</code> &nbsp; <code>${formA}</code></p>
+    <div class="vols"><div><small>Área necessária</small><strong>${isFinite(su.Anec) ? fmt(su.Anec,2) : "—"}</strong><em>m²</em></div>
+      <div><small>Área em uso (${su.emUso} de ${su.n} un.)</small><strong>${fmt(su.Aop,2)}</strong><em>m²</em></div></div>
+    <div class="tanque ${su.okArea?"":"falha"}"><i style="width:${pct}%"></i></div>
+    <div class="legenda"><span>${su.alt ? `Uso alternado: 1 ${un} em descanso` : "Sem alternância"}${su.vol!=null?` · volume útil ${fmt(su.vol)} L`:""}</span><span>${isFinite(dif) ? (dif>=0?`Sobra ${fmt(dif,2)} m²`:`Faltam ${fmt(-dif,2)} m²`) : ""}</span></div>
+    <div class="status ${su.ok?"":"falha"}">${su.ok?"Atende à área de infiltração":su.okArea?"Não atende à norma":"Área de infiltração insuficiente"}</div>
+    ${su.falhas.map(t=>`<p class="dica" style="color:var(--vermelho,#d10a1e)">✗ ${t}</p>`).join("")}${su.avisos.map(t=>`<p class="dica">⚠ ${t}</p>`).join("")}${dica}`;
+}
+function esgMistasRender(){
+  const el = $("esg-mistas"); if(!el) return; const E = S.esg, ms = E.mistas || [];
+  if(el.dataset.n === String(ms.length) && el.contains(document.activeElement)) return;      // digitando: não redesenha
+  el.dataset.n = ms.length;
+  el.innerHTML = ms.map((m, i)=>`<div class="grade" style="margin-top:8px" data-mi="${i}">
+      <label class="campo c3">Outra ocupação<select data-mk="predio">${PREDIOS.map((p, j)=>`<option value="${j}" ${j===+m.predio?"selected":""}>${p.n}</option>`).join("")}</select></label>
+      <label class="campo c2">Número de contribuintes<span class="unid"><input data-mk="n" inputmode="numeric" type="number" min="0" step="1" value="${esc(String(m.n ?? ""))}"><b>${(PREDIOS[m.predio]||PREDIOS[0]).u}</b></span></label>
+      <div class="campo c1" style="align-self:end"><button class="btn sec peq" type="button" data-mrem>Remover</button></div></div>`).join("")
+    + `<p style="margin:8px 0 0"><button class="btn sec peq" type="button" data-madd>＋ Outra ocupação no mesmo sistema</button> <span class="fonte">uso misto: as contribuições são somadas (NBR 17076, 5.11.3-c)</span></p>`;
 }
 function renderEsgoto(){
   const R = calcEsgoto(), E = S.esg;
   $("unid-n").textContent = R.P.u;
   $("params").innerHTML = [
     ["Contribuição (C)", fmt(R.C), `L/${R.P.s}·dia`],["Lodo fresco (Lf)", fmt(R.Lf, R.Lf<1?2:0), `L/${R.P.s}·dia`],
-    ["Contribuição diária (L)", fmt(R.L), "L/dia"],["Detenção (T)", fmt(R.T,2), "dia"],
-    ["Acúmulo de lodo (K)", fmt(R.K), "dias"],["Infiltração (Ci)", fmt(R.Ci), "L/m²·dia"]
+    [R.agua ? `Contribuição (${fmt(R.aguaPct)} % da água)` : R.mista ? "Contribuição diária (soma)" : "Contribuição diária (L)", fmt(R.L), "L/dia"],["Detenção na fossa (T)", fmt(R.T,2), "dia"],["Detenção no filtro (T)", fmt(R.TF,2), "dia"],
+    ["Acúmulo de lodo (K)", fmt(R.K), "dias"],[R.kPerc ? "Infiltração (ensaio)" : "Infiltração (estimada)", R.Ci ? fmt(R.Ci) : "—", "L/m²·dia"]
   ].map(([a,b,c])=>`<div class="param"><small>${a}</small><strong>${b}</strong><em>${c}</em></div>`).join("");
+  if($("esg-avisos")) $("esg-avisos").innerHTML = R.avisos.map(t=>`<p class="dica" style="margin:6px 0">⚠ ${t}</p>`).join("");
+  esgMistasRender(); $("cg-crit").value = E.cg.crit === "nbr" ? "nbr" : "eq"; $("cg-coz").value = E.cg.coz ?? 1;
+  document.querySelector(".cg-coz").style.display = E.cg.on && E.cg.crit === "nbr" && R.residencial ? "" : "none";
+  document.querySelector(".su-hv").style.display = +E.su.tipo === 3 ? "" : "none";
+  if($("su-alt")){ $("su-alt").checked = E.su.alt !== false; document.querySelector(".su-alt").style.display = +E.su.tipo < 3 ? "" : "none"; }
   opcoesModelo($("cg-modelo"), CGO, "CGO", R.cg); $("cg-modelo").value = E.cg.modelo;
   opcoesModelo($("fs-modelo"), TANQUES, "FOA", R.fs); $("fs-modelo").value = E.fs.modelo;
   opcoesModelo($("fa-modelo"), TANQUES, "FIA", R.fa); $("fa-modelo").value = E.fa.modelo;
@@ -2388,7 +2476,7 @@ function renderEsgoto(){
 }
 function preencherEsgoto(){
   const E = S.esg;
-  $("predio").value = E.predio; $("solo").value = E.solo; $("n").value = E.n; $("limpeza").value = E.limpeza; $("temp").value = E.temp;
+  $("predio").value = E.predio; $("solo").value = E.solo; $("n").value = E.n; $("limpeza").value = E.limpeza; $("temp").value = E.temp; $("perc").value = E.perc ?? ""; $("agua").value = E.agua ?? ""; $("agua-pct").value = E.aguaPct ?? 80; $("su-hv").value = E.su.hv ?? "";
   $("cg-on").checked = E.cg.on; $("cg-qtd").value = E.cg.qtd; $("fs-qtd").value = E.fs.qtd; $("fa-qtd").value = E.fa.qtd;
   $("su-tipo").value = E.su.tipo; $("su-h").value = E.su.h; $("su-d").value = E.su.d; $("su-l").value = E.su.l; $("su-n").value = E.su.n;
   $("e-doc").value = E.doc; $("e-rev").value = E.rev; $("e-obs").value = E.obs;
@@ -3028,7 +3116,7 @@ function relIdent(M){
 }
 function localEmissao(){ try{ return localStorage.getItem("equiper-local-emissao") || S.obra?.local || ""; }catch(e){ return S.obra?.local || ""; } }
 function relAssinatura(M){
-  const O = {...S.obra, resp:M.resp, crea:M.crea}, dl = new Date().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+  const O = {...S.obra, resp:M.resp, crea:M.crea}, dl = new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
   const loc = localEmissao() || O.local || "";
   return `<div class="r-ass"><div><div>${esc(loc)?esc(loc)+", ":""}${dl}.</div></div>
     <div><div class="linha-ass"><b>${esc(O.resp)||"Responsável técnico"}</b><br>
@@ -3053,55 +3141,70 @@ function relEsgoto(){
       <td class="n">${m.b!=null?m2(m.b):"—"}</td><td class="n">${fmt(m.v)}</td><td class="n">${fmt(r.Veq)}</td><td class="c">${sitTxt(r.ok)}</td></tr></tbody></table>`;
   };
   const N=v(R.N), C=v(R.C), T=v(R.T), K=v(R.K), Lf=v(R.Lf);
+  const colT = {frio:"abaixo de 15 °C", medio:"entre 15 °C e 25 °C", quente:"acima de 25 °C"}[R.faixaT];
+  const porUn = (r, txt) => r.qtd > 1 ? `<div>${r.qtd} unidades em paralelo: a contribuição é dividida entre elas e a equação vale para cada uma (${txt}).</div>` : "";
   const itens = [];
-  if(R.cg.on) itens.push({t:"Caixa de gordura", nbr:"NBR 8160/83", html:`<div class="r-calc">
-      <div><em>Volume necessário:</em> <b>${R.cg.formula}</b></div><div>V = ${R.residencial?"4":"2"} × ${N} + 20 = <b>${fmt(R.cg.Vnec)} L</b></div>
+  if(R.cg.on) itens.push({t:"Caixa de gordura", nbr:"NBR 8160/99", html:`<div class="r-calc">
+      <div><em>Volume necessário:</em> <b>${R.cg.formula}</b></div><div>${R.cg.memo}</div>
       <div>Verificação: V<sub>equip.</sub> = ${fmt(R.cg.Veq)} L ${R.cg.ok?"≥":"<"} V<sub>nec.</sub> = ${fmt(R.cg.Vnec)} L</div></div>${tabEquip(R.cg)}`});
-  itens.push({t:"Tanque séptico (fossa séptica)", nbr:"NBR 7229/93", html:`<div class="r-calc">
-      <div><em>Volume útil:</em> <b>V = 1.000 + N × (C × T + K × Lf)</b></div><div>V = 1.000 + ${N} × (${C} × ${T} + ${K} × ${Lf}) = <b>${fmt(R.fs.Vnec)} L</b></div>
-      <div>Verificação: V<sub>equip.</sub> = ${fmt(R.fs.Veq)} L ${R.fs.ok?"≥":"<"} V<sub>nec.</sub> = ${fmt(R.fs.Vnec)} L</div></div>${tabEquip(R.fs)}`});
-  itens.push({t:"Filtro anaeróbio", nbr:"NBR 13969/97", html:`<div class="r-calc">
-      <div><em>Volume útil do leito filtrante:</em> <b>V = 1,6 × N × C × T</b></div><div>V = 1,6 × ${N} × ${C} × ${T} = <b>${fmt(R.fa.Vnec)} L</b></div>
-      <div>Verificação: V<sub>equip.</sub> = ${fmt(R.fa.Veq)} L ${R.fa.ok?"≥":"<"} V<sub>nec.</sub> = ${fmt(R.fa.Vnec)} L</div></div>${tabEquip(R.fa)}`});
+  const Nf = v(R.N/R.fs.qtd), Na = v(R.N/R.fa.qtd), geral = R.mista || R.agua;      // uso misto ou vazão pela água medida: fórmula com a contribuição total
+  const Lf_ = q => v(R.L/q), lodo_ = q => v(R.lodo/q);
+  itens.push({t:"Tanque séptico (fossa séptica)", nbr:"NBR 17076/24 · Anexo A", html:`<div class="r-calc">
+      <div><em>Volume útil:</em> <b>V = 1.000 + N × (q × T + K × Lf)</b></div>${porUn(R.fs, "A.2: os 1.000 L se repetem em cada tanque")}
+      <div>${geral ? `V${R.fs.qtd>1?" por tanque":""} = 1.000 + Q × T + K × Σ(N × Lf) = 1.000 + ${Lf_(R.fs.qtd)} × ${v(R.fs.Tun)} + ${K} × ${lodo_(R.fs.qtd)}` : `V${R.fs.qtd>1?" por tanque":""} = 1.000 + ${Nf} × (${C} × ${v(R.fs.Tun)} + ${K} × ${Lf})`} = <b>${fmt(R.fs.Vun)} L</b>${R.fs.qtd>1?` · contribuição por tanque ${fmt(R.L/R.fs.qtd)} L/dia → T = ${v(R.fs.Tun)} dia (tabela A.1)`:""}</div>
+      <div>Verificação: V<sub>equip.</sub> = ${R.fs.mod?fmt(R.fs.mod.v):"—"} L ${R.fs.ok?"≥":"<"} V<sub>nec.</sub> = ${fmt(R.fs.Vun)} L${R.fs.qtd>1?" (cada tanque)":""}</div></div>${tabEquip(R.fs)}`});
+  itens.push({t:"Filtro anaeróbio", nbr:"NBR 17076/24 · Anexo D", html:`<div class="r-calc">
+      <div><em>Volume útil:</em> <b>Vu = Iv × N × q × T</b>, com Iv = 1,6 e T da tabela D.1 (temperatura média do mês mais frio ${colT})</div>${porUn(R.fa, "D.4")}
+      <div>${geral ? `Vu${R.fa.qtd>1?" por filtro":""} = 1,6 × Q × T = 1,6 × ${Lf_(R.fa.qtd)} × ${v(R.fa.Tun)}` : `Vu${R.fa.qtd>1?" por filtro":""} = 1,6 × ${Na} × ${C} × ${v(R.fa.Tun)}`} = <b>${fmt(R.fa.calc)} L</b>${R.fa.min ? ` → adotado o mínimo de <b>1.000 L</b> (D.2)` : ""}</div>
+      <div>Verificação: V<sub>equip.</sub> = ${R.fa.mod?fmt(R.fa.mod.v):"—"} L ${R.fa.ok?"≥":"<"} V<sub>nec.</sub> = ${fmt(R.fa.Vun)} L${R.fa.qtd>1?" (cada filtro)":""}</div></div>${tabEquip(R.fa)}`});
   let suHtml;
-  if(tp===4) suHtml = `<p>O efluente tratado do filtro anaeróbio será lançado na rede de águas pluviais, não havendo dimensionamento de unidade de infiltração no solo.</p>`;
+  if(tp===4) suHtml = `<p>O efluente tratado do filtro anaeróbio será lançado na rede de águas pluviais, não havendo dimensionamento de unidade de infiltração no solo. O lançamento em galeria de água pluvial depende de autorização e do atendimento aos requisitos ambientais locais (NBR 17076, 5.2.3.1).</p>`;
   else {
-    const d=m2(su.d), h=m2(su.h), l=m2(su.l);
-    const fA = tp===1 ? `A<sub>un</sub> = π × D² / 4 + π × D × h = π × ${d}² / 4 + π × ${d} × ${h}` : tp===2 ? `A<sub>un</sub> = B × L + 2 × h × (B + L) = ${d} × ${l} + 2 × ${h} × (${d} + ${l})` : `A<sub>un</sub> = B × L = ${d} × ${l}`;
-    suHtml = `<div class="r-calc"><div><em>Área de infiltração necessária:</em> <b>A = L / Ci</b></div><div>A = ${fmt(R.L)} / ${R.Ci} = <b>${fmt(su.Anec,2)} m²</b></div>
-      <div><em>Área útil por unidade:</em> ${fA} = <b>${fmt(su.Aun,2)} m²</b></div>
-      <div>A<sub>útil</sub> = ${su.n} × ${fmt(su.Aun,2)} = <b>${fmt(su.A,2)} m²</b> ${su.ok?"≥":"<"} ${fmt(su.Anec,2)} m²</div></div>
+    const d=m2(su.d), h=m2(su.h), l=m2(su.l), un = tp===3 ? "vala" : "sumidouro";
+    const fA = tp===1 ? `A<sub>un</sub> = π × D² / 4 + π × D × h = π × ${d}² / 4 + π × ${d} × ${h}` : tp===2 ? `A<sub>un</sub> = B × L + 2 × h × (B + L) = ${d} × ${l} + 2 × ${h} × (${d} + ${l})` : su.hv > 0 ? `A<sub>un</sub> = B × L + 2 × h × (B + L) = ${d} × ${l} + 2 × ${m2(su.hv)} × (${d} + ${l}) (fundo e laterais abaixo do tubo de distribuição, L.2-c)` : `A<sub>un</sub> = B × L = ${d} × ${l}`;
+    suHtml = `<div class="r-calc"><div><em>Área de infiltração necessária:</em> <b>A = Q<sub>projeto</sub> / T<sub>x.inf</sub></b> (${tp===3?"L.2 e ":"K.3 e "}Anexo N)</div>
+      <div>Taxa de infiltração: ${R.kPerc ? `ensaio de percolação K = ${fmt(R.kPerc)} min/m → ${R.txN1 ? `${v(R.txN1)} m³/m²·dia (tabela N.1)` : "fora da tabela N.1"}` : `sem ensaio; estimativa pelo tipo de solo (${esc(R.so.n)}) = ${v(R.Ci/1000)} m³/m²·dia, a confirmar por ensaio`}</div>
+      <div>A = ${v(R.L/1000)} m³/dia / ${R.Ci ? v(R.Ci/1000) : "—"} = <b>${isFinite(su.Anec) ? fmt(su.Anec,2) : "—"} m²</b></div>
+      <div><em>Área útil por unidade</em> (lateral abaixo do tubo de entrada mais o fundo): ${fA} = <b>${fmt(su.Aun,2)} m²</b></div>
+      <div>${su.alt ? `Uso alternado (${tp===3?"L.3.5":"K.3.1.8"}): ${su.n} unidade(s), 1 em descanso → área em uso = ${su.emUso} × ${fmt(su.Aun,2)}` : `Sem alternância: área em uso = ${su.n} × ${fmt(su.Aun,2)}`} = <b>${fmt(su.Aop,2)} m²</b> ${su.okArea?"≥":"<"} ${isFinite(su.Anec) ? fmt(su.Anec,2) : "—"} m²</div>
+      ${su.falhas.map(t=>`<div>✗ ${esc(t)}</div>`).join("")}${su.avisos.map(t=>`<div>⚠ ${esc(t)}</div>`).join("")}</div>
       <table class="r-t"><thead><tr><th>Unidade</th><th class="c">Qtd.</th>${tp<3?`<th class="n">Prof. útil h (m)</th>`:""}<th class="n">${tp===1?"Diâmetro D":"Largura B"} (m)</th>
-      ${tp>1?`<th class="n">Comprimento L (m)</th>`:""}${su.vol!=null?`<th class="n">Vol. útil total (L)</th>`:""}<th class="n">Área útil (m²)</th><th class="c">Verificação</th></tr></thead>
+      ${tp>1?`<th class="n">Comprimento L (m)</th>`:""}${su.vol!=null?`<th class="n">Vol. útil total (L)</th>`:""}<th class="n">Área em uso (m²)</th><th class="c">Verificação</th></tr></thead>
       <tbody><tr><td>${nomeSu}</td><td class="c">${su.n}</td>${tp<3?`<td class="n">${h}</td>`:""}<td class="n">${d}</td>${tp>1?`<td class="n">${l}</td>`:""}
-      ${su.vol!=null?`<td class="n">${fmt(su.vol)}</td>`:""}<td class="n">${fmt(su.A,2)}</td><td class="c">${sitTxt(su.ok)}</td></tr></tbody></table>`;
+      ${su.vol!=null?`<td class="n">${fmt(su.vol)}</td>`:""}<td class="n">${fmt(su.Aop,2)}</td><td class="c">${sitTxt(su.ok)}</td></tr></tbody></table>`;
   }
-  itens.push({t:nomeSu, nbr: tp===4?"":"NBR 13969/97", html:suHtml});
+  itens.push({t:nomeSu, nbr: tp===4?"":`NBR 17076/24 · Anexo ${tp===3?"L":"K"}`, html:suHtml});
   const res = [];
   if(R.cg.on) res.push(["Caixa de gordura", `${fmt(R.cg.Vnec)} L`, R.cg.mod?`${R.cg.qtd} × ${R.cg.nome} L`:"—", `${R.cg.mod?fmt(R.cg.Veq):"—"} L`, R.cg.ok]);
   res.push(["Tanque séptico", `${fmt(R.fs.Vnec)} L`, R.fs.mod?`${R.fs.qtd} × ${R.fs.nome} L`:"—", `${R.fs.mod?fmt(R.fs.Veq):"—"} L`, R.fs.ok]);
   res.push(["Filtro anaeróbio", `${fmt(R.fa.Vnec)} L`, R.fa.mod?`${R.fa.qtd} × ${R.fa.nome} L`:"—", `${R.fa.mod?fmt(R.fa.Veq):"—"} L`, R.fa.ok]);
-  if(tp<4) res.push([nomeSu, `${fmt(su.Anec,2)} m²`, `${su.n} unidade(s)`, `${fmt(su.A,2)} m²`, su.ok]);
+  if(tp<4) res.push([nomeSu, `${isFinite(su.Anec) ? fmt(su.Anec,2) : "—"} m²`, `${su.n} unidade(s)${su.alt ? ", uso alternado" : ""}`, `${fmt(su.Aop,2)} m² em uso`, su.ok]);
   const ok = res.every(l=>l[4]);
   const obs = ["Os volumes adotados correspondem aos volumes nominais dos equipamentos pré-fabricados indicados; as dimensões seguem o catálogo do fabricante.",
-    "O coeficiente de infiltração (Ci) foi adotado em função do tipo de solo informado e deve ser confirmado por ensaio de percolação no local da obra.",
+    R.kPerc ? "A taxa de infiltração vem do ensaio de percolação informado (NBR 17076, Anexo N, tabela N.1). Entre duas linhas da tabela foi usada a taxa da linha mais lenta, a favor da segurança; a linha de 120 min/m da norma traz 1,12 por erro de impressão e foi lida como 0,12 m³/m²·dia."
+      : "Não foi informado ensaio de percolação: a taxa de infiltração é uma estimativa pelo tipo de solo e deve ser confirmada por ensaio no local da obra, como pede a NBR 17076 (Anexos K, L e N).",
+    ...(tp<4 ? [tp===3 ? "Valas de infiltração: comprimento máximo de 30 m cada, no mínimo 2 m entre os eixos das valas paralelas, fundo a pelo menos 1,50 m acima do nível máximo do aquífero e uso alternado, com cada vala em operação por no máximo seis meses (NBR 17076, L.2, L.3.2 e L.3.5)."
+      : "Sumidouros: profundidade útil máxima de 3,5 m, diâmetro interno mínimo de 1,00 m, fundo a pelo menos 1,50 m acima do nível máximo do aquífero, 3,00 m entre as paredes dos poços e do sistema de tratamento, e uso alternado em prazo máximo de seis meses (NBR 17076, K.3)."] : []),
+    ...R.avisos.filter(t=>/campo de aplicação|fora da tabela/.test(t)),
+    "Distâncias horizontais mínimas do sistema de tratamento (NBR 17076, 5.1.2): 1,5 m dos limites do terreno, de construções e do ramal predial de água; 3,0 m das tubulações da rede pública de água; 15,0 m de poços freáticos e de corpos de água; 3,0 m de árvores com raízes que possam interferir; 3,0 m de sumidouros e valas de infiltração.",
     `Recomenda-se a remoção do lodo do tanque séptico a cada ${E.limpeza} ano${E.limpeza>1?"s":""}, conforme o intervalo de limpeza adotado no cálculo.`, ...linhasObs(E.obs)];
   const S2 = secoes(), sec = S2.sec;
   return `<div class="r">${relCarimbo("Sistema de tratamento de esgoto sanitário", E.doc, E.rev, "Instalações sanitárias")}
     ${sec("Identificação", relIdent(MREL))}
     ${sec("Objetivo", `<p>Apresentar o dimensionamento do sistema individual de tratamento de esgoto sanitário da edificação, composto por ${R.cg.on?"caixa de gordura, ":""}tanque séptico, filtro anaeróbio${tp<4?` e ${nomeSu.toLowerCase()} para disposição final do efluente`:", com lançamento do efluente tratado na rede de águas pluviais"}, em conformidade com as normas técnicas da ABNT.</p>`)}
-    ${sec("Normas de referência", `<ul class="r-normas"><li><b>ABNT NBR 7229/93</b><span>Projeto, construção e operação de sistemas de tanques sépticos</span></li>
-      <li><b>ABNT NBR 13969/97</b><span>Tanques sépticos: unidades de tratamento complementar e disposição final dos efluentes líquidos</span></li>
-      ${R.cg.on?`<li><b>ABNT NBR 8160/83</b><span>Instalações prediais de esgoto sanitário</span></li>`:""}</ul>`)}
-    ${sec("Dados de projeto", `<table class="r-t"><tbody>${td("Tipo de edificação", R.P.n)}${td("Número de contribuintes (N)", `${fmt(R.N)} ${R.P.u}`)}
-      ${td("Tipo de solo", R.so.n)}${td("Intervalo entre limpezas", `${E.limpeza} ano${E.limpeza>1?"s":""}`)}${td("Temperatura média ambiente", `${fmt(num(E.temp))} ºC`)}</tbody></table>`)}
+    ${sec("Normas de referência", `<ul class="r-normas"><li><b>ABNT NBR 17076:2024</b><span>Projeto de sistema de tratamento de esgoto de menor porte: requisitos (cancela e substitui a NBR 7229:1993 e a NBR 13969:1997)</span></li>
+      ${R.cg.on?`<li><b>ABNT NBR 8160:1999</b><span>Sistemas prediais de esgoto sanitário: projeto e execução</span></li>`:""}</ul>`)}
+    ${sec("Dados de projeto", `<table class="r-t"><tbody>${R.mista ? R.ocup.map((o, i)=>td(`Ocupação ${i+1}`, `${esc(o.P.n)}: ${fmt(o.N)} ${o.P.u} × ${fmt(o.P.c)} L = ${fmt(o.N*o.P.c)} L/dia · lodo fresco ${fmt(o.N*o.P.lf,1)} L/dia`)).join("") : td("Tipo de edificação", R.P.n) + td("Número de contribuintes (N)", `${fmt(R.N)} ${R.P.u}`)}
+      ${R.agua ? td("Consumo médio de água medido", `${fmt(num(E.agua))} L/dia × ${fmt(R.aguaPct)} % = ${fmt(R.agua)} L/dia de esgoto (NBR 17076, 5.11.3-b; histórico de pelo menos 1 ano)`) : ""}
+      ${td("Tipo de solo", R.so.n)}${td("Intervalo entre limpezas", `${E.limpeza} ano${E.limpeza>1?"s":""}`)}${td("Temperatura média do mês mais frio", `${fmt(num(E.temp))} ºC`)}${td("Ensaio de percolação", R.kPerc ? `${fmt(R.kPerc)} min/m` : "não informado")}</tbody></table>`)}
     ${sec("Parâmetros de cálculo", `<table class="r-t"><thead><tr><th>Parâmetro</th><th class="c">Símbolo</th><th class="n">Valor</th><th>Unidade</th><th>Referência</th></tr></thead><tbody>
-      <tr><td>Contribuição diária de esgoto</td><td class="c">C</td><td class="n">${fmt(R.C)}</td><td>L/${R.P.s}·dia</td><td>NBR 7229, Tabela 1</td></tr>
-      <tr><td>Contribuição de lodo fresco</td><td class="c">Lf</td><td class="n">${fmt(R.Lf,2)}</td><td>L/${R.P.s}·dia</td><td>NBR 7229, Tabela 1</td></tr>
-      <tr><td>Contribuição diária total (N × C)</td><td class="c">L</td><td class="n">${fmt(R.L)}</td><td>L/dia</td><td>${N} × ${C}</td></tr>
-      <tr><td>Período de detenção</td><td class="c">T</td><td class="n">${fmt(R.T,2)}</td><td>dia</td><td>NBR 7229, Tabela 2</td></tr>
-      <tr><td>Taxa de acumulação total de lodo</td><td class="c">K</td><td class="n">${fmt(R.K)}</td><td>dias</td><td>NBR 7229, Tabela 3</td></tr>
-      <tr><td>Coeficiente de infiltração</td><td class="c">Ci</td><td class="n">${fmt(R.Ci)}</td><td>L/m²·dia</td><td>Tipo de solo adotado</td></tr></tbody></table>`)}
+      <tr><td>Contribuição diária de esgoto</td><td class="c">C</td><td class="n">${fmt(R.C)}</td><td>L/${R.P.s}·dia</td><td>NBR 17076, Tabela 1</td></tr>
+      <tr><td>Contribuição de lodo fresco</td><td class="c">Lf</td><td class="n">${fmt(R.Lf,2)}</td><td>L/${R.P.s}·dia</td><td>NBR 17076, Tabela 1</td></tr>
+      <tr><td>Contribuição diária total</td><td class="c">Q</td><td class="n">${fmt(R.L)}</td><td>L/dia</td><td>${R.agua ? `${fmt(R.aguaPct)} % do consumo de água medido (pela tabela 1 seriam ${fmt(R.Lcalc)} L/dia)` : R.mista ? "Soma das ocupações (5.11.3-c)" : `${N} × ${C}`}</td></tr>
+      <tr><td>Período de detenção no tanque séptico</td><td class="c">T</td><td class="n">${fmt(R.T,2)}</td><td>dia</td><td>NBR 17076, Tabela A.1</td></tr>
+      <tr><td>Tempo de detenção no filtro anaeróbio</td><td class="c">T</td><td class="n">${fmt(R.TF,2)}</td><td>dia</td><td>NBR 17076, Tabela D.1 (${colT})</td></tr>
+      <tr><td>Taxa de acumulação total de lodo</td><td class="c">K</td><td class="n">${fmt(R.K)}</td><td>dias</td><td>NBR 17076, Tabela A.2</td></tr>
+      <tr><td>Taxa de infiltração</td><td class="c">T<sub>x.inf</sub></td><td class="n">${R.Ci ? fmt(R.Ci) : "—"}</td><td>L/m²·dia</td><td>${R.kPerc ? "NBR 17076, Tabela N.1 (ensaio)" : "Estimativa pelo tipo de solo"}</td></tr></tbody></table>`)}
     ${sec("Dimensionamento", itens.map((x,i)=>`<div class="r-sub"><h3>${S2.atual()}.${i+1} ${x.t}${x.nbr?`<span>${x.nbr}</span>`:""}</h3>${x.html}</div>`).join(""))}
     ${sec("Quadro-resumo", `<div class="r-resumo"><table class="r-t"><thead><tr><th>Unidade</th><th class="n">Necessário</th><th>Adotado</th><th class="n">Capacidade</th><th class="c">Situação</th></tr></thead><tbody>
       ${res.map(l=>`<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td>${l[2]}</td><td class="n">${l[3]}</td><td class="c">${sitTxt(l[4])}</td></tr>`).join("")}
@@ -3367,6 +3470,18 @@ function ligar(){
   $("limpeza").addEventListener("change", e=>{ E().limpeza=+e.target.value; renderTudo(); });
   $("n").addEventListener("input", e=>{ E().n=e.target.value; renderTudo(); });
   $("temp").addEventListener("input", e=>{ E().temp=e.target.value; renderTudo(); });
+  $("perc").addEventListener("input", e=>{ E().perc=e.target.value; renderTudo(); });
+  $("agua").addEventListener("input", e=>{ E().agua=e.target.value; renderTudo(); });
+  $("agua-pct").addEventListener("input", e=>{ E().aguaPct=e.target.value; renderTudo(); });
+  $("su-hv").addEventListener("input", e=>{ E().su.hv=e.target.value; renderTudo(); });
+  $("cg-crit").addEventListener("change", e=>{ E().cg.crit=e.target.value; E().cg.modelo="auto"; renderTudo(); });
+  $("cg-coz").addEventListener("input", e=>{ E().cg.coz=e.target.value; renderTudo(); });
+  $("esg-mistas").addEventListener("click", e=>{ const ms = E().mistas = E().mistas || [];
+    if(e.target.closest("[data-madd]")){ ms.push({predio:6, n:""}); $("esg-mistas").dataset.n = ""; renderTudo(); }
+    else if(e.target.closest("[data-mrem]")){ ms.splice(+e.target.closest("[data-mi]").dataset.mi, 1); $("esg-mistas").dataset.n = ""; renderTudo(); } });
+  $("esg-mistas").addEventListener("input", e=>{ const l = e.target.closest("[data-mi]"), k = e.target.dataset.mk; if(!l || !k) return; const m = (E().mistas||[])[+l.dataset.mi]; if(!m) return;
+    m[k] = k==="predio" ? +e.target.value : e.target.value; if(k==="predio") $("esg-mistas").dataset.n = ""; renderTudo(); });
+  $("su-alt").addEventListener("change", e=>{ E().su.alt=e.target.checked; renderTudo(); });
   $("cg-on").addEventListener("change", e=>{ E().cg.on=e.target.checked; renderTudo(); });
   for(const k of ["cg","fs","fa"]){
     $(k+"-modelo").addEventListener("change", e=>{ E()[k].modelo=e.target.value; renderTudo(); });
@@ -12265,7 +12380,7 @@ function rodarConferencia(){
   return out;
 }
 // resultados de referência (Light pelo RECON-BT 2026 desde 27/11/2026, Enel RJ com tipos de fornecimento da GRI-0017): qualquer diferença aparece em vermelho
-const CONF_ESPERADO = ["fa805cf2·67", "b30cfb0d·67", "3bad3456·25", "6ba33c85·747", "382473e8·24", "23360887·99", "cb25657d·112", "d1c1ce30·112", "7661dcfc·46", "540b1a9c·46", "5255e824·168", "0ca089dc·177", "fe654dbd·323", "b49661d5·201", "2cf2e5c4·206", "1215a8fc·117", "da227538·131", "0dac4058·90", "65052431·590", "0f682af4·139", "709147bb·141", "c66763f6·291", "2eb0a66b·288", "b1c35403·536", "7799a648·628", "c85c4e45·344", "5d40a4db·352", "f47d1776·378", "9dc85e50·75", "101b73d9·75", "d0666d35·75", "ee60dc25·75", "06d4837a·108", "c1ef22ce·128", "9f68c7a7·132", "0d70e7e7·305", "0d929ff9·173", "c4a000a0·221", "ef7ee1d8·34", "7bfec2c9·34"];
+const CONF_ESPERADO = ["1f023b78·92", "b1993237·92", "3bad3456·25", "6ba33c85·747", "382473e8·24", "23360887·99", "cb25657d·112", "d1c1ce30·112", "7661dcfc·46", "540b1a9c·46", "5255e824·168", "0ca089dc·177", "fe654dbd·323", "b49661d5·201", "2cf2e5c4·206", "1215a8fc·117", "da227538·131", "0dac4058·90", "65052431·590", "0f682af4·139", "709147bb·141", "c66763f6·291", "2eb0a66b·288", "b1c35403·536", "7799a648·628", "c85c4e45·344", "5d40a4db·352", "f47d1776·378", "9dc85e50·75", "101b73d9·75", "d0666d35·75", "ee60dc25·75", "06d4837a·108", "c1ef22ce·128", "9f68c7a7·132", "0d70e7e7·305", "0d929ff9·173", "c4a000a0·221", "ef7ee1d8·34", "7bfec2c9·34"];
 function renderConferencia(rodar){
   const el = $("conf-res"); if(!el) return;
   if(!rodar){ el.innerHTML = `<p class="fonte">Clique em <b>Conferir agora</b> para refazer ${CONF_CASOS.length} casos de teste (exemplos das normas e obras de teste) e comparar com os resultados de referência.</p>`; return; }
@@ -12385,7 +12500,7 @@ function ligarLivre(){
 
 /* ---------- Início ---------- */
 $("predio").innerHTML = PREDIOS.map((p,i)=>`<option value="${i}">${p.n}</option>`).join("");
-$("solo").innerHTML = SOLOS.map((s,i)=>`<option value="${i}">${s.n} (Ci ${s.ci} L/m²·dia)</option>`).join("");
+$("solo").innerHTML = SOLOS.map((s,i)=>`<option value="${i}">${s.n} (estimativa ${s.ci} L/m²·dia)</option>`).join("");
 preencherTudo();
 ligar();
 ligarPluvial();
@@ -12463,9 +12578,11 @@ if(EMBUTIDO){
     _ponteAckVisto = true; _ponteAckSeq = Math.max(_ponteAckSeq, m.seq||0); if(typeof salvoAck === "function") salvoAck(m); });
   var _salvarOriginal = salvar; salvar = function(){ _salvarOriginal(); ponteAvisarSalvo(); };
   window.addEventListener("message", function(e){ var msg=e.data; if(!msg||msg.tipo!=="carregar-dimensionamento") return;
+    var modNaTela = S.modulo;   // a planilha que está aberta na tela continua sendo a ativa (antes, a impressão saía da última planilha salva)
     S = migrar(msg.dados || estadoNovo()); S.obra.cliente = msg.clienteNome||""; S.obra.clienteIdExterno = msg.clienteId||"";
+    if(modNaTela) S.modulo = modNaTela;
     if(!S.obra.endereco && msg.enderecoCliente){ S.obra.endereco = msg.enderecoCliente; }
-    preencherTudo(); renderLateralObra(); _pontePronta = true; mMostrarDisciplinas(); try{ tarefaOrigemBarra(); }catch(er){} });
+    preencherTudo(); try{ trocarModulo(S.modulo); resumo(); }catch(er){} renderLateralObra(); _pontePronta = true; mMostrarDisciplinas(); try{ tarefaOrigemBarra(); }catch(er){} });
   function nomePDFPainel(){
     var plan = (NOME_MOD[S.modulo] || "Dimensionamento").replace(/\s*·\s*/g, " - ");
     var cli = (S.obra.cliente || "").trim();
