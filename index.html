@@ -660,6 +660,10 @@
   .ci-opc{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0;}
   .ci-opc > label{display:flex; align-items:center; gap:6px; font-size:12.5px; flex:1; min-width:0; margin:0; cursor:pointer;}
   .ci-grupo{margin:4px 0 10px;}
+  .ci-cola-zona{margin-top:6px; padding:10px 12px; border:1.5px dashed var(--border); border-radius:6px; font-size:12px; color:var(--ink-soft); cursor:pointer; outline:none;}
+  .ci-cola-zona:hover{border-color:var(--blue);}
+  .ci-cola-zona:focus{border-color:var(--blue); border-style:solid; background:var(--paper); color:var(--ink);}
+  .ci-cola-zona:focus::after{content:" — pronto, pode colar";font-weight:600;}
   .ci-opc.com-det{flex-wrap:wrap;}
   .ci-opc.com-det > label{flex:0 1 auto;}
   .ci-det{flex:1 1 220px; align-items:center; gap:6px; flex-wrap:wrap; min-width:0;}
@@ -5604,7 +5608,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         '<textarea id="ci_'+sec.chave+'_obs" rows="5" style="width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:\'IBM Plex Sans\',sans-serif; resize:vertical;">'+escapeHtml(dadosSec.obs||'')+'</textarea>'+
         '<div style="margin-top:8px;"><label>Fotos</label><div id="ciFotos_'+sec.chave+'" class="anexos-area"></div>'+
         '<button type="button" class="btn small secondary btn-add-foto-ci" data-secao="'+sec.chave+'">📷 Adicionar foto</button>'+
-        ' <span class="hint" style="font-size:11px;">ou clique aqui e cole (Ctrl+V) um print</span>'+
+        ' <button type="button" class="btn small secondary btn-colar-ci" data-secao="'+sec.chave+'">📋 Colar imagem copiada</button>'+
+        '<div class="ci-cola-zona" tabindex="0" data-secao="'+sec.chave+'">ou clique aqui e aperte <b>Ctrl+V</b> para colar o print</div>'+
         '<input type="file" class="ci-foto-input" data-secao="'+sec.chave+'" accept="image/*" multiple style="display:none">'+
         '</div>'+
         '</div>'+
@@ -5730,6 +5735,41 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       });
     });
 
+    // Colar imagem: botão (lê a área de transferência direto) e uma área clicável que recebe o Ctrl+V
+    function colarNaSecao(sk, arquivo){
+      redimensionarImagem(arquivo, 900, 0.72, function(dataUrl){
+        fotosPorSecao[sk].push({ url: dataUrl, legenda: '' }); renderFotosPreviewSecao(sk);
+        var sec = CONSIDERACAO_ESQUEMA.filter(function(x){ return x.chave === sk; })[0]; avisar('Foto colada em ' + (sec ? sec.titulo : sk) + '.');
+      });
+    }
+    box.querySelectorAll('.btn-colar-ci').forEach(function(btn){
+      btn.onclick = async function(){
+        var sk = btn.getAttribute('data-secao'), zona = box.querySelector('.ci-cola-zona[data-secao="'+sk+'"]');
+        try{
+          var itens = await navigator.clipboard.read(), achou = false;
+          for(var i = 0; i < itens.length && !achou; i++){
+            var tipo = itens[i].types.filter(function(t){ return t.indexOf('image/') === 0; })[0];
+            if(tipo){ achou = true; var blob = await itens[i].getType(tipo); colarNaSecao(sk, new File([blob], 'colada.png', { type: tipo })); }
+          }
+          if(!achou) avisar('Não há imagem copiada. Tire o print (ou copie a imagem) e tente de novo.');
+        }catch(e){
+          if(zona) zona.focus();
+          avisar('O navegador não deixou ler a área de transferência. A área ao lado já está selecionada: aperte Ctrl+V.');
+        }
+      };
+    });
+    box.querySelectorAll('.ci-cola-zona').forEach(function(zona){
+      zona.addEventListener('paste', function(e){
+        var its = (e.clipboardData || {}).items || [];
+        for(var i = 0; i < its.length; i++){
+          if(its[i].type && its[i].type.indexOf('image') !== -1){
+            var arq = its[i].getAsFile();
+            if(arq){ e.preventDefault(); e.stopPropagation(); colarNaSecao(zona.getAttribute('data-secao'), arq); return; }
+          }
+        }
+        e.stopPropagation(); avisar('O que está copiado não é uma imagem.');
+      });
+    });
     box.querySelectorAll('.btn-add-foto-ci').forEach(function(btn){
       btn.onclick = function(){ box.querySelector('.ci-foto-input[data-secao="'+btn.getAttribute('data-secao')+'"]').click(); };
     });
