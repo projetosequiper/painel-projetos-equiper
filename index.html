@@ -660,6 +660,10 @@
   .ci-opc{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0;}
   .ci-opc > label{display:flex; align-items:center; gap:6px; font-size:12.5px; flex:1; min-width:0; margin:0; cursor:pointer;}
   .ci-grupo{margin:4px 0 10px;}
+  .ci-nota{margin-top:8px;}
+  .ci-nota textarea{width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:inherit; resize:vertical; background:var(--sheet); color:var(--ink);}
+  .ci-nota.nova textarea{border:1.5px dashed #D9A400; background:#FFFBEA; color:#1C1C1E;}
+  .ci-oculto{display:none !important;}
   .ci-cola-zona{margin-top:6px; padding:10px 12px; border:1.5px dashed var(--border); border-radius:6px; font-size:12px; color:var(--ink-soft); cursor:pointer; outline:none;}
   .ci-cola-zona:hover{border-color:var(--blue);}
   .ci-cola-zona:focus{border-color:var(--blue); border-style:solid; background:var(--paper); color:var(--ink);}
@@ -1805,7 +1809,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var linhas = [];
     if(t.criadoPor){ linhas.push('Criada por <b>'+escapeHtml(nomeCanon(t.criadoPor))+'</b>'+(t.criadoEm ? ' em '+escapeHtml(fmtDate(t.criadoEm)) : '')); }
     (t.historico || []).slice(-3).reverse().forEach(function(h){
-      var d = new Date(h.em), quando = pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+      var d = new Date(h.em), quando = pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
       var f = function(v){ return h.campo === 'prazo' ? fmtDate(v) : (v || '—'); };
       linhas.push(escapeHtml(h.campo)+': '+escapeHtml(f(h.de))+' → '+escapeHtml(f(h.para))+' · '+escapeHtml(nomeCanon(h.por))+' · '+quando);
     });
@@ -2442,9 +2446,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'sistemaConforto', label:'Sistema de conforto', tipo:'select', opcoes:['não instalar','deixar previsão','com programador horário','com pulsador nos banheiros','com boiler elétrico de apoio']},
       {tipo:'titulo', label:'Sauna'},
       {chave:'saunaTipo', label:'Sauna', tipo:'select', opcoes:['Vapor','Seca','Não tem'], def:'Não tem'},
-      {chave:'saunaItens', tipo:'grupoCheck', opcoes:['caso não tenha ducha dentro e sendo vapor, colocar ducha higiênica dentro','ducha AF simples','Duchão AF','AF e AQ']},
-      {chave:'saunaOutro', label:'Outro', tipo:'texto'},
-      {chave:'localizacaoMaquinaSauna', label:'Localização da máquina de sauna', tipo:'texto'},
+      {chave:'saunaItens', tipo:'grupoCheck', opcoes:['caso não tenha ducha dentro e sendo vapor, colocar ducha higiênica dentro','ducha AF simples','Duchão AF','AF e AQ'], se:{campo:'saunaTipo', nao:['Não tem','']}},
+      {chave:'saunaOutro', label:'Outro', tipo:'texto', se:{campo:'saunaTipo', nao:['Não tem','']}},
+      {chave:'localizacaoMaquinaSauna', label:'Localização da máquina de sauna', tipo:'texto', se:{campo:'saunaTipo', nao:['Não tem','']}},
       {tipo:'titulo', label:'Ducha higiênica Manual'},
       {chave:'duchaSuiteMaster', label:'Suíte Master', tipo:'select', opcoes:['somente AF','AF e AQ ver modelos compatíveis']},
       {chave:'duchaBanheirosSociais', label:'Banheiros sociais', tipo:'select', opcoes:['somente AF','AF e AQ ver modelos compatíveis','idem'], def:'idem'},
@@ -5170,7 +5174,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           }) });
         }
       });
-      return { id:sec.chave, t:sec.titulo, nt: d.naoTera ? 1 : 0, bl:bl, obs:d.obs || '', fotos:ciFotosDe(d).map(function(f){ return { h:ciHash(f.url), lg:f.legenda || '', url:f.url }; }) };
+      return { id:sec.chave, t:sec.titulo, nt: d.naoTera ? 1 : 0, fp: (d.foraProposta && !d.naoTera) ? 1 : 0, bl:bl, obs:d.obs || '', notas:(d.notas || []).filter(function(n){ return n && n.t; }).map(function(n){ var o = { id:n.id, t:n.t, rev:n.rev || 0, data:n.data || '' }; if(n.o) o.o = n.o; return o; }), fotos:ciFotosDe(d).map(function(f){ return { h:ciHash(f.url), lg:f.legenda || '', url:f.url }; }) };
     });
     return { te: reg.tipoEdificacao || '', secs: secs };
   }
@@ -5181,13 +5185,14 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     function por(k, sec, s, r, v, extra){ mapa[k] = Object.assign({ k:k, sec:sec, s:s, r:r, v:v }, extra || {}); ordem.push(k); }
     por('_.tipoEdificacao', '_', 'Dados gerais', 'Tipo de edificação', m.te || '');
     (m.secs || []).forEach(function(s){
-      por(s.id + '.naoTera', s.id, s.t, 'Esta disciplina no projeto', s.nt ? 'não terá' : 'terá', { nt:1 });
+      por(s.id + '.naoTera', s.id, s.t, (s.fp ? 'Disciplina fora da proposta — verificar a proposta do cliente' : 'Esta disciplina no projeto'), s.nt ? 'não terá' : 'terá', { nt:1 });
       (s.bl || []).forEach(function(b){
         if(b.b === 'c') por(b.k, s.id, s.t, (b.g ? b.g + ' — ' : '') + b.r, b.v || '');
         else if(b.b === 'i') por(b.k, s.id, s.t, b.r, b.m ? ('sim' + (b.q ? ' (quantidade ' + b.q + ')' : '') + (b.d ? ' — ' + b.d : '')) : '');
         else if(b.b === 't') b.linhas.forEach(function(l){ por(l.k, s.id, s.t, b.t + ' — ' + l.r, b.cols.filter(function(c, i){ return l.m[i]; }).join(', ')); });
       });
       por(s.id + '.obs', s.id, s.t, 'Observações', s.obs || '');
+      (s.notas || []).forEach(function(n){ por(s.id + '.nota:' + n.id, s.id, s.t, 'Observação nova', n.t || ''); });
       por(s.id + '.fotos', s.id, s.t, 'Fotos', (s.fotos || []).map(function(f){ return f.h + ':' + f.lg; }).join('|'), { fotos:s.fotos || [] });
     });
     return { mapa: mapa, ordem: ordem };
@@ -5607,6 +5612,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         '<div class="ci-extra">'+
         '<div class="ci-campo-topo" style="margin-top:10px;"><label for="ci_'+sec.chave+'_obs">Obs.</label>'+ciVqHtml('ci_'+sec.chave+'_obs', sec.chave+'.obs', verifBase)+'</div>'+
         '<textarea id="ci_'+sec.chave+'_obs" rows="5" style="width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:\'IBM Plex Sans\',sans-serif; resize:vertical;">'+escapeHtml(dadosSec.obs||'')+'</textarea>'+
+        (dadosSec.notas || []).map(function(n){ return '<div class="ci-nota"><label for="ci_'+sec.chave+'_nota_'+n.id+'">Obs. acrescentada na '+escapeHtml(ciRotVersao(n.rev || 0))+(n.data ? ' ('+escapeHtml(fmtDate(n.data))+')' : '')+'</label><textarea id="ci_'+sec.chave+'_nota_'+n.id+'" rows="2">'+escapeHtml(n.t || '')+'</textarea></div>'; }).join('')+
+        (existente ? '<div class="ci-nota nova"><label for="ci_'+sec.chave+'_notanova">＋ Nova observação'+(modo === 'revisao' ? ' desta reunião' : '')+' <span style="font-weight:400;">— só ela aparece como alteração; a Obs. acima fica como está</span></label><textarea id="ci_'+sec.chave+'_notanova" rows="2" placeholder="Escreva aqui o que foi acrescentado"></textarea></div>' : '')+
         '<div style="margin-top:8px;"><label>Fotos</label><div id="ciFotos_'+sec.chave+'" class="anexos-area"></div>'+
         '<button type="button" class="btn small secondary btn-add-foto-ci" data-secao="'+sec.chave+'">📷 Adicionar foto</button>'+
         ' <button type="button" class="btn small secondary btn-colar-ci" data-secao="'+sec.chave+'">📋 Colar imagem copiada</button>'+
@@ -5714,6 +5721,16 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         if(conteudo) conteudo.style.display = chk.checked ? 'none' : 'block';
         if(bloco) bloco.classList.toggle('desativada', chk.checked);
       });
+      chk.addEventListener('change', function(e){
+        // a pessoa desmarcou "não terá" numa disciplina que não está na proposta: passa a valer, com o lembrete de conferir a proposta
+        if(!e.isTrusted) return;
+        var secaoChave = chk.getAttribute('data-secao'), bloco = box.querySelector('[data-secao-bloco="'+secaoChave+'"]'), vq = document.getElementById('vq_ci_'+secaoChave+'_naotera');
+        chk.__auto = false;
+        if(!chk.checked && bloco && bloco.classList.contains('fora')){
+          if(vq) vq.checked = true;
+          avisar('Esta disciplina não está na proposta do cliente. Ela passa a fazer parte do documento, com o lembrete "verificar a proposta do cliente".');
+        } else if(chk.checked && vq && bloco && bloco.classList.contains('fora')){ vq.checked = false; }
+      });
     });
     box.querySelectorAll('[data-qtd-alvo]').forEach(function(chk){
       chk.addEventListener('change', function(){
@@ -5736,6 +5753,25 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       });
     });
 
+    // Itens que só fazem sentido conforme outro campo (se:{campo, nao:[valores]}): somem quando o campo está em um dos valores "nao"
+    function depEscondido(sec, campo){
+      if(!campo.se) return false;
+      var el = document.getElementById('ci_'+sec.chave+'_'+campo.se.campo);
+      return !!el && campo.se.nao.indexOf(el.value) !== -1;
+    }
+    function aplicarDependenciasCI(){
+      CONSIDERACAO_ESQUEMA.forEach(function(sec){ sec.campos.forEach(function(campo){
+        if(!campo.se) return;
+        var id = 'ci_'+sec.chave+'_'+campo.chave, el = document.getElementById(campo.tipo === 'grupoCheck' ? id+'_0' : id);
+        var cx = el && el.closest(campo.tipo === 'grupoCheck' ? '.ci-grupo' : (campo.tipo === 'check' ? '.ci-opc' : '.ci-campo'));
+        if(cx) cx.classList.toggle('ci-oculto', depEscondido(sec, campo));
+      }); });
+    }
+    CONSIDERACAO_ESQUEMA.forEach(function(sec){ sec.campos.forEach(function(campo){
+      if(!campo.se) return; var ctl = document.getElementById('ci_'+sec.chave+'_'+campo.se.campo);
+      if(ctl && !ctl.__dep){ ctl.__dep = true; ctl.addEventListener('change', aplicarDependenciasCI); }
+    }); });
+    aplicarDependenciasCI();
     // Colar imagem: botão (lê a área de transferência direto) e uma área clicável que recebe o Ctrl+V
     function colarNaSecao(sk, arquivo){
       redimensionarImagem(arquivo, 900, 0.72, function(dataUrl){
@@ -5817,6 +5853,12 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       box.querySelectorAll('[data-secao-bloco]').forEach(function(bl){
         var sk = bl.getAttribute('data-secao-bloco'), fora = sabe && dentro[sk] === false;
         bl.classList.toggle('fora', fora); if(!fora) bl.classList.remove('aberta');
+        // documento novo: o que não está na proposta já começa como "não terá" (dá para abrir e desmarcar)
+        var chkNt = document.getElementById('ci_'+sk+'_naotera');
+        if(modo === 'novo' && chkNt){
+          if(fora && !chkNt.checked){ chkNt.checked = true; chkNt.__auto = true; chkNt.dispatchEvent(new Event('change', { bubbles:true })); }
+          else if(!fora && chkNt.checked && chkNt.__auto){ chkNt.checked = false; chkNt.__auto = false; chkNt.dispatchEvent(new Event('change', { bubbles:true })); }
+        }
         var chip = box.querySelector('[data-ci-ir="'+sk+'"]'); if(chip) chip.classList.toggle('fora', fora);
       });
     }
@@ -5931,6 +5973,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         sec.campos.forEach(function(campo){
           if(campo.tipo === 'titulo' || campo.tipo === 'nota') return;
           d[campo.chave] = coletarCampoConsideracao(sec.chave, campo);
+          if(depEscondido(sec, campo)) d[campo.chave] = campo.tipo === 'grupoCheck' ? campo.opcoes.map(function(){ return false; }) : (campo.tipo === 'check' ? false : '');
           var idC = 'ci_'+sec.chave+'_'+campo.chave;
           if(campo.obs){ var eo = document.getElementById(idC+'_obsc'); d[campo.chave+'Obs'] = eo ? eo.value.trim() : ''; }
           if(campo.detalhe){
@@ -5944,8 +5987,15 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           }
         });
         d.obs = document.getElementById('ci_'+sec.chave+'_obs').value.trim();
+        var notasAnt = (existente && existente.dados[sec.chave] && existente.dados[sec.chave].notas) || [], notas = [];
+        notasAnt.forEach(function(n){ var en = document.getElementById('ci_'+sec.chave+'_nota_'+n.id), tx = en ? en.value.trim() : (n.t || ''); if(tx) notas.push(Object.assign({}, n, { t: tx })); });
+        var eNova = document.getElementById('ci_'+sec.chave+'_notanova'), txNova = eNova ? eNova.value.trim() : '';
+        if(txNova) notas.push({ id: uid('n'), t: txNova, rev: (modo === 'revisao' ? revAtual + 1 : revAtual), data: document.getElementById('ciDataPreenchimento').value || todayISO(), por: nomeLogado() });
+        if(notas.length) d.notas = notas;
         d.fotos = fotosPorSecao[sec.chave].map(function(f){ return { url: f.url, legenda: f.legenda || '' }; });
         d.naoTera = !!document.getElementById('ci_'+sec.chave+'_naotera').checked;
+        var blF = box.querySelector('[data-secao-bloco="'+sec.chave+'"]');
+        if(blF && blF.classList.contains('fora') && !d.naoTera) d.foraProposta = true;
         dados[sec.chave] = d;
       });
       var participantes = {}; CI_PART.forEach(function(g){ participantes[g[0]] = document.getElementById(g[2]).value.trim(); if(CI_EMP.indexOf(g[0]) !== -1) participantes[g[0]+'Emp'] = document.getElementById(g[2]+'Emp').value.trim(); });
@@ -6102,6 +6152,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       });
       var kObs = s.id + '.obs', kFt = s.id + '.fotos';
       var obsHtml = mostra(kObs, !!s.obs) ? '<div class="eq-obs'+(mudK[kObs]?' mudou':'')+'"><span class="rot">Observações '+tags(kObs)+'</span><div class="txt">'+(s.obs ? escapeHtml(s.obs) : '<span class="eq-vazio">(em branco)</span>')+'</div>'+antes(kObs)+'</div>' : '';
+      (s.notas || []).forEach(function(n){ var kn = s.id + '.nota:' + n.id;
+        obsHtml += '<div class="eq-obs'+(mudK[kn]?' mudou':'')+'"><span class="rot">Observação acrescentada — '+escapeHtml(ciRotVersao(n.rev || 0))+(n.data ? ' · '+escapeHtml(fmtDate(n.data)) : '')+(n.o ? ' · '+escapeHtml(n.o) : '')+' '+tags(kn)+'</span><div class="txt">'+escapeHtml(n.t)+'</div>'+(mudK[kn] && mudK[kn].de ? antes(kn) : '')+'</div>'; });
       var fotos = (s.fotos || []).map(function(f){ return { url: f.url || urls[f.h] || '', lg: f.lg || '', nova: !!(mudK[kFt] && fotosAntes[s.id] && !fotosAntes[s.id][f.h]) }; });
       var fotosHtml = fotos.length ? '<div class="eq-fotos">'+fotos.map(function(f){
         return '<figure class="eq-foto"><div class="quadro">'+(f.url ? '<img src="'+f.url+'">' : '<span style="font-size:8pt;color:#6B6B6B;">foto não disponível</span>')+'</div>'+((f.lg || f.nova) ? '<figcaption>'+(f.nova ? '<span class="eq-tag rev">nova</span> ' : '')+escapeHtml(f.lg)+'</figcaption>' : '')+'</figure>';
@@ -6109,7 +6161,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       if(mudK[kFt] && !fotosHtml) fotosHtml = '<div class="eq-campo mudou"><span class="rot">Fotos</span><span class="val">'+escapeHtml(mudK[kFt].para)+' '+tags(kFt)+antes(kFt)+'</span></div>';
       else if(mudK[kFt]) fotosHtml = '<div class="eq-campo mudou"><span class="rot">Fotos</span><span class="val">'+escapeHtml(mudK[kFt].para)+' '+tags(kFt)+'</span></div>' + fotosHtml;
       if(!corpo && !obsHtml && !fotosHtml && !mudK[kNt] && !pend(kNt)) return '';
-      return '<div class="eq-secao"><h2>'+escapeHtml(s.t)+' '+tags(kNt)+'</h2>'+(mudK[kNt] ? '<div class="eq-campo item mudou"><span class="eq-marca"></span><span class="txt">Esta disciplina passou a fazer parte do projeto '+antes(kNt)+'</span></div>' : '')+(pend(kNt) ? '<div class="eq-campo item"><span class="eq-marca vazia"></span><span class="txt">Confirmar com o cliente se esta disciplina faz parte do projeto</span></div>' : '')+corpo+obsHtml+fotosHtml+'</div>';
+      return '<div class="eq-secao"><h2>'+escapeHtml(s.t)+' '+tags(kNt)+'</h2>'+(mudK[kNt] ? '<div class="eq-campo item mudou"><span class="eq-marca"></span><span class="txt">Esta disciplina passou a fazer parte do projeto '+antes(kNt)+'</span></div>' : '')+(pend(kNt) ? '<div class="eq-campo item"><span class="eq-marca vazia"></span><span class="txt">'+(s.fp ? '<b>Esta disciplina não está na proposta do cliente — verificar a proposta</b>' : 'Confirmar com o cliente se esta disciplina faz parte do projeto')+'</span></div>' : '')+corpo+obsHtml+fotosHtml+'</div>';
     }).join('');
 
     function celula(rotulo, valor, destaque, extra){
@@ -6193,6 +6245,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           (versoes.length > 1 ? '<span class="hint">'+(versoes.length - 1)+(versoes.length === 2 ? ' revisão' : ' revisões')+' — escolha uma versão para comparar</span>' : '')+'</div>'+
         '<div style="display:flex; gap:6px; flex-wrap:wrap;">'+
           (pode ? '<button class="btn small" id="btnCiRevisar">＋ Nova reunião</button>' : '')+
+          (pode ? '<button class="btn small secondary" id="btnCiInfo" title="Registrar uma informação que chegou por e-mail, WhatsApp ou telefone, sem abrir o formulário inteiro">✉️ Informação por e-mail / WhatsApp</button>' : '')+
           (pode && ciPodeContinuar(reg) ? '<button class="btn small secondary" id="btnCiContinuar">'+(atualN ? '✏️ Continuar preenchendo' : '✏️ Editar / continuar preenchendo')+'</button>' : '')+
           (pode && !modoDesenhista ? '<button class="btn small secondary" id="btnCiCorrigir" title="Corrigir um erro de digitação sem criar revisão (fica registrado)">Corrigir</button>' : '')+
           '<button class="btn small secondary" id="btnImprimirCI">🖨️ Imprimir / PDF</button><button class="btn small secondary" id="btnFecharPdfCI">Fechar</button>'+
@@ -6208,6 +6261,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var abrirForm = function(modo){ return async function(){ await ciRecarregar(); var at = ciAchar(reg.id) || reg; if((at.rev || 0) !== atualN || (at.salvoEm || '') !== (reg.salvoEm || '')){ avisar('Este documento foi atualizado por outra pessoa. Mostrando a versão mais recente.'); mostrarConsideracaoProjeto(at); return; } abrirFormConsideracaoInicial(reg.id, modo); }; };
     if(document.getElementById('btnCiRevisar')) document.getElementById('btnCiRevisar').onclick = abrirForm('revisao');
     if(document.getElementById('btnCiContinuar')) document.getElementById('btnCiContinuar').onclick = abrirForm('continuar');
+    if(document.getElementById('btnCiInfo')) document.getElementById('btnCiInfo').onclick = function(){ abrirInfoRapidaCI(reg.id); };
     if(document.getElementById('btnCiCorrigir')) document.getElementById('btnCiCorrigir').onclick = abrirForm('corrigir');
     if(document.getElementById('btnCiRevTarefas')) document.getElementById('btnCiRevTarefas').onclick = async function(){ await ciCriarTarefasRevisao(semRevisao); mostrarConsideracaoProjeto(ciAchar(reg.id) || reg, { rev: revVer }); };
     box.querySelectorAll('[data-ci-hist]').forEach(function(el){
@@ -6219,6 +6273,62 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       };
     });
     box.querySelectorAll('[data-ci-ok]').forEach(function(b){ b.onclick = function(){ ciMarcarVerificado(reg.id, b.getAttribute('data-ci-ok')); }; });
+  }
+  // Informação que chegou por e-mail / WhatsApp / telefone: entra como observação nova na disciplina escolhida e vira a próxima revisão
+  function abrirInfoRapidaCI(id){
+    var reg = ciAchar(id); if(!reg || reg.excluido || !podeEditarConsideracoes()) return;
+    var box = document.getElementById('diaModalBox'), revAtual = reg.rev || 0;
+    box.innerHTML = '<div class="hist-cab"><div><h3>✉️ Informação recebida — '+escapeHtml(reg.clienteNome || '')+'</h3><div style="font-size:11.5px;color:var(--ink-soft);margin-top:3px;">Entra como observação nova na disciplina escolhida. O documento passa a ser a '+escapeHtml(ciRotVersao(revAtual + 1))+' e quem está desenhando é avisado.</div></div></div>'+
+      '<div class="form-grid" style="margin-top:12px;">'+
+        '<div><label>Como chegou</label><select id="ciInfoCanal"><option value="wpp">WhatsApp</option><option value="email">E-mail</option><option value="telefone">Telefone</option></select></div>'+
+        '<div><label>Data</label><input type="date" id="ciInfoData" value="'+todayISO()+'"></div>'+
+        '<div><label>Disciplina</label><select id="ciInfoSec"><option value="">— Escolher —</option>'+CONSIDERACAO_ESQUEMA.map(function(sec){ return '<option value="'+sec.chave+'">'+escapeHtml(sec.titulo)+'</option>'; }).join('')+'</select></div>'+
+        '<div><label>Quem informou</label><input type="text" id="ciInfoQuem" placeholder="ex.: Arq. Paulo, o cliente…"></div>'+
+        '<div class="full"><label>Informação</label><textarea id="ciInfoTxt" rows="5" style="width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:inherit; resize:vertical;" placeholder="Cole ou escreva aqui o que foi informado"></textarea></div>'+
+      '</div>'+
+      '<div class="form-actions" style="margin-top:14px;"><button class="btn" id="ciInfoSalvar">Salvar como '+escapeHtml(ciRotVersao(revAtual + 1))+'</button><button class="btn secondary" id="ciInfoCancelar">Cancelar</button></div>';
+    try{ box.scrollTop = 0; }catch(e){}
+    document.getElementById('ciInfoCancelar').onclick = function(){ mostrarConsideracaoProjeto(ciAchar(id) || reg); };
+    var salvando = false;
+    document.getElementById('ciInfoSalvar').onclick = async function(){
+      if(salvando) return;
+      var sk = document.getElementById('ciInfoSec').value, txt = document.getElementById('ciInfoTxt').value.trim(), quem = document.getElementById('ciInfoQuem').value.trim();
+      var data = document.getElementById('ciInfoData').value, canal = document.getElementById('ciInfoCanal').value;
+      if(!sk){ avisar('Escolha a disciplina.'); return; }
+      if(!data){ avisar('Informe a data.'); return; }
+      if(!quem){ avisar('Informe quem passou a informação.'); return; }
+      if(!txt){ avisar('Escreva a informação.'); return; }
+      salvando = true;
+      try{
+        if(estaOnline()){
+          await ciRecarregar(true);
+          var srv = ciAchar(id);
+          if(!srv || srv.excluido){ await caixaAviso('Este documento foi excluído por outra pessoa.'); return; }
+          if((srv.salvoEm || '') !== (reg.salvoEm || '')){ reg = srv; revAtual = srv.rev || 0; }   // alguém salvou antes: acrescenta em cima da versão mais nova
+        }
+        var agora = new Date().toISOString(), eu = nomeLogado(), origem = ciLocalTxt({ tipo: canal }) + ' — ' + quem;
+        var dados = JSON.parse(JSON.stringify(reg.dados || {})); if(!dados[sk]) dados[sk] = {};
+        dados[sk].notas = (dados[sk].notas || []).concat([{ id: uid('n'), t: txt, rev: revAtual + 1, data: data, por: eu, o: origem }]);
+        if(dados[sk].naoTera){ if(!(await caixaConfirmar('Esta disciplina está marcada como "não terá". Salvar a informação mesmo assim? Ela fica guardada, mas a disciplina continua fora do documento.', { ok:'Salvar', cancelar:'Voltar' }))) return; }
+        var modAnt = ciModelo(reg), part = {}; CI_EMP.forEach(function(g){ if((reg.participantes || {})[g+'Emp']) part[g+'Emp'] = reg.participantes[g+'Emp']; }); part.equiper = eu;
+        var registro = Object.assign({}, reg, { dados: dados, participantes: part, dataPreenchimento: data, local: { tipo: canal, onde: '' }, nota: 'Informação recebida de ' + quem, autor: eu, salvoEm: agora, rev: revAtual + 1, corr: [], versoes: (reg.versoes || []).concat([ciFotografar(reg, modAnt)]) });
+        registro.mud = ciDiff(modAnt, ciModelo(registro));
+        if(!registro.mud.length){   // disciplina "não terá": a nota não aparece como mudança; registra sem subir a versão
+          registro = Object.assign({}, reg, { dados: dados, salvoEm: agora });
+        }
+        ciGuardarFotosAntigas(registro, reg);
+        ciGravar(registro); ciLidoEm = Date.now();
+        renderConsideracoesIniciaisLista();
+        mostrarConsideracaoProjeto(registro);
+        avisar(registro.mud && registro.rev === revAtual + 1 ? ciRotVersao(registro.rev) + ' salva.' : 'Informação guardada.');
+        if(registro.rev === revAtual + 1){
+          var res = await ciAvisarTarefas(registro, registro.mud, 'rev');
+          await ciDepoisDeAvisar(registro, res, 'rev');
+          if(ciVisao && ciVisao.id === registro.id && document.getElementById('ciDocRaiz')) mostrarConsideracaoProjeto(ciAchar(registro.id) || registro, { rev: ciVisao.rev });
+        }
+      } finally { salvando = false; }
+    };
+    setTimeout(function(){ var e = document.getElementById('ciInfoSec'); if(e) e.focus(); }, 30);
   }
   async function ciMarcarVerificado(id, k){
     if(!podeEditarConsideracoes()) return;
@@ -6853,7 +6963,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var nome = modoDesenhista ? nomeCurto(nomeProjetistaAtual) : nomeCurto(NOME_GERENTE);
     var kpi = function(n, txt, cls, acao){ return '<button type="button" class="hoje-kpi '+cls+'" data-acao="'+acao+'"><b>'+n+'</b><span>'+txt+'</span></button>'; };
     el.innerHTML =
-      '<div class="hoje-saud">'+saud+', '+escapeHtml(nome)+'<span class="mut"> · '+escapeHtml(new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' }))+'</span></div>'+
+      '<div class="hoje-saud">'+saud+', '+escapeHtml(nome)+'<span class="mut"> · '+escapeHtml(new Date().toLocaleDateString('pt-BR', { weekday:'long' })+', '+fmtDate(todayISO()))+'</span></div>'+
       '<div class="hoje-kpis">'+
         kpi(atras.length, 'atrasada'+(atras.length===1?'':'s'), atras.length?'r':'', 'atrasadas')+
         kpi(semana.length, 'vencem em 7 dias', semana.length?'a':'', 'semana')+
@@ -6863,11 +6973,11 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       '</div>'+
       '<div class="hoje-grade">'+
         '<div class="ficha-card"><h4>🔴 Atrasadas <span class="mut">'+atras.length+'</span></h4>'+(atras.length ? atras.slice(0,12).map(function(t){ var n = diasAtraso(t); return linhaT(t, '<span class="cli-tag r">'+n+' dia'+(n>1?'s':'')+'</span>'); }).join('') + (atras.length>12?'<div class="mut" style="margin-top:6px;">e mais '+(atras.length-12)+'…</div>':'') : '<div class="empty-hint">Nada atrasado. 👍</div>')+'</div>'+
-        '<div class="ficha-card"><h4>📅 Vencem em 7 dias <span class="mut">'+semana.length+'</span></h4>'+(semana.length ? semana.slice(0,12).map(function(t){ return linhaT(t, '<span class="cli-tag'+(t.prazo===hoje?' a':'')+'">'+(t.prazo===hoje?'hoje':escapeHtml(fmtDate(t.prazo).slice(0,5)))+'</span>'); }).join('') : '<div class="empty-hint">Nenhum prazo nos próximos 7 dias.</div>')+'</div>'+
+        '<div class="ficha-card"><h4>📅 Vencem em 7 dias <span class="mut">'+semana.length+'</span></h4>'+(semana.length ? semana.slice(0,12).map(function(t){ return linhaT(t, '<span class="cli-tag'+(t.prazo===hoje?' a':'')+'">'+(t.prazo===hoje?'hoje':escapeHtml(fmtDate(t.prazo)))+'</span>'); }).join('') : '<div class="empty-hint">Nenhum prazo nos próximos 7 dias.</div>')+'</div>'+
         '<div class="ficha-card"><h4>⏳ Aguardando o cliente <span class="mut">'+espera.length+'</span></h4>'+(espera.length ? espera.slice(0,12).map(function(x){ return linhaT(x.t, '<span class="mut">'+(x.dias===null?'':(x.dias===0?'desde hoje':'há '+x.dias+' dia'+(x.dias>1?'s':'')))+'</span>'); }).join('') : '<div class="empty-hint">Nada aguardando.</div>')+'</div>'+
         '<div class="ficha-card"><h4>🗓️ Agenda (7 dias)</h4>'+
-          (reunioes.length ? reunioes.map(function(r){ return '<div class="hoje-li"'+(r.feita?' style="opacity:.6;"':'')+'><span class="cli-tag">'+escapeHtml(fmtDate(r.data).slice(0,5))+(r.horario?' · '+escapeHtml(r.horario):'')+'</span><span'+(r.feita?' style="text-decoration:line-through;"':'')+'>'+(r.feita?'✓ ':'')+escapeHtml(r.descricao||'')+'</span></div>'; }).join('') : '')+
-          (ferias.length ? ferias.map(function(f){ return '<div class="hoje-li">'+dotHtml(f.responsavel)+'<span>'+escapeHtml(f.responsavel)+' de férias</span><span class="mut" style="margin-left:auto;">'+escapeHtml(fmtDate(f.inicio).slice(0,5))+' a '+escapeHtml(fmtDate(f.fim).slice(0,5))+'</span></div>'; }).join('') : '')+
+          (reunioes.length ? reunioes.map(function(r){ return '<div class="hoje-li"'+(r.feita?' style="opacity:.6;"':'')+'><span class="cli-tag">'+escapeHtml(fmtDate(r.data))+(r.horario?' · '+escapeHtml(r.horario):'')+'</span><span'+(r.feita?' style="text-decoration:line-through;"':'')+'>'+(r.feita?'✓ ':'')+escapeHtml(r.descricao||'')+'</span></div>'; }).join('') : '')+
+          (ferias.length ? ferias.map(function(f){ return '<div class="hoje-li">'+dotHtml(f.responsavel)+'<span>'+escapeHtml(f.responsavel)+' de férias</span><span class="mut" style="margin-left:auto;">'+escapeHtml(fmtDate(f.inicio))+' a '+escapeHtml(fmtDate(f.fim))+'</span></div>'; }).join('') : '')+
           (fq.length ? fq.map(function(t){ return linhaT(t, '<span class="cli-tag a">fechar quadro</span>'); }).join('') : '')+
           (!reunioes.length && !ferias.length && !fq.length ? '<div class="empty-hint">Nada marcado.</div>' : '')+
         '</div>'+
@@ -11090,7 +11200,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
   try{ window.matchMedia('(max-width:720px)').addEventListener('change', function(){ renderBoard(); }); }catch(e){}
   document.getElementById('btnAtualizar').onclick = function(){ loadAll(); };
   document.getElementById('btnBuscaGlobal').onclick = function(){ abrirBuscaGlobal(); };
-  var VERSAO_APP = 'v100';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
+  var VERSAO_APP = 'v104';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
   async function atualizarAppAgora(){
     try{
       if('serviceWorker' in navigator){ var regs = await navigator.serviceWorker.getRegistrations(); for(var i=0;i<regs.length;i++){ await regs[i].unregister(); } }
