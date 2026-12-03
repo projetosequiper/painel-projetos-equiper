@@ -3426,7 +3426,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           '<div class="linha-meio"><span class="disc-inline">'+escapeHtml(t.tipo)+'</span>'+
           (t.status==='Concluído' ? '<label class="mini-enviado" style="margin-left:6px;display:inline-flex;align-items:center;gap:3px;'+(t.enviado?'color:var(--green);':'color:var(--red);font-weight:600;')+'"><input type="checkbox" class="check-enviado-mini" '+(t.enviado?'checked':'')+'> '+(t.enviado?'Enviado':'Pendente')+'</label>' : '')+
           (t.status==='Concluído' ? '<label class="mini-comissao" style="margin-left:6px;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;'+(t.comissaoLiberada?'color:var(--green);':'color:var(--ink-soft);')+'"><input type="checkbox" class="check-comissao-mini" '+(t.comissaoLiberada?'checked':'')+'> '+(t.comissaoLiberada?'💰 comissão liberada':'💰 comissão pendente')+'</label>' : '')+
-          (t.status==='Fechar quadro' ? '<span style="margin-left:6px;font-weight:700;'+(t.quadroFechado?'color:var(--amber);':'color:var(--red);')+'">'+(t.quadroFechado?'⚠ QUADRO FECHADO':'Aguardando fechar quadro')+'</span>' : '')+
+          (t.status==='Fechar quadro' || (t.quadroFechado && t.status!=='Concluído') ? '<span style="margin-left:6px;font-weight:700;'+(t.quadroFechado?'color:var(--amber);':'color:var(--red);')+'">'+(t.quadroFechado?'⚠ QUADRO FECHADO':'Aguardando fechar quadro')+'</span>' : '')+
           '</div>'+
           ciAvisoCardHtml(t, true)+
           (obsLinha ? '<div class="linha-obs" title="'+escapeHtml(t.obs||'')+'">'+(t.status==='Em espera'?'⏳ ':'')+escapeHtml(obsLinha)+'</div>' : (t.status==='Em espera' ? '<div class="linha-obs">⏳ aguardando informação</div>' : ''))+
@@ -3483,7 +3483,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var tipoOptions = state.tipos.map(function(x){ return '<option value="'+escapeHtml(x)+'"'+(t.tipo===x?' selected':'')+'>'+escapeHtml(x)+'</option>'; }).join('');
     var respOptions = '<option value="">—</option>' + state.equipe.map(function(n){ return '<option value="'+escapeHtml(n)+'"'+(t.responsavel===n?' selected':'')+'>'+escapeHtml(n)+'</option>'; }).join('');
     card.innerHTML =
-      (t.status==='Fechar quadro' && t.quadroFechado ? '<div class="alerta-quadro-fechado">⚠ Quadro já fechado</div>' : '')+
+      (t.quadroFechado && t.status!=='Concluído' ? '<div class="alerta-quadro-fechado">⚠ Quadro já fechado</div>' : '')+
       '<div class="name"><span class="ver-hist" data-hist-pj="'+escapeHtml(t.projetoId)+'" title="Ver tudo o que foi feito neste cliente">'+escapeHtml(t.projetoNome)+'</span></div>'+
       ciAvisoCardHtml(t, false)+
       '<div class="rows">'+
@@ -4982,9 +4982,12 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
           if(!tAnx || !msg.texto){ responder(false, 'A tarefa de origem não existe mais.'); return; }
           var novoAnx = { id: uid('anx'), nome: msg.nome || 'dimensionamento.json', tipo: 'arquivo', dataUrl: dataUrlDeTexto(msg.texto), origem: 'dimensionamento', criadoEm: new Date().toISOString(), criadoPor: nomeAtor() };
           var snapAnx = JSON.parse(JSON.stringify(state.tarefas));
-          if(!tAnx.anexos) tAnx.anexos = []; tAnx.anexos.push(novoAnx); tAnx.quadroFechado = true; renderBoard();
-          aplicarNaTarefaTransacional(tAnx.id, function(tarefa){ if(!tarefa.anexos) tarefa.anexos = []; tarefa.anexos.push(novoAnx); tarefa.quadroFechado = true; }, snapAnx);
-          responder(true, novoAnx.nome + ' (tarefa marcada como Quadro fechado)');
+          // quadro fechado: a tarefa que estava em "Fechar quadro" volta para "A fazer" (mesmo responsável e prazo), mantendo a marca
+          var paraAFazer = function(tarefa){ if(tarefa.status === 'Fechar quadro'){ aplicarStatus(tarefa, 'A fazer'); delete tarefa.ordem; } };
+          var foiAFazer = tAnx.status === 'Fechar quadro';
+          if(!tAnx.anexos) tAnx.anexos = []; tAnx.anexos.push(novoAnx); tAnx.quadroFechado = true; paraAFazer(tAnx); if(foiAFazer) reindexAtivos(); renderBoard();
+          aplicarNaTarefaTransacional(tAnx.id, function(tarefa){ if(!tarefa.anexos) tarefa.anexos = []; tarefa.anexos.push(novoAnx); tarefa.quadroFechado = true; paraAFazer(tarefa); }, snapAnx);
+          responder(true, novoAnx.nome + ' (tarefa marcada como Quadro fechado' + (foiAFazer ? ' e movida para A fazer' : '') + ')');
         } else if(msg.tipo === 'dimensionamento-salvo'){
           if(!msg.clienteId) return;
           var seqSalvo = msg.seq, origemSalvo = e.source;
@@ -11277,7 +11280,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
   try{ window.matchMedia('(max-width:720px)').addEventListener('change', function(){ renderBoard(); }); }catch(e){}
   document.getElementById('btnAtualizar').onclick = function(){ loadAll(); };
   document.getElementById('btnBuscaGlobal').onclick = function(){ abrirBuscaGlobal(); };
-  var VERSAO_APP = 'v107';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
+  var VERSAO_APP = 'v108';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
   async function atualizarAppAgora(){
     try{
       if('serviceWorker' in navigator){ var regs = await navigator.serviceWorker.getRegistrations(); for(var i=0;i<regs.length;i++){ await regs[i].unregister(); } }
