@@ -660,6 +660,8 @@
   .ci-opc{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0;}
   .ci-opc > label{display:flex; align-items:center; gap:6px; font-size:12.5px; flex:1; min-width:0; margin:0; cursor:pointer;}
   .ci-grupo{margin:4px 0 10px;}
+  .ci-lin-nome{width:100%; min-width:120px; font-size:12px; padding:4px 7px; border:1px solid var(--border); border-radius:4px; background:var(--sheet); color:var(--ink); font-family:inherit;}
+  .ci-lin-del{flex:0 0 auto; width:22px; height:22px; line-height:1; border:1px solid var(--border); border-radius:50%; background:transparent; color:var(--red); font-size:14px; cursor:pointer; padding:0;}
   .ci-nota{margin-top:8px;}
   .ci-nota textarea{width:100%; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:4px; font-family:inherit; resize:vertical; background:var(--sheet); color:var(--ink);}
   .ci-nota.nova textarea{border:1.5px dashed #D9A400; background:#FFFBEA; color:#1C1C1E;}
@@ -2415,7 +2417,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'tipoVaso', label:'Tipo de vaso sanitário', tipo:'select', opcoes:['convencional','suspenso','saída horizontal','misto (detalhar ao lado)','outros...'], obs:'Quais? ex.: suspenso só na suíte master; demais convencionais'},
       {chave:'tipoRalo', label:'Tipo de ralo de banho', tipo:'select', opcoes:['sifonado 15','grelha larga','grelha fina (oculto)','grelha fina','outros...']},
       {chave:'restricaoCaixas', label:'Restrição locais das caixas de inspeção', tipo:'texto', def:'não pertinente'},
-      {chave:'equipamentos', tipo:'tabelaCheck', titulo:'Equipamentos que existirão', linhas:['Área de serviço','Cozinha','Cozinha Gourmet'], colunas:['MLR','MSR','MLSR','MG','MLL','Triturador','Ralos de piso']}
+      {chave:'equipamentos', tipo:'tabelaCheck', titulo:'Equipamentos que existirão', linhas:['Área de serviço','Cozinha','Cozinha Gourmet'], colunas:['MLR','MSR','MLSR','MG','MLL','Triturador','Ralos de piso'], linhasLivres:true}
     ]},
     { chave:'pluviais', titulo:'Águas Pluviais', campos:[
       {chave:'itens', tipo:'grupoCheck', opcoes:['ralo sótão','extravasor em calhas embutidas','extravasor nos pátios','reaproveitamento e acumulação de água para jardim','restrição quanto á localização das caixas de areia']},
@@ -5147,6 +5149,20 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
   // Apelido do cliente (campo opcional p.apelido em clm-projetos): como a equipe chama o cliente/obra; entra nas buscas
   function apelidoDoProjeto(pid){ var p = pid ? state.projetos.find(function(x){ return x.id === pid; }) : null; return (p && p.apelido) || ''; }
   function nomeComApelido(p){ return (p.nome || '') + (p.apelido ? ' (' + p.apelido + ')' : ''); }
+  // Tabela com linhas livres (linhasLivres:true): o documento pode ter suas próprias linhas, em dados[sec][chave+'_linhas']
+  function ciLinhasDaTabela(campo, d){ var l = campo.linhasLivres && d && d[campo.chave + '_linhas']; return Array.isArray(l) ? l : campo.linhas; }
+  function ciTabLinhasHtml(id, kb, campo, nomes, vals, verif){
+    var est = 'padding:5px 8px; border-bottom:1px solid var(--border);';
+    return nomes.map(function(linha, li){
+      var h = '<tr data-ci-busca="'+escapeHtml(normalizarTexto(campo.titulo+' '+linha))+'"><td style="'+est+'">'+
+        (campo.linhasLivres ? '<span style="display:flex; gap:4px; align-items:center;"><input type="text" class="ci-lin-nome" id="'+id+'_'+li+'_nome" value="'+escapeHtml(linha)+'" placeholder="Nome (ex.: Cozinha 2)"><button type="button" class="ci-lin-del" data-tab="'+id+'" data-li="'+li+'" title="Apagar esta linha">×</button></span>' : escapeHtml(linha))+'</td>';
+      campo.colunas.forEach(function(col, ci){
+        if(campo.tipo === 'tabelaCheck') h += '<td style="text-align:center; '+est+'"><input type="checkbox" id="'+id+'_'+li+'_'+ci+'" '+((vals[li] && vals[li][ci])?'checked':'')+'></td>';
+        else h += '<td style="text-align:center; '+est+'"><input type="radio" name="'+id+'_'+li+'" id="'+id+'_'+li+'_'+ci+'" '+(vals[li] === ci?'checked':'')+'></td>';
+      });
+      return h + '<td style="text-align:right; padding:5px 0 5px 8px; border-bottom:1px solid var(--border);">'+ciVqHtml(id+'_'+li, kb+':'+linha, verif)+'</td></tr>';
+    }).join('');
+  }
   function ciFotosDe(d){ return ((d && d.fotos) || []).map(function(f){ return (typeof f === 'string') ? { url: f, legenda: '' } : f; }); }
   function ciFotosTxt(lista){ var n = (lista || []).length; return n ? n + ' foto' + (n > 1 ? 's' : '') : ''; }
 
@@ -5168,7 +5184,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         } else if(c.tipo === 'grupoCheck'){
           c.opcoes.forEach(function(op, i){ var x = (v || [])[i]; var bi = { b:'i', k:kb + ':' + op, r:op, m: x ? 1 : 0, q:(typeof x === 'number' ? x : 0) }, dt = x ? ciDetTxt(c, d, i) : ''; if(dt) bi.d = dt; bl.push(bi); });
         } else if(c.tipo === 'tabelaCheck' || c.tipo === 'tabelaRadio'){
-          bl.push({ b:'t', k:kb, t:c.titulo, cols:c.colunas.slice(), radio:(c.tipo === 'tabelaRadio' ? 1 : 0), linhas:c.linhas.map(function(l, li){
+          bl.push({ b:'t', k:kb, t:c.titulo, cols:c.colunas.slice(), radio:(c.tipo === 'tabelaRadio' ? 1 : 0), linhas:ciLinhasDaTabela(c, d).map(function(l, li){
             var x = (v || {})[li];
             return { k:kb + ':' + l, r:l, m:c.colunas.map(function(col, ci){ return (c.tipo === 'tabelaRadio' ? x === ci : !!(x && x[ci])) ? 1 : 0; }) };
           }) });
@@ -5455,19 +5471,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var vals = (dadosSec && dadosSec[campo.chave]) || {};
       var html = '<div class="ci-tabela" style="overflow-x:auto; margin:6px 0 12px;"><table style="border-collapse:collapse; width:100%; font-size:11.5px; min-width:420px;"><thead><tr><th style="text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(campo.titulo)+'</th>'+
         campo.colunas.map(function(c){ return '<th style="padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(c)+'</th>'; }).join('') + '<th style="border-bottom:1px solid var(--border);"></th></tr></thead><tbody>';
-      campo.linhas.forEach(function(linha, li){
-        html += '<tr'+busca(campo.titulo+' '+linha)+'><td style="padding:5px 8px; border-bottom:1px solid var(--border);">'+escapeHtml(linha)+'</td>';
-        campo.colunas.forEach(function(col, ci){
-          if(campo.tipo === 'tabelaCheck'){
-            var marcado = vals[li] && vals[li][ci];
-            html += '<td style="text-align:center; padding:5px 8px; border-bottom:1px solid var(--border);"><input type="checkbox" id="'+id+'_'+li+'_'+ci+'" '+(marcado?'checked':'')+'></td>';
-          } else {
-            var marcadoR = vals[li] === ci;
-            html += '<td style="text-align:center; padding:5px 8px; border-bottom:1px solid var(--border);"><input type="radio" name="'+id+'_'+li+'" id="'+id+'_'+li+'_'+ci+'" '+(marcadoR?'checked':'')+'></td>';
-          }
-        });
-        html += '<td style="text-align:right; padding:5px 0 5px 8px; border-bottom:1px solid var(--border);">'+ciVqHtml(id+'_'+li, kb+':'+linha, verif)+'</td></tr>';
-      });
+      html = html.replace(/<tbody>$/, '<tbody id="'+id+'_corpo">') + ciTabLinhasHtml(id, kb, campo, ciLinhasDaTabela(campo, dadosSec), vals, verif);
+      if(campo.linhasLivres) return html + '</tbody></table><button type="button" class="btn small secondary ci-lin-add" data-tab="'+id+'" data-sec="'+secaoChave+'" data-campo="'+campo.chave+'" style="margin-top:6px;">＋ Adicionar linha (outra cozinha, área de serviço…)</button></div>';
       html += '</tbody></table></div>';
       return html;
     }
@@ -5772,6 +5777,41 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       if(ctl && !ctl.__dep){ ctl.__dep = true; ctl.addEventListener('change', aplicarDependenciasCI); }
     }); });
     aplicarDependenciasCI();
+    // Tabelas com linhas livres: adicionar e apagar linhas (lê o que está na tela, altera e redesenha só o corpo da tabela)
+    function tabLivreInfo(idTab){
+      var a = box.querySelector('.ci-lin-add[data-tab="'+idTab+'"]'); if(!a) return null;
+      var sec = CONSIDERACAO_ESQUEMA.filter(function(x){ return x.chave === a.getAttribute('data-sec'); })[0];
+      var campo = sec && sec.campos.filter(function(c){ return c.chave === a.getAttribute('data-campo'); })[0];
+      return campo ? { sec: sec, campo: campo, kb: sec.chave + '.' + campo.chave } : null;
+    }
+    function tabLivreLer(idTab, campo){
+      var linhas = [];
+      box.querySelectorAll('#'+idTab+'_corpo tr').forEach(function(tr, li){
+        var n = document.getElementById(idTab+'_'+li+'_nome'), vq = document.getElementById('vq_'+idTab+'_'+li);
+        linhas.push({ nome: n ? n.value : '', m: campo.colunas.map(function(c, ci){ var e = document.getElementById(idTab+'_'+li+'_'+ci); return !!(e && e.checked); }), vq: !!(vq && vq.checked), k: vq ? vq.getAttribute('data-vq') : '' });
+      });
+      return linhas;
+    }
+    function tabLivreDesenhar(idTab, inf, linhas){
+      var vals = {}, vTmp = Object.assign({}, verifBase);
+      linhas.forEach(function(l, li){ vals[li] = {}; l.m.forEach(function(x, ci){ vals[li][ci] = x; }); var k = inf.kb + ':' + l.nome; if(l.vq) vTmp[k] = { st:'pend' }; else if(vTmp[k] && vTmp[k].st === 'pend') delete vTmp[k]; });
+      document.getElementById(idTab+'_corpo').innerHTML = ciTabLinhasHtml(idTab, inf.kb, inf.campo, linhas.map(function(l){ return l.nome; }), vals, vTmp);
+    }
+    function tabLivreQtd(idTab, n){   // usado ao restaurar rascunho: deixa a tabela com n linhas
+      var inf = tabLivreInfo(idTab); if(!inf) return; var l = tabLivreLer(idTab, inf.campo);
+      while(l.length < n) l.push({ nome:'', m: inf.campo.colunas.map(function(){ return false; }), vq:false });
+      if(l.length > n) l.length = n;
+      tabLivreDesenhar(idTab, inf, l);
+    }
+    if(box.__ciLinClick) box.removeEventListener('click', box.__ciLinClick);   // a janela é reaproveitada: só um ouvinte por vez
+    box.addEventListener('click', box.__ciLinClick = function(e){
+      var add = e.target.closest && e.target.closest('.ci-lin-add'), del = e.target.closest && e.target.closest('.ci-lin-del');
+      if(!add && !del) return;
+      var idTab = (add || del).getAttribute('data-tab'), inf = tabLivreInfo(idTab); if(!inf) return;
+      var l = tabLivreLer(idTab, inf.campo);
+      if(add){ l.push({ nome:'', m: inf.campo.colunas.map(function(){ return false; }), vq:false }); tabLivreDesenhar(idTab, inf, l); var novo = document.getElementById(idTab+'_'+(l.length-1)+'_nome'); if(novo) novo.focus(); }
+      else { l.splice(parseInt(del.getAttribute('data-li'), 10), 1); tabLivreDesenhar(idTab, inf, l); }
+    });
     // Colar imagem: botão (lê a área de transferência direto) e uma área clicável que recebe o Ctrl+V
     function colarNaSecao(sk, arquivo){
       redimensionarImagem(arquivo, 900, 0.72, function(dataUrl){
@@ -5880,14 +5920,15 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     // ----- Rascunho automático (backup local): guarda todos os campos e fotos a cada poucos segundos -----
     var rascunhoPronto = false, rascunhoAssinatura = '';
     function coletarRascunhoCI(){
-      var campos = {};
+      var campos = {}, tabs = {};
+      box.querySelectorAll('.ci-lin-add').forEach(function(a){ tabs[a.getAttribute('data-tab')] = box.querySelectorAll('#'+a.getAttribute('data-tab')+'_corpo tr').length; });
       box.querySelectorAll('input[id], select[id], textarea[id]').forEach(function(el){
         if(el.type === 'file' || el.id === 'ciBuscaItem') return;
         campos[el.id] = (el.type === 'checkbox' || el.type === 'radio') ? !!el.checked : el.value;
       });
       var fotos = {};
       Object.keys(fotosPorSecao).forEach(function(k){ fotos[k] = fotosPorSecao[k].map(function(f){ return { url: f.url, legenda: f.legenda || '' }; }); });
-      return { v: 1, existenteId: existente ? existente.id : null, atualizadoEm: Date.now(), campos: campos, fotos: fotos };
+      return { v: 1, existenteId: existente ? existente.id : null, atualizadoEm: Date.now(), campos: campos, fotos: fotos, tabs: tabs };
     }
     function rascunhoCITemConteudo(d){
       if(!d) return false;
@@ -5906,6 +5947,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     }
     function aplicarRascunhoCI(d){
       var campos = d.campos || {};
+      Object.keys(d.tabs || {}).forEach(function(idTab){ tabLivreQtd(idTab, d.tabs[idTab]); });
       Object.keys(campos).forEach(function(id){
         var el = document.getElementById(id);
         if(!el || el.type === 'file' || el.disabled) return;
@@ -5973,6 +6015,17 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         sec.campos.forEach(function(campo){
           if(campo.tipo === 'titulo' || campo.tipo === 'nota') return;
           d[campo.chave] = coletarCampoConsideracao(sec.chave, campo);
+          if(campo.linhasLivres){
+            var idT = 'ci_'+sec.chave+'_'+campo.chave, nomesT = [], resT = {};
+            tabLivreLer(idT, campo).forEach(function(l, liDom){
+              var nm = l.nome.trim(); if(!nm) return;
+              var base = nm, rep = 2; while(nomesT.indexOf(nm) !== -1){ nm = base + ' (' + (rep++) + ')'; }
+              var vqEl = document.getElementById('vq_'+idT+'_'+liDom); if(vqEl) vqEl.setAttribute('data-vq', sec.chave+'.'+campo.chave+':'+nm);
+              resT[nomesT.length] = {}; l.m.forEach(function(x, ci){ resT[nomesT.length][ci] = x; }); nomesT.push(nm);
+            });
+            box.querySelectorAll('#'+idT+'_corpo tr').forEach(function(tr, liDom){ var n = document.getElementById(idT+'_'+liDom+'_nome'), vqEl = document.getElementById('vq_'+idT+'_'+liDom); if(n && !n.value.trim() && vqEl){ vqEl.checked = false; vqEl.removeAttribute('data-vq'); } });
+            d[campo.chave] = resT; d[campo.chave+'_linhas'] = nomesT;
+          }
           if(depEscondido(sec, campo)) d[campo.chave] = campo.tipo === 'grupoCheck' ? campo.opcoes.map(function(){ return false; }) : (campo.tipo === 'check' ? false : '');
           var idC = 'ci_'+sec.chave+'_'+campo.chave;
           if(campo.obs){ var eo = document.getElementById(idC+'_obsc'); d[campo.chave+'Obs'] = eo ? eo.value.trim() : ''; }
@@ -11200,7 +11253,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
   try{ window.matchMedia('(max-width:720px)').addEventListener('change', function(){ renderBoard(); }); }catch(e){}
   document.getElementById('btnAtualizar').onclick = function(){ loadAll(); };
   document.getElementById('btnBuscaGlobal').onclick = function(){ abrirBuscaGlobal(); };
-  var VERSAO_APP = 'v104';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
+  var VERSAO_APP = 'v105';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
   async function atualizarAppAgora(){
     try{
       if('serviceWorker' in navigator){ var regs = await navigator.serviceWorker.getRegistrations(); for(var i=0;i<regs.length;i++){ await regs[i].unregister(); } }
