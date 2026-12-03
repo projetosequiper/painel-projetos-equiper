@@ -660,6 +660,11 @@
   .ci-opc{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0;}
   .ci-opc > label{display:flex; align-items:center; gap:6px; font-size:12.5px; flex:1; min-width:0; margin:0; cursor:pointer;}
   .ci-grupo{margin:4px 0 10px;}
+  .ci-conf{display:inline-flex !important; align-items:center; gap:5px; margin:4px 0 0 !important; font-size:12.5px; cursor:pointer; text-transform:none !important; letter-spacing:0 !important; font-family:inherit !important; color:var(--ink);}
+  .ci-conf input:checked + span{font-weight:700; color:#B45309;}
+  .ci-multi{display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center;}
+  .ci-multi > label{display:inline-flex !important; align-items:center; gap:5px; font-size:12.5px; margin:0 !important; cursor:pointer; text-transform:none !important; letter-spacing:0 !important; font-family:inherit !important; color:var(--ink);}
+  .ci-multi > input[type="text"]{flex:1 1 100%; margin-top:2px;}
   .ci-lin-nome{width:100%; min-width:120px; font-size:12px; padding:4px 7px; border:1px solid var(--border); border-radius:4px; background:var(--sheet); color:var(--ink); font-family:inherit;}
   .ci-lin-del{flex:0 0 auto; width:22px; height:22px; line-height:1; border:1px solid var(--border); border-radius:50%; background:transparent; color:var(--red); font-size:14px; cursor:pointer; padding:0;}
   .ci-nota{margin-top:8px;}
@@ -2445,7 +2450,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'aqBanheiroServico', label:'Banheiro de serviço', tipo:'select', opcoes:['Solar','Solar conjugado gás','gás direto','gás cascata','chuveiro elétrico','idem'], def:'idem'},
       {chave:'localizacaoAquecedoresGas', label:'Localização dos aquecedores à gás se houver', tipo:'texto'},
       {chave:'localizacaoAreaTecnica', label:'Localização da área técnica (demais equipamentos de aquecimento)', tipo:'texto'},
-      {chave:'sistemaConforto', label:'Sistema de conforto', tipo:'select', opcoes:['não instalar','deixar previsão','com programador horário','com pulsador nos banheiros','com boiler elétrico de apoio']},
+      {chave:'sistemaConforto', label:'Sistema de conforto', tipo:'select', opcoes:['não instalar','deixar previsão','com programador horário','com pulsador nos banheiros','com boiler elétrico de apoio'], multi:true},
       {tipo:'titulo', label:'Sauna'},
       {chave:'saunaTipo', label:'Sauna', tipo:'select', opcoes:['Vapor','Seca','Não tem'], def:'Não tem'},
       {chave:'saunaItens', tipo:'grupoCheck', opcoes:['caso não tenha ducha dentro e sendo vapor, colocar ducha higiênica dentro','ducha AF simples','Duchão AF','AF e AQ'], se:{campo:'saunaTipo', nao:['Não tem','']}},
@@ -2456,7 +2461,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {chave:'duchaBanheirosSociais', label:'Banheiros sociais', tipo:'select', opcoes:['somente AF','AF e AQ ver modelos compatíveis','idem'], def:'idem'},
       {chave:'duchaLavabo', label:'Lavabo', tipo:'select', opcoes:['somente AF','AF e AQ ver modelos compatíveis','idem'], def:'idem'},
       {chave:'duchaBanheiroServico', label:'Banheiro de serviço', tipo:'select', opcoes:['somente AF','AF e AQ ver modelos compatíveis','idem'], def:'idem'},
-      {chave:'diversos', tipo:'tabelaRadio', titulo:'Diversos', linhas:['Geladeira','Filtro','Tanque','Torneira jardim','Torneira varanda'], colunas:['Ponto AF','AF e AQ','Não terá']},
+      {chave:'diversos', tipo:'tabelaRadio', titulo:'Diversos', linhas:['Geladeira','Filtro','Tanque','Torneira jardim','Torneira varanda'], linhasLivres:true, colunas:['Ponto AF','AF e AQ','Não terá']},
       {chave:'duchasEconomicas', label:'Usar duchas econômicas ou redutor de vazão', tipo:'select', opcoes:['todos os banheiros','todos os banheiros, menos o principal','somente no de serviço','nenhum banheiro']}
     ]},
     { chave:'eletrica', titulo:'Elétrica', campos:[
@@ -2469,9 +2474,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       {tipo:'titulo', label:'Diversos'},
       {chave:'eletricaItens', tipo:'grupoCheck', comQuantidade:[11], detalhe:{14:[{k:'obs',r:'Quais armários?',t:'txt'}]}, opcoes:['terá secador elétrico de toalhas nos banheiros menos serviço (marcar em planta) (dois no banheiro master provavelmente)','prever tomadas 220V (marcar em planta)','coifa cozinha','prever tomada e iluminação sótão','terá projeto luminotécnico interno','terá projeto luminotécnico jardim/paisagismo','terá controlador de cenas em estudo','prever comando elétrico persianas','campainha','alimentação elétrica portão','Previsão Sistema Fotovoltaico','Carregador de carro elétrico','Alimentação para DJ (ver potência)','Anti-embaçante','desumidificador nos armários']},
       {tipo:'titulo', label:'Sistemas de emergência'},
-      {chave:'gerador', label:'Gerador', tipo:'select', opcoes:['marcado em planta','não terá','individualizado por equipamentos se preciso']},
-      {chave:'nobreak', label:'No-break', tipo:'select', opcoes:['geral para rede estabilizada','não terá']},
-      {chave:'iluminacaoExclusiva', label:'Iluminação exclusiva', tipo:'select', opcoes:['marcar planta luminárias especiais','abajures com baterias estratégicos','não terá']}
+      {chave:'gerador', label:'Gerador', tipo:'select', opcoes:['marcado em planta','não terá','individualizado por equipamentos se preciso'], conf:true},
+      {chave:'nobreak', label:'No-break', tipo:'select', opcoes:['geral para rede estabilizada','não terá'], conf:true},
+      {chave:'iluminacaoExclusiva', label:'Iluminação exclusiva', tipo:'select', opcoes:['marcar planta luminárias especiais','abajures com baterias estratégicos','não terá'], conf:true}
     ]},
     { chave:'gas', titulo:'Gás', campos:[
       {chave:'tipoGas', label:'Tipo de gás', tipo:'select', opcoes:['GN','GLP','não terá'], def:'GN'},
@@ -5142,7 +5147,8 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     var extras = [];
     ativos(state.consideracoesIniciais).forEach(function(r){
       var v = ((r.dados || {})[secChave] || {})[campo.chave];
-      if(typeof v === 'string' && v.trim() && v !== 'fossa-filtro' && !vistos[normalizarTexto(v)]){ vistos[normalizarTexto(v)] = 1; extras.push(v.trim()); }
+      if(typeof v !== 'string') return;
+      (campo.multi ? v.split(' + ') : [v]).forEach(function(p){ p = p.trim(); if(p && p !== 'fossa-filtro' && !vistos[normalizarTexto(p)]){ vistos[normalizarTexto(p)] = 1; extras.push(p); } });
     });
     return ops.concat(extras.sort(function(a, b){ return a.localeCompare(b, 'pt-BR', { sensitivity:'base' }); }));
   }
@@ -5178,7 +5184,9 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
         var kb = sec.chave + '.' + c.chave, v = d[c.chave];
         if(c.tipo === 'texto' || c.tipo === 'select'){
           var vTxt = (v !== undefined && v !== null && v !== '') ? String(v) : (c.def || ''), vObs = c.obs ? String(d[c.chave + 'Obs'] || '').trim() : '';
-          bl.push({ b:'c', k:kb, r:c.label, g:(rotulos[c.label] > 1 ? grupo : ''), v: vTxt && vObs ? vTxt + ' — ' + vObs : (vTxt || vObs) });
+          var vFim = vTxt && vObs ? vTxt + ' — ' + vObs : (vTxt || vObs);
+          if(c.conf && d[c.chave + 'Conf']) vFim = (vFim ? vFim + ' — ' : '') + 'A CONFIRMAR';
+          bl.push({ b:'c', k:kb, r:c.label, g:(rotulos[c.label] > 1 ? grupo : ''), v: vFim });
         } else if(c.tipo === 'check'){
           bl.push({ b:'i', k:kb, r:c.label, m: v ? 1 : 0, q:0 });
         } else if(c.tipo === 'grupoCheck'){
@@ -5436,6 +5444,14 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(campo.tipo === 'select'){
       var valorSel = (dadosSec && dadosSec[campo.chave] !== undefined && dadosSec[campo.chave] !== '') ? dadosSec[campo.chave] : (campo.def || '');
       var opsCampo = ciOpcoesDoCampo(secaoChave, campo);
+      if(campo.multi){   // várias opções ao mesmo tempo (fica gravado como "a + b + c")
+        var partes = String(valorSel || '').split(' + ').map(function(x){ return x.trim(); }).filter(Boolean);
+        var outras = partes.filter(function(x){ return opsCampo.indexOf(x) === -1; });
+        return '<div class="ci-campo"'+busca(campo.label+' '+opsCampo.join(' '))+'><label>'+escapeHtml(campo.label)+' <span class="hint" style="font-weight:400;">(pode marcar mais de uma)</span></label><div class="ci-ctl ci-multi">'+
+          opsCampo.map(function(op, i){ return '<label><input type="checkbox" id="'+id+'_m_'+i+'" data-multi="'+id+'" value="'+escapeHtml(op)+'"'+(partes.indexOf(op) !== -1 ? ' checked' : '')+'> <span>'+escapeHtml(op)+'</span></label>'; }).join('')+
+          '<input type="text" id="'+id+'_outro" placeholder="Outro (escrever) — fica como opção nas próximas vezes" value="'+escapeHtml(outras.join(' + '))+'">'+
+        '</div>'+ciVqHtml(id, kb, verif)+'</div>';
+      }
       var ehPersonalizado = !!valorSel && opsCampo.indexOf(valorSel) === -1;
       var opcoesHtml = '<option value=""'+(!valorSel?' selected':'')+'>— Escolher um item —</option>' +
         opsCampo.map(function(op){ return '<option value="'+escapeHtml(op)+'"'+(op===valorSel?' selected':'')+'>'+escapeHtml(op)+'</option>'; }).join('') +
@@ -5443,6 +5459,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       return '<div class="ci-campo"'+busca(campo.label)+'><label for="'+id+'">'+escapeHtml(campo.label)+'</label><div class="ci-ctl">'+
         '<select id="'+id+'" class="select-com-outro" data-outro-alvo="'+id+'_outro">'+opcoesHtml+'</select>'+
         '<input type="text" id="'+id+'_outro" placeholder="Escreva o item (fica como opção nas próximas vezes)" style="margin-top:4px; display:'+(ehPersonalizado?'block':'none')+';" value="'+escapeHtml(ehPersonalizado?valorSel:'')+'">'+
+        (campo.conf ? '<label class="ci-conf"><input type="checkbox" id="'+id+'_conf"'+((dadosSec && dadosSec[campo.chave+'Conf']) ? ' checked' : '')+'> <span>a confirmar</span></label>' : '')+
         (campo.obs ? '<input type="text" id="'+id+'_obsc" placeholder="'+escapeHtml(campo.obs)+'" style="margin-top:4px;" value="'+escapeHtml((dadosSec && dadosSec[campo.chave+'Obs']) || '')+'">' : '')+
       '</div>'+ciVqHtml(id, kb, verif)+'</div>';
     }
@@ -5472,7 +5489,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
       var html = '<div class="ci-tabela" style="overflow-x:auto; margin:6px 0 12px;"><table style="border-collapse:collapse; width:100%; font-size:11.5px; min-width:420px;"><thead><tr><th style="text-align:left; padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(campo.titulo)+'</th>'+
         campo.colunas.map(function(c){ return '<th style="padding:5px 8px; border-bottom:1px solid var(--border); color:var(--ink-soft); font-weight:600;">'+escapeHtml(c)+'</th>'; }).join('') + '<th style="border-bottom:1px solid var(--border);"></th></tr></thead><tbody>';
       html = html.replace(/<tbody>$/, '<tbody id="'+id+'_corpo">') + ciTabLinhasHtml(id, kb, campo, ciLinhasDaTabela(campo, dadosSec), vals, verif);
-      if(campo.linhasLivres) return html + '</tbody></table><button type="button" class="btn small secondary ci-lin-add" data-tab="'+id+'" data-sec="'+secaoChave+'" data-campo="'+campo.chave+'" style="margin-top:6px;">＋ Adicionar linha (outra cozinha, área de serviço…)</button></div>';
+      if(campo.linhasLivres) return html + '</tbody></table><button type="button" class="btn small secondary ci-lin-add" data-tab="'+id+'" data-sec="'+secaoChave+'" data-campo="'+campo.chave+'" style="margin-top:6px;">＋ Adicionar linha</button></div>';
       html += '</tbody></table></div>';
       return html;
     }
@@ -5484,6 +5501,12 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     if(campo.tipo === 'texto'){
       var el = document.getElementById(id);
       return el ? el.value.trim() : '';
+    }
+    if(campo.tipo === 'select' && campo.multi){
+      var marc = Array.prototype.map.call(document.querySelectorAll('input[data-multi="'+id+'"]:checked'), function(e){ return e.value; });
+      var eOut = document.getElementById(id+'_outro'), tOut = eOut ? eOut.value.trim() : '';
+      if(tOut) marc.push(tOut);
+      return marc.join(' + ');
     }
     if(campo.tipo === 'select'){
       var el = document.getElementById(id);
@@ -5794,7 +5817,7 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
     }
     function tabLivreDesenhar(idTab, inf, linhas){
       var vals = {}, vTmp = Object.assign({}, verifBase);
-      linhas.forEach(function(l, li){ vals[li] = {}; l.m.forEach(function(x, ci){ vals[li][ci] = x; }); var k = inf.kb + ':' + l.nome; if(l.vq) vTmp[k] = { st:'pend' }; else if(vTmp[k] && vTmp[k].st === 'pend') delete vTmp[k]; });
+      linhas.forEach(function(l, li){ if(inf.campo.tipo === 'tabelaRadio'){ var ie = l.m.indexOf(true); vals[li] = ie === -1 ? null : ie; } else { vals[li] = {}; l.m.forEach(function(x, ci){ vals[li][ci] = x; }); } var k = inf.kb + ':' + l.nome; if(l.vq) vTmp[k] = { st:'pend' }; else if(vTmp[k] && vTmp[k].st === 'pend') delete vTmp[k]; });
       document.getElementById(idTab+'_corpo').innerHTML = ciTabLinhasHtml(idTab, inf.kb, inf.campo, linhas.map(function(l){ return l.nome; }), vals, vTmp);
     }
     function tabLivreQtd(idTab, n){   // usado ao restaurar rascunho: deixa a tabela com n linhas
@@ -6021,13 +6044,14 @@ function semAcento(t){ return String(t==null?'':t).normalize('NFD').replace(/[\u
               var nm = l.nome.trim(); if(!nm) return;
               var base = nm, rep = 2; while(nomesT.indexOf(nm) !== -1){ nm = base + ' (' + (rep++) + ')'; }
               var vqEl = document.getElementById('vq_'+idT+'_'+liDom); if(vqEl) vqEl.setAttribute('data-vq', sec.chave+'.'+campo.chave+':'+nm);
-              resT[nomesT.length] = {}; l.m.forEach(function(x, ci){ resT[nomesT.length][ci] = x; }); nomesT.push(nm);
+              if(campo.tipo === 'tabelaRadio'){ var ie = l.m.indexOf(true); resT[nomesT.length] = ie === -1 ? null : ie; } else { resT[nomesT.length] = {}; l.m.forEach(function(x, ci){ resT[nomesT.length][ci] = x; }); } nomesT.push(nm);
             });
             box.querySelectorAll('#'+idT+'_corpo tr').forEach(function(tr, liDom){ var n = document.getElementById(idT+'_'+liDom+'_nome'), vqEl = document.getElementById('vq_'+idT+'_'+liDom); if(n && !n.value.trim() && vqEl){ vqEl.checked = false; vqEl.removeAttribute('data-vq'); } });
             d[campo.chave] = resT; d[campo.chave+'_linhas'] = nomesT;
           }
           if(depEscondido(sec, campo)) d[campo.chave] = campo.tipo === 'grupoCheck' ? campo.opcoes.map(function(){ return false; }) : (campo.tipo === 'check' ? false : '');
           var idC = 'ci_'+sec.chave+'_'+campo.chave;
+          if(campo.conf){ var ec = document.getElementById(idC+'_conf'); d[campo.chave+'Conf'] = !!(ec && ec.checked); }
           if(campo.obs){ var eo = document.getElementById(idC+'_obsc'); d[campo.chave+'Obs'] = eo ? eo.value.trim() : ''; }
           if(campo.detalhe){
             var dd = {};
@@ -11253,7 +11277,7 @@ var caixaPerguntar = (msg, o) => caixaDialogo(Object.assign({titulo: "Informe", 
   try{ window.matchMedia('(max-width:720px)').addEventListener('change', function(){ renderBoard(); }); }catch(e){}
   document.getElementById('btnAtualizar').onclick = function(){ loadAll(); };
   document.getElementById('btnBuscaGlobal').onclick = function(){ abrirBuscaGlobal(); };
-  var VERSAO_APP = 'v105';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
+  var VERSAO_APP = 'v107';   // AUMENTAR A CADA ENTREGA (v101, v102…): é o que aparece no botão da versão e o que dispara o aviso "há versão nova"
   async function atualizarAppAgora(){
     try{
       if('serviceWorker' in navigator){ var regs = await navigator.serviceWorker.getRegistrations(); for(var i=0;i<regs.length;i++){ await regs[i].unregister(); } }
